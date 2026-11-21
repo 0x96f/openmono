@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenMono README plates</title>
+<!-- Renders one README image. Use render.sh, or open render.html?view=cover&theme=dark.
+     Views: cover, weights, widths, ligatures, alternates, footer. kinky.html has the OpenMono Kinky images. -->
+<style>
+  :root { --bg: #0D1117; --line: #30363D; --soft: #151B23; --dim: #6A6A6A; --mid: #AEAEAE; --fg: #FAFAFA; --accent: #6B8FFF; }
+  :root.light { --bg: #FFFFFF; --line: #E0E0E0; --soft: #F5F5F5; --dim: #888888; --mid: #5C5C5C; --fg: #161616; --accent: #3B5CF6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); }
+  body { font-family: "OpenMono", monospace; font-size: 16px; line-height: 1.25; }
+  #out { padding: 56px 64px; width: 1280px; }
+  .label { color: var(--dim); font-size: 15px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+  .label b { font-weight: 400; color: var(--fg); }
+  .head { display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: 12px; border-bottom: 2px solid var(--accent); }
+  .head b { color: var(--accent); }
+  .head span:last-child { text-align: right; }
+  .nocalt { font-feature-settings: "calt" 0; }
+
+  /* 01 cover */
+  .stage { position: relative; margin-top: 40px; }
+  .stage .word { position: relative; z-index: 1; white-space: pre; line-height: 1.25; }
+  .stage .h { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
+  .stage .h span { position: absolute; right: 0; top: -22px; color: var(--accent); }
+  .stage .v { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--line); }
+  .dim-row { display: flex; align-items: center; height: 34px; margin-top: 6px; }
+  .dim-cell { display: flex; align-items: center; gap: 10px; border-left: 1px solid var(--accent); border-right: 1px solid var(--accent); height: 14px; }
+  .dim-cell i { flex: 1; border-top: 1px solid var(--accent); }
+  .dim-cell .label { color: var(--accent); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 30px; border-top: 1px solid var(--line); }
+  .stats > div { padding: 18px 20px 0 0; }
+  .stats > div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+  .stats .num { font-weight: 100; font-size: 88px; line-height: 1; letter-spacing: -.02em; }
+  .stats .demo { margin-top: 14px; font-size: 26px; color: var(--mid); white-space: pre; }
+
+  /* 02 weights */
+  .weights { margin-top: 8px; }
+  .weights > div { display: grid; grid-template-columns: 500px 1fr auto; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .weights .name { font-size: 42px; white-space: pre; }
+  .weights .name em { color: var(--dim); }
+  .weights .line { font-size: 18px; color: var(--mid); white-space: pre; }
+  .weights .n { font-size: 42px; color: var(--accent); }
+
+  /* 03 widths */
+  .widths > div { padding: 20px 0 16px; border-bottom: 1px solid var(--line); }
+  .widths .top { display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .widths .text { font-size: 30px; white-space: pre; overflow: hidden; }
+  .widths .ruler { position: relative; height: 30px; margin-top: 4px; }
+  .widths .ruler i { position: absolute; top: 0; height: 7px; border-left: 1px solid var(--dim); }
+  .widths .ruler i.ten { height: 12px; border-left-color: var(--accent); }
+  .widths .cols b { color: var(--accent); }
+  .widths .ruler span { position: absolute; top: 12px; font-size: 14px; color: var(--accent); transform: translateX(-50%); }
+
+  /* 04 ligatures */
+  .show { display: grid; grid-template-columns: repeat(4, 1fr); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .show > div { position: relative; border-right: 1px solid var(--line); padding: 14px 0 12px 24px; overflow: hidden; }
+  .show .rows { position: relative; }
+  .show .r { font-size: 104px; line-height: 1.25; white-space: pre; position: relative; z-index: 1; }
+  .show .typed { color: var(--dim); }
+  .show .v { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--line); }
+  .show .tag { position: absolute; right: 14px; color: var(--accent); }
+  .groups > div { display: grid; grid-template-columns: 250px 1fr; padding: 16px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .groups .set { display: flex; flex-wrap: wrap; gap: 8px 30px; font-size: 30px; }
+  .groups .set span { white-space: pre; }
+  .groups .plain .set { color: var(--dim); font-size: 24px; }
+
+  /* footer */
+  /* The footer is for the three families, so it has no family colour. */
+  .foot-head { display: flex; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .foot-head b { color: var(--fg); }
+  .foot-head i { font-style: normal; margin-left: 32px; }
+  .made { display: flex; justify-content: space-between; align-items: center; padding-top: 30px; }
+  .made img { height: 92px; display: block; margin-left: -6px; }
+  .made div { text-align: right; }
+  .made .label + .label { margin-top: 8px; }
+
+  /* 05 alternates */
+  .alts { display: grid; grid-template-columns: repeat(4, 1fr); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .alts > div { border-right: 1px solid var(--line); padding: 18px 22px 22px; }
+  .alts .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .alts .tag { font-size: 22px; color: var(--accent); }
+  .alts .pair { position: relative; margin: 26px 0 18px; display: flex; justify-content: center; }
+  .alts .pair span { position: relative; z-index: 1; font-size: 190px; line-height: 1.25; }
+  .alts .pair .def { color: transparent; -webkit-text-stroke: 1.5px var(--accent); }
+  .alts .pair .h { position: absolute; left: -22px; right: -22px; border-top: 1px solid var(--line); }
+  .alts .word { font-size: 28px; white-space: pre; }
+  .alts .word i { font-style: normal; color: var(--dim); }
+  .alts .cap { margin-top: 6px; }
+</style>
+<style id="faces"></style>
+</head>
+<body>
+<div id="out"></div>
+<script>
+  var q = new URLSearchParams(location.search);
+  var view = q.get('view') || 'cover';
+  if (q.get('theme') === 'light') document.documentElement.classList.add('light');
+
+  var WEIGHTS = [['Thin', 100], ['ExtraLight', 200], ['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold', 600], ['Bold', 700], ['ExtraBold', 800], ['Black', 900]];
+  var WIDTHS = [['Normal', '100%', 600], ['SemiCondensed', '87.5%', 562], ['Condensed', '75%', 525], ['ExtraCondensed', '62.5%', 488], ['UltraCondensed', '50%', 450]];
+  // File names: width (not for Normal), weight (not for Regular), Italic. "Regular" when all are empty.
+  function file(width, weight, it) {
+    var n = (width === 'Normal' ? '' : width) + (weight === 'Regular' ? '' : weight) + (it ? 'Italic' : '');
+    return n || 'Regular';
+  }
+  function face(width, stretch, weight, w, it) {
+    return '@font-face{font-family:"OpenMono";src:url("../../fonts/OpenMono/woff2/OpenMono-' + file(width, weight, it) + '.woff2") format("woff2");font-weight:' + w + ';font-stretch:' + stretch + ';font-style:' + (it ? 'italic' : 'normal') + ';font-display:block}';
+  }
+  var css = '';
+  WEIGHTS.forEach(function (w) { css += face('Normal', '100%', w[0], w[1], false) + face('Normal', '100%', w[0], w[1], true); });
+  WIDTHS.slice(1).forEach(function (wd) { css += face(wd[0], wd[1], 'Regular', 400, false); });
+  document.getElementById('faces').textContent = css;
+
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function head(a, b, c, d) { return '<div class="head label"><span><b>' + a + '</b></span><span>' + b + '</span><span>' + c + '</span><span>' + d + '</span></div>'; }
+  var out = document.getElementById('out');
+  // Line height 1.25 is ascender 965 + descender 285, so the baseline sits 0.965 em below the top of the line.
+  function y(units, size) { return (0.965 - units / 1000) * size; }
+
+  if (view === 'cover') {
+    var F = 204, cell = 0.6 * F, word = 'OpenMono';
+    var lines = [['Ascender 965', 965], ['Cap height 690', 690], ['x-height 520', 520], ['Baseline 0', 0], ['Descender −285', -285]];
+    var h = lines.map(function (l) { return '<div class="h" style="top:' + y(l[1], F) + 'px"><span class="label">' + l[0] + '</span></div>'; }).join('');
+    var v = ''; for (var i = 0; i <= word.length; i++) v += '<div class="v" style="left:' + i * cell + 'px"></div>';
+    out.innerHTML = head('OpenMono', 'Type specimen', 'Version 1.000', 'SIL OFL 1.1') +
+      '<div class="stage" style="height:' + 1.25 * F + 'px">' + h + v + '<div class="word" style="font-size:' + F + 'px">' + word + '</div></div>' +
+      '<div class="dim-row"><div class="dim-cell" style="width:' + (cell + 1) + 'px"><i></i><span class="label">Cell 600</span><i></i></div><span class="label" style="margin-left:20px">Every letter, every weight, the same cell</span></div>' +
+      '<div class="stats">' +
+        '<div><div class="num">90</div><div class="label">Styles</div><div class="demo">Aa <em>Aa</em> <b style="font-weight:900">Aa</b></div></div>' +
+        '<div><div class="num">9</div><div class="label">Weights</div><div class="demo">' + WEIGHTS.map(function (w) { return '<span style="font-weight:' + w[1] + '">a</span>'; }).join('') + '</div></div>' +
+        '<div><div class="num">5</div><div class="label">Widths</div><div class="demo">' + WIDTHS.map(function (w) { return '<span style="font-stretch:' + w[1] + '">n</span>'; }).join('') + '</div></div>' +
+        '<div><div class="num">55</div><div class="label">Code ligatures</div><div class="demo">' + esc('-> => != === |>') + '</div></div>' +
+      '</div>';
+  }
+
+  if (view === 'weights') {
+    out.innerHTML = head('OpenMono', '02 · Weights', 'Upright and italic', '100 to 900') +
+      '<div class="weights">' + WEIGHTS.map(function (w) {
+        return '<div style="font-weight:' + w[1] + '"><span class="name">' + w[0] + ' <em>Italic</em></span><span class="line">Sphinx of black quartz, judge my vow.</span><span class="n">' + w[1] + '</span></div>';
+      }).join('') + '</div>';
+  }
+
+  if (view === 'widths') {
+    var size = 30, measure = 1152;
+    var text = 'Sphinx of black quartz, judge my vow. Pack my box with five dozen liquor jugs. How vexingly quick daft zebras jump.';
+    out.innerHTML = head('OpenMono', '03 · Widths', 'Same size, same measure', 'More columns') +
+      '<div class="widths">' + WIDTHS.map(function (w) {
+        var c = w[2] / 1000 * size, n = Math.floor(measure / c), ticks = '';
+        for (var i = 0; i <= n; i++) {
+          if (i % 5) continue;
+          ticks += '<i class="' + (i % 10 ? '' : 'ten') + '" style="left:' + i * c + 'px"></i>';
+          if (i && i % 10 === 0) ticks += '<span style="left:' + i * c + 'px">' + i + '</span>';
+        }
+        return '<div><div class="top"><span class="label"><b>' + w[0] + '</b> · ' + w[1] + ' · cell ' + w[2] + '</span><span class="label cols"><b>' + n + '</b> columns</span></div>' +
+          '<div class="text" style="font-stretch:' + w[1] + ';font-size:' + size + 'px">' + esc(text.slice(0, n)) + '</div><div class="ruler">' + ticks + '</div></div>';
+      }).join('') + '</div>';
+  }
+
+  if (view === 'ligatures') {
+    var S = 104, c = 0.6 * S;
+    var show = ['->', '=>', '!=', '==='];
+    var groups = [
+      ['Arrows', '-> --> ---> ->> <- <-- <<- <-> <--> => ==> =>> <== <=> <==> >-> <-< >=> <=<'.split(' ')],
+      ['Equality', '== === != !== !=== <= >= <>'.split(' ')],
+      ['Logic and pipes', '|| ||| |> <| <|>'.split(' ')],
+      ['Comments and tags', '*/ <!-- <!--- </ /> </>'.split(' ')],
+      ['Punctuation runs', ':: ::: := =: :- :+ <: :> <* *> <*> +++ --- ___ ###'.split(' ')],
+      ['Markdown', ['- [ ]', '- [x]']]
+    ];
+    var total = groups.reduce(function (a, g) { return a + g[1].length; }, 0);
+    out.innerHTML = head('OpenMono', '04 · Ligatures', total + ' in calt', 'Each keeps its cells') +
+      '<div class="show">' + show.map(function (s) {
+        var v = ''; for (var i = 0; i <= s.length; i++) v += '<div class="v" style="left:' + i * c + 'px"></div>';
+        return '<div><div class="rows">' + v +
+          '<span class="tag label" style="top:8px">Typed</span><div class="r typed nocalt">' + esc(s) + '</div>' +
+          '<span class="tag label" style="top:' + (1.25 * S + 8) + 'px">Drawn</span><div class="r">' + esc(s) + '</div></div></div>';
+      }).join('') + '</div>' +
+      '<div class="groups">' + groups.map(function (g) {
+        return '<div><span class="label"><b>' + g[0] + '</b> · ' + g[1].length + '</span><div class="set">' + g[1].map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div></div>';
+      }).join('') +
+      '<div class="plain"><span class="label"><b>Plain on purpose</b></span><div class="set">' + ['<<', '>>', '<<=', '>>=', '~~~', '~>', 'Vec<Vec<u8>>'].map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div></div></div>';
+  }
+
+  if (view === 'alternates') {
+    var A = 190;
+    var alts = [['cv01', 'Zero, tall slash', '0', '0x00FF 1080'], ['cv02', 'a, single storey', 'a', 'banana data'], ['cv03', 'f, tailed', 'f', 'offset fifo'], ['cv04', 'g, double storey', 'g', 'debugging']];
+    var hs = [690, 520, 0].map(function (u) { return '<div class="h" style="top:' + y(u, A) + 'px"></div>'; }).join('');
+    out.innerHTML = head('OpenMono', '05 · Alternates', 'Four optional letters', 'Off by default') +
+      '<div class="alts">' + alts.map(function (a) {
+        var on = 'font-feature-settings:"' + a[0] + '" 1';
+        return '<div><div class="top"><span class="tag">' + a[0] + '</span><span class="label">' + a[1] + '</span></div>' +
+          '<div class="pair">' + hs + '<span class="def">' + a[2] + '</span><span style=\'' + on + '\'>' + a[2] + '</span></div>' +
+          '<div class="word"><i>' + a[3] + '</i></div><div class="word" style=\'' + on + '\'>' + a[3] + '</div>' +
+          '<div class="cap label">Default, then ' + a[0] + '</div></div>';
+      }).join('') + '</div>';
+  }
+
+  if (view === 'footer') {
+    var light = document.documentElement.classList.contains('light');
+    out.innerHTML = '<div class="head label foot-head"><span><b>OpenMono</b><i>A typeface by Anomaly</i><i>Version 1.000</i></span><span>SIL OFL 1.1</span></div>' +
+      '<div class="made"><img alt="Anomaly" src="anomaly-wordmark' + (light ? '' : '-white') + '.svg">' +
+      '<div><div class="label"><b>OpenMono</b>, <b>OpenMono Nerd</b> and <b>OpenMono Kinky</b></div><div class="label">Free to use, change and share</div></div></div>';
+  }
+
+  document.fonts.ready.then(function () {
+    return Promise.all([].map.call(document.images, function (i) { return i.decode ? i.decode().catch(function () {}) : null; }));
+  }).then(function () {
+    document.body.dataset.h = Math.ceil(out.getBoundingClientRect().height);
+  });
+</script>
+</body>
+</html>

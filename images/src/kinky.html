@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenMono Kinky README images</title>
+<!-- Renders one OpenMono Kinky image. Use render.sh, or open kinky.html?view=poster&theme=dark.
+     Views: poster, letters, code. word-outlines.py writes kinky-word.json, the outlines for the poster. -->
+<style>
+  @font-face { font-family: "Kinky"; src: url("../../fonts/OpenMonoKinky/woff2/OpenMonoKinky-Thin.woff2") format("woff2"); font-weight: 100; font-display: block; }
+  @font-face { font-family: "Kinky"; src: url("../../fonts/OpenMonoKinky/woff2/OpenMonoKinky-Regular.woff2") format("woff2"); font-weight: 400; font-display: block; }
+  @font-face { font-family: "Kinky"; src: url("../../fonts/OpenMonoKinky/woff2/OpenMonoKinky-Italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: block; }
+  @font-face { font-family: "Kinky"; src: url("../../fonts/OpenMonoKinky/woff2/OpenMonoKinky-Bold.woff2") format("woff2"); font-weight: 700; font-display: block; }
+  @font-face { font-family: "Kinky"; src: url("../../fonts/OpenMonoKinky/woff2/OpenMonoKinky-Black.woff2") format("woff2"); font-weight: 900; font-display: block; }
+  @font-face { font-family: "Mono"; src: url("../../fonts/OpenMono/woff2/OpenMono-Regular.woff2") format("woff2"); font-weight: 400; font-display: block; }
+
+  :root { --bg: #0D1117; --panel: #151B23; --line: #30363D; --dim: #6A6A6A; --mid: #AEAEAE; --fg: #FAFAFA; --strong: #484F58; --pink: #F64AAB; --pink-text: #F64AAB; --pink-small: #F64AAB; --pink-bg: #1E0F18; --pink-edge: #4A1F38; --ink: #0D1117; }
+  :root.light { --bg: #FFFFFF; --panel: #FFFFFF; --line: #E0E0E0; --dim: #888888; --mid: #5C5C5C; --fg: #161616; --strong: #D2D2D2; --pink-small: #C83D8B; --pink-bg: #FDECF3; --pink-edge: #F7D5E4; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); }
+  body { font-family: "Kinky", monospace; font-size: 16px; line-height: 1.25; }
+  #out { width: 1280px; }
+  .label { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+  .strip { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .strip span:last-child { text-align: right; }
+
+  /* poster: a technical drawing of the word */
+  .hero .draw { display: block; width: 100%; margin-top: 4px; }
+  .hero .draw text { font-family: "Kinky"; font-size: 46px; letter-spacing: 3.6px; text-transform: uppercase; }
+  .hero .draw text.c { font-size: 40px; letter-spacing: 3px; }
+  .hero .m { stroke: var(--strong); stroke-width: 3.4; stroke-dasharray: 14 12; fill: none; }
+  .hero .m.base { stroke: var(--dim); stroke-dasharray: none; }
+  .hero .t { fill: var(--dim); }
+  .hero .p { fill: var(--pink-small); }
+  .hero .pl { stroke: var(--pink-text); stroke-width: 3.4; fill: none; }
+  .hero .glyph { fill: var(--fg); fill-opacity: .07; stroke: var(--fg); stroke-opacity: .85; stroke-width: 4.5; stroke-linejoin: round; }
+  .hero .hatch { fill: url(#hatch); stroke: none; }
+  .hero .hatch-line { stroke: var(--fg); stroke-opacity: .2; stroke-width: 3; }
+  .hero .kink { stroke: var(--pink-text); stroke-width: 9; fill: none; stroke-linejoin: round; }
+  .hero .hd { stroke: var(--fg); stroke-opacity: .35; stroke-width: 2.4; fill: none; }
+  .hero .hd.k { stroke: var(--pink-text); stroke-opacity: 1; }
+  .hero .on { fill: var(--fg); }
+  .hero .off { fill: var(--bg); stroke: var(--fg); stroke-width: 2.8; }
+  .hero .on.k { fill: var(--pink-text); }
+  .hero .off.k { stroke: var(--pink-text); }
+
+  /* shared top strip on the dark plates */
+  .plate { padding: 44px 64px 52px; }
+  .plate > .strip { padding-bottom: 12px; border-bottom: 2px solid var(--pink-text); color: var(--dim); }
+  .plate > .strip b { font-weight: 400; color: var(--pink-small); }
+
+  .plate > .strip.two { grid-template-columns: 430px 1fr; }
+  .strip .facts { display: flex; justify-content: space-between; padding-left: 40px; }
+
+  /* letters */
+  .tiles { display: grid; grid-template-columns: repeat(6, 1fr); border-left: 1px solid var(--line); }
+  .tile { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 22px 12px 26px; text-align: center; }
+  .tile .pair { display: flex; justify-content: center; font-size: 118px; line-height: 1.25; }
+  .tile .was { font-family: "Mono"; color: transparent; -webkit-text-stroke: 1.5px var(--dim); }
+  .tile .now { color: var(--pink-text); }
+  .tile .cap { margin-top: 30px; font-size: 16px; color: var(--mid); white-space: nowrap; }
+  .tile.note { background: var(--pink); border-color: var(--pink); color: var(--ink); display: flex; align-items: flex-end; text-align: left; font-weight: 700; font-size: 22px; line-height: 1.25; padding: 18px; }
+
+  /* code */
+  .use { display: grid; grid-template-columns: 430px 1fr; border-bottom: 1px solid var(--line); }
+  .card { background: var(--pink-bg); border-right: 1px solid var(--pink-edge); color: var(--pink-text); padding: 30px 30px 26px; display: flex; flex-direction: column; justify-content: space-between; }
+  .card .big { font-weight: 700; font-size: 46px; line-height: 1.16; white-space: pre; }
+  .card .small { margin-top: 26px; color: var(--pink-small); opacity: .75; }
+  .code { padding: 30px 0 30px 40px; }
+  .code pre { margin: 0; font: inherit; font-size: 19px; line-height: 1.5; white-space: pre; }
+  .code .c { color: var(--dim); font-style: italic; }
+  .code .k, .code .n { color: var(--pink-small); }
+  .code .ln { color: var(--dim); }
+</style>
+</head>
+<body>
+<div id="out"></div>
+<script>
+  var q = new URLSearchParams(location.search);
+  var view = q.get('view') || 'poster';
+  if (q.get('theme') === 'light') document.documentElement.classList.add('light');
+  var out = document.getElementById('out');
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  var ready = Promise.resolve();
+  if (view === 'poster') {
+    ready = fetch('kinky-word.json').then(function (r) { return r.json(); }).then(function (w) {
+      // The drawing is in font units, y up in the font and down in SVG.
+      var px = 892 / 3000, left = 150 / px, right = 110 / px;
+      var x0 = -left, x1 = 3000 + right, top = -(w.ascender + 92), bottom = -w.descender + 130;
+      // A thin diagonal hatch for the letter fills, in font units (about 8 CSS pixels apart).
+      var g = '<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="28" height="28" patternTransform="rotate(45)">' +
+        '<line class="hatch-line" x1="0" y1="0" x2="0" y2="28"/></pattern></defs>';
+      [['Ascender', w.ascender], ['Cap height', w.cap], ['x-height', w.x], ['Baseline', 0], ['Descender', w.descender]].forEach(function (m) {
+        g += '<line class="m' + (m[1] === 0 ? ' base' : '') + '" x1="' + x0 + '" x2="3000" y1="' + -m[1] + '" y2="' + -m[1] + '"/>' +
+             '<text class="t" x="' + x0 + '" y="' + (-m[1] - 18) + '">' + m[0] + ' ' + String(m[1]).replace('-', '−') + '</text>';
+      });
+      for (var i = 0; i <= 5; i++) g += '<line class="m" x1="' + i * 600 + '" x2="' + i * 600 + '" y1="' + -w.ascender + '" y2="' + -w.descender + '"/>';
+      // Cell width, under the first cell.
+      var cy = -w.descender + 62;
+      g += '<path class="pl" d="M0 ' + (cy - 22) + 'V' + (cy + 22) + 'M600 ' + (cy - 22) + 'V' + (cy + 22) + 'M0 ' + cy + 'H170M430 ' + cy + 'H600"/>' +
+           '<text class="p" x="300" y="' + (cy + 16) + '" text-anchor="middle">600</text>' +
+           '<text class="t" x="640" y="' + (cy + 16) + '">Cell, in every style</text>';
+      // Line height, at the right.
+      var lx = 3000 + 120;
+      g += '<path class="pl" d="M' + (lx - 34) + ' ' + -w.ascender + 'H' + (lx + 34) + 'M' + (lx - 34) + ' ' + -w.descender + 'H' + (lx + 34) + 'M' + lx + ' ' + -w.ascender + 'V' + -w.descender + '"/>' +
+           '<text class="p" transform="translate(' + (lx + 96) + ' ' + (-(w.ascender + w.descender) / 2) + ') rotate(90)" text-anchor="middle">Line height 1250</text>';
+      // The letters: a faint fill, the outline, and every point. The kink of i, k and y is drawn in pink.
+      // Each kink is a list of boxes [x0, y0, x1, y1] in font units, then the label, its x, y and anchor.
+      var KINK = {
+        i: [[[215, -20, 600, 105], [345, -20, 600, 230]], 'Diagonal tail', 222, 180, 'start'],
+        k: [[[232, 240, 600, 540]], 'Cursive loop', 250, -572, 'start'],
+        y: [[[0, -230, 600, 20]], 'Turned tail', 40, 180, 'end']
+      };
+      var pts = function (h) { return h.map(function (p) { return p[0] + ',' + -p[1]; }).join(' '); };
+      w.glyphs.forEach(function (gl, n) {
+        var k = n === 0 ? null : KINK[gl.ch];
+        var inside = function (p) { return !!k && k[0].some(function (r) { return p[0] >= r[0] && p[0] <= r[2] && p[1] >= r[1] && p[1] <= r[3]; }); };
+        g += '<g transform="translate(' + n * 600 + ' 0)"><path class="glyph" d="' + gl.d + '"/><path class="hatch" d="' + gl.d + '"/>';
+        gl.handles.forEach(function (h) { g += '<polyline class="hd' + (h.every(inside) ? ' k' : '') + '" points="' + pts(h) + '"/>'; });
+        if (k) {
+          g += '<clipPath id="c' + n + '">' + k[0].map(function (r) { return '<rect x="' + r[0] + '" y="' + -r[3] + '" width="' + (r[2] - r[0]) + '" height="' + (r[3] - r[1]) + '"/>'; }).join('') + '</clipPath>' +
+               '<path class="kink" clip-path="url(#c' + n + ')" d="' + gl.d + '"/>';
+        }
+        gl.off.forEach(function (p) { g += '<circle class="off' + (inside(p) ? ' k' : '') + '" cx="' + p[0] + '" cy="' + -p[1] + '" r="7.5"/>'; });
+        gl.on.forEach(function (p) { g += '<rect class="on' + (inside(p) ? ' k' : '') + '" x="' + (p[0] - 8.5) + '" y="' + (-p[1] - 8.5) + '" width="17" height="17"/>'; });
+        if (k) g += '<text class="p c" x="' + k[2] + '" y="' + k[3] + '" text-anchor="' + k[4] + '">' + k[1] + '</text>';
+        g += '</g>';
+      });
+      out.innerHTML = '<div class="plate hero">' +
+        '<div class="strip label"><span><b>OpenMono Kinky</b></span><span>Alternative edition</span><span>Bold 700</span><span>1000 units per em</span></div>' +
+        '<svg class="draw" viewBox="' + x0 + ' ' + top + ' ' + (x1 - x0) + ' ' + (bottom - top) + '">' + g + '</svg></div>';
+    });
+  }
+
+  if (view === 'letters') {
+    var L = [['0', 'gets a slash'], ['Q', 'grows a curl'], ['a', 'goes single'], ['f', 'drops a tail'], ['g', 'doubles up'], ['i', 'kicks'],
+             ['k', 'goes cursive'], ['l', 'kicks too'], ['q', 'flicks'], ['x', 'swings'], ['y', 'turns']];
+    out.innerHTML = '<div class="plate"><div class="strip label"><span><b>OpenMono Kinky</b></span><span>The eleven letters</span><span></span><span>Outline: OpenMono</span></div>' +
+      '<div class="tiles">' + L.map(function (l) {
+        return '<div class="tile"><div class="pair"><span class="was">' + l[0] + '</span><span class="now">' + l[0] + '</span></div><div class="cap">' + l[1] + '</div></div>';
+      }).join('') + '</div></div>';
+  }
+
+  if (view === 'code') {
+    var code = [
+      '<span class="c">// Same cells. More curves.</span>',
+      '<span class="k">const</span> kinks = ["tails", "loops", "curls", "flicks"];',
+      '',
+      '<span class="k">for</span> (<span class="k">const</span> kink <span class="k">of</span> kinks) {',
+      '  <span class="k">if</span> (isFormal(kink)) loosen(kink);',
+      '}',
+      '',
+      '<span class="k">export default</span> { safeForWork: <span class="n">true</span>, quirks: <span class="n">0x0B</span> };'
+    ].map(function (l, i) { return '<span class="ln">' + (i + 1) + '  </span>' + l; }).join('\n');
+    out.innerHTML = '<div class="plate"><div class="strip two label"><span><b>OpenMono Kinky</b></span><span class="facts"><span>Same cells</span><span>Same ligatures</span><span>Same 90 styles</span></span></div>' +
+      '<div class="use"><div class="card"><div class="big">Quick! Fix 10\nlazy flags,\nquietly.</div><div class="small label">All eleven, in one line</div></div>' +
+      '<div class="code"><pre>' + code + '</pre></div></div></div>';
+  }
+
+  ready.then(function () { return document.fonts.ready; }).then(function () {
+    document.body.dataset.h = Math.ceil(out.getBoundingClientRect().height);
+  });
+</script>
+</body>
+</html>
