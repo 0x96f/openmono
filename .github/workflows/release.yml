@@ -52,6 +52,10 @@ jobs:
             if [ -d "fonts/$family/licenses" ]; then cp -R "fonts/$family/licenses" "$stage/"; fi
             (cd dist && zip -q -r -X "$family-$version.zip" "$family-$version")
           done
+          # All three families in one zip. The website's Download button links to
+          # releases/latest/download/OpenMonoAll.zip, so every release needs the copy without a version in its name.
+          (cd dist && zip -q -r -X "OpenMonoAll-$version.zip" "OpenMono-$version" "OpenMonoNerd-$version" "OpenMonoKinky-$version")
+          cp "dist/OpenMonoAll-$version.zip" dist/OpenMonoAll.zip
           ls -l dist/*.zip
 
       - name: Write the release notes
@@ -81,4 +85,6 @@ jobs:
             --verify-tag \
             "dist/OpenMono-$version.zip" \
             "dist/OpenMonoNerd-$version.zip" \
-            "dist/OpenMonoKinky-$version.zip"
+            "dist/OpenMonoKinky-$version.zip" \
+            "dist/OpenMonoAll-$version.zip" \
+            dist/OpenMonoAll.zip
