@@ -1,0 +1,3 @@
+# Deploy workflows and their pinned scripts and targets (.github/release/) run with stage credentials;
+# changing them needs Dax.
+/.github/ @thdxr

@@ -1,0 +1,14 @@
+{
+  "name": "openmono-dev-site",
+  "compatibilityDate": "2026-10-13",
+  "domains": [
+    "dev.openmono.com"
+  ],
+  "workersDev": false,
+  "previewUrls": false,
+  "env": {
+    "ASSETS": {
+      "type": "assets"
+    }
+  }
+}

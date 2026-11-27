@@ -1,0 +1,106 @@
+name: deploy
+# Builds specimen/ into a static Worker and deploys it: dev on dev.openmono.com (anomaly-dev), production
+# on openmono.com (anomaly-production). Pull requests only build. The build job runs repo code with no
+# environment and no secrets; the deploy job checks out only .github/release/, verifies the artifact
+# against the build's digest and the pinned target in .github/release/targets/<stage>/, then deploys
+# with a short-lived token from the token issuer (role github/openmono-<stage>).
+on:
+  pull_request:
+    branches: [dev]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [dev, production]
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: 'Production rollback: full SHA previously on production'
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/production'
+    runs-on: ubuntu-latest
+    outputs:
+      manifest: ${{ steps.pack.outputs.digest }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select rollback revision
+        if: inputs.revision != ''
+        env:
+          REVISION: ${{ inputs.revision }}
+        run: |
+          [[ $GITHUB_REF == refs/heads/production && $REVISION =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$REVISION" "$GITHUB_SHA"
+          git checkout --detach "$REVISION"
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - name: Build site
+        env:
+          STAGE: ${{ github.event_name == 'pull_request' && 'dev' || github.ref_name }}
+        run: bun run build --mode "$STAGE"
+      - id: pack
+        if: github.event_name != 'pull_request'
+        run: |
+          digest=$(git show "$GITHUB_SHA:.github/release/manifest.sh" | bash -s -- specimen/.cloudflare/output)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        id: upload
+        if: github.event_name != 'pull_request'
+        with:
+          name: site-${{ github.run_attempt }}
+          path: specimen/.cloudflare/output/v0
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 2
+  deploy:
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/production')
+    needs: build
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: /.github/release/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/site/.cloudflare/output/v0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22.22.0
+          package-manager-cache: false
+      - name: Prepare verified site and deploy tool
+        env:
+          EXPECTED: ${{ needs.build.outputs.manifest }}
+        run: bash .github/release/prepare-site.sh
+      - uses: ./.github/release/credentials
+        id: cf
+        with:
+          role: openmono-${{ github.ref_name }}
+          account: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Deploy verified site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ steps.cf.outputs.token }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: bash .github/release/deploy-site.sh

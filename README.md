@@ -37,7 +37,11 @@ fonts.
 
 To see every style, open the [specimen](specimen/index.html). Serve the
 repository folder first, for example with `python3 -m http.server`, then
-open `http://localhost:8000/specimen/`.
+open `http://localhost:8000/specimen/`. Or run `bun install` and `bun run dev`.
+
+The specimen is also the site. A push to `dev` deploys it to dev.openmono.com
+(Anomaly only); `production` deploys it to openmono.com. See
+`.github/workflows/deploy.yml`.
 
 ## Install
 
