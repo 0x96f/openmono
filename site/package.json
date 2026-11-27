@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "openmono-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fonts": "sh script/fonts.sh",
+    "outlines": "uvx --from fonttools python script/outlines.py",
+    "agents": "bun script/agents.ts",
+    "dev": "([ -f public/fonts/OpenMono/fonts.css ] || bun run fonts) && bun run agents && vite dev",
+    "build": "bun run fonts && bun run agents && vite build",
+    "typecheck": "bun check",
+    "test": "bun test",
+    "preview": "bun script/preview.ts"
+  },
+  "dependencies": {
+    "@solidjs/meta": "0.29.4",
+    "@solidjs/router": "1.0.0",
+    "@solidjs/start": "2.1.0",
+    "nitro": "3.0.260903-beta",
+    "solid-js": "1.9.17",
+    "vite": "8.2.4"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.3",
+    "vite-plugin-solid": "2.11.10"
+  }
+}

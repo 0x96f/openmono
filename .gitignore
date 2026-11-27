@@ -2,3 +2,16 @@
 /dist/
 node_modules/
 .cloudflare/
+/site/.output/
+/site/.vinxi/
+/site/.wrangler/
+/site/public/fonts/
+# Written by site/script/agents.ts.
+/site/public/*.md
+/site/public/llms.txt
+/site/public/llms-full.txt
+/site/public/robots.txt
+/site/public/sitemap.xml
+/site/dist/
+/site/script/__pycache__/
+/site/.venv/

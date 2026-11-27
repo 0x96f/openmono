@@ -25,11 +25,7 @@
   .stage .h { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
   .stage .h span { position: absolute; right: 0; top: -22px; color: var(--accent); }
   .stage .v { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--line); }
-  .dim-row { display: flex; align-items: center; height: 34px; margin-top: 6px; }
-  .dim-cell { display: flex; align-items: center; gap: 10px; border-left: 1px solid var(--accent); border-right: 1px solid var(--accent); height: 14px; }
-  .dim-cell i { flex: 1; border-top: 1px solid var(--accent); }
-  .dim-cell .label { color: var(--accent); }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 30px; border-top: 1px solid var(--line); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 44px; border-top: 1px solid var(--line); }
   .stats > div { padding: 18px 20px 0 0; }
   .stats > div + div { padding-left: 20px; border-left: 1px solid var(--line); }
   .stats .num { font-weight: 100; font-size: 88px; line-height: 1; letter-spacing: -.02em; }
@@ -126,7 +122,6 @@
     var v = ''; for (var i = 0; i <= word.length; i++) v += '<div class="v" style="left:' + i * cell + 'px"></div>';
     out.innerHTML = head('OpenMono', 'Type specimen', 'Version 1.000', 'SIL OFL 1.1') +
       '<div class="stage" style="height:' + 1.25 * F + 'px">' + h + v + '<div class="word" style="font-size:' + F + 'px">' + word + '</div></div>' +
-      '<div class="dim-row"><div class="dim-cell" style="width:' + (cell + 1) + 'px"><i></i><span class="label">Cell 600</span><i></i></div><span class="label" style="margin-left:20px">Every letter, every weight, the same cell</span></div>' +
       '<div class="stats">' +
         '<div><div class="num">90</div><div class="label">Styles</div><div class="demo">Aa <em>Aa</em> <b style="font-weight:900">Aa</b></div></div>' +
         '<div><div class="num">9</div><div class="label">Weights</div><div class="demo">' + WEIGHTS.map(function (w) { return '<span style="font-weight:' + w[1] + '">a</span>'; }).join('') + '</div></div>' +
@@ -199,7 +194,7 @@
 
   if (view === 'footer') {
     var light = document.documentElement.classList.contains('light');
-    out.innerHTML = '<div class="head label foot-head"><span><b>OpenMono</b><i>A typeface by Anomaly</i><i>Version 1.000</i></span><span>SIL OFL 1.1</span></div>' +
+    out.innerHTML = '<div class="head label foot-head"><span><b>OpenMono</b><i>A typeface by Anomaly</i></span><span>SIL OFL 1.1</span></div>' +
       '<div class="made"><img alt="Anomaly" src="anomaly-wordmark' + (light ? '' : '-white') + '.svg">' +
       '<div><div class="label"><b>OpenMono</b>, <b>OpenMono Nerd</b> and <b>OpenMono Kinky</b></div><div class="label">Free to use, change and share</div></div></div>';
   }

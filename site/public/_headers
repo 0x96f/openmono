@@ -1,0 +1,14 @@
+# The Markdown pages and the text files that script/agents.ts writes, as UTF-8 text on Cloudflare's static assets.
+# Each rule removes the default Content-Type first, so the two values are not joined.
+/*.md
+  ! Content-Type
+  Content-Type: text/markdown; charset=utf-8
+/llms.txt
+  ! Content-Type
+  Content-Type: text/plain; charset=utf-8
+/llms-full.txt
+  ! Content-Type
+  Content-Type: text/plain; charset=utf-8
+/robots.txt
+  ! Content-Type
+  Content-Type: text/plain; charset=utf-8

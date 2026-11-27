@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build"
+    "dev": "bun run --cwd site dev",
+    "build": "bun install --cwd site --frozen-lockfile --ignore-scripts && bun run --cwd site build && vite build"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "2.0.0-beta.v.4",

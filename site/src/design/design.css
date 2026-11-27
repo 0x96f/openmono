@@ -1,0 +1,490 @@
+/* Design mode (mode.tsx): its own controls, then what each setting does to the page. Development only. */
+
+[data-component="design-bar"] {
+  position: fixed;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  height: 2rem;
+  translate: -50% 0;
+  background: var(--accent);
+  color: #fff;
+  font: 12px/1 var(--mono);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+}
+
+[data-component="design-bar"] > span {
+  padding-inline: 0.75rem;
+}
+
+[data-component="design-bar"] button,
+[data-component="design-controls"] button {
+  height: 100%;
+  padding-inline: 0.625rem;
+  border: 0;
+  border-left: 1px solid rgb(255 255 255 / 0.3);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+[data-component="design-bar"] button:hover,
+[data-component="design-controls"] button:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+
+/* "Undid: …" after ⌘Z, above the bar. */
+[data-component="design-toast"] {
+  position: fixed;
+  bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  right: 0;
+  z-index: 41;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+[data-component="design-toast"] span {
+  padding: 0.3125rem 0.5rem;
+  background: var(--text-strong);
+  color: var(--bg);
+  font: 11px/1rem var(--mono);
+  animation: design-toast 150ms ease-out;
+}
+
+@keyframes design-toast {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-component="design-toast"] span {
+    animation: none;
+  }
+}
+
+[data-component="design-outline"] {
+  position: fixed;
+  z-index: 38;
+  pointer-events: none;
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+[data-component="design-controls"] {
+  position: fixed;
+  z-index: 39;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 6px 0;
+  translate: -100% -100%;
+  font: 11px/1 var(--mono);
+}
+
+[data-component="design-controls"][data-side="below"] {
+  translate: -100% 0;
+}
+
+/* A wider margin that still counts as on the controls, so the pointer can reach them from the outline. */
+[data-component="design-controls"]::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  z-index: -1;
+}
+
+[data-component="design-controls"] [data-slot="control"] {
+  display: flex;
+  align-items: center;
+  height: 1.5rem;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+}
+
+[data-component="design-controls"] [data-slot="control"] > button:first-child {
+  border-left: 0;
+}
+
+[data-component="design-controls"] [data-slot="value"] {
+  display: flex;
+  gap: 0.375rem;
+  padding-inline: 0.25rem;
+  white-space: nowrap;
+}
+
+[data-component="design-controls"] [data-slot="label"],
+[data-component="design-controls"] [data-slot="count"] {
+  opacity: 0.75;
+}
+
+[data-design-on] [data-design-copy] {
+  cursor: default;
+}
+
+[data-design-copy][data-editing] {
+  outline: none;
+  caret-color: var(--accent);
+}
+
+/* The settings. The first option of each is the page as it is. */
+
+/* Page colours: one ink on one ground, every grey mixed from the two. Panels stay a shade off the ground, with the
+   ink as their strong text, so the dark sections keep their contrast. */
+:root:not([data-d-palette="greys"]) {
+  --grey-1: var(--ground);
+  --grey-2: color-mix(in srgb, var(--ink) 6%, var(--ground));
+  --grey-3: color-mix(in srgb, var(--ink) 8%, var(--ground));
+  --grey-4: color-mix(in srgb, var(--ink) 12%, var(--ground));
+  --grey-5: color-mix(in srgb, var(--ink) 18%, var(--ground));
+  --grey-6: color-mix(in srgb, var(--ink) 28%, var(--ground));
+  --grey-7: color-mix(in srgb, var(--ink) 45%, var(--ground));
+  --grey-8: color-mix(in srgb, var(--ink) 58%, var(--ground));
+  --grey-9: color-mix(in srgb, var(--ink) 72%, var(--ground));
+  --grey-10: color-mix(in srgb, var(--ink) 88%, var(--ground));
+  --grey-11: var(--ink);
+  --bg: var(--ground);
+  --bg-weak: var(--grey-3);
+  --bg-strong: color-mix(in srgb, var(--ink) 9%, var(--ground));
+  --text-inverted: var(--ink);
+  --accent: var(--ink);
+}
+
+:root[data-d-palette="black and white"] { --ground: #000; --ink: #fff; color-scheme: dark; }
+:root[data-d-palette="black and yellow"] { --ground: #000; --ink: #ffcc00; color-scheme: dark; }
+:root[data-d-palette="black and blue"] { --ground: #000; --ink: #4d8dff; color-scheme: dark; }
+:root[data-d-palette="black and red"] { --ground: #000; --ink: #ff4433; color-scheme: dark; }
+:root[data-d-palette="black and pink"] { --ground: #000; --ink: #ff5fb4; color-scheme: dark; }
+:root[data-d-palette="black and green"] { --ground: #000; --ink: #33e07a; color-scheme: dark; }
+:root[data-d-palette="paper"] { --ground: #f3eee2; --ink: #1c1a17; color-scheme: light; }
+
+:root[data-d-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-d-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root[data-d-accent="grey"] {
+  --accent: var(--text-strong);
+  --accent-inverted: var(--text-inverted);
+}
+
+[data-d-hero-notes="values"] .hero .notes [data-slot="name"],
+[data-d-hero-notes="none"] .hero .notes {
+  display: none;
+}
+
+@container (min-width: 561px) {
+  [data-d-hero-notes="values"] .hero .name {
+    --notes: 4rem;
+  }
+}
+
+[data-d-hero-notes="none"] .hero .name {
+  --notes: 0px;
+}
+
+[data-d-hero-lines="baseline"] .hero line:not(.base),
+[data-d-hero-lines="none"] .hero line {
+  display: none;
+}
+
+[data-d-hero-size="large"] .hero .name {
+  width: 72%;
+}
+
+[data-d-hero-size="medium"] .hero .name {
+  width: 48%;
+}
+
+[data-d-hero-align="center"] .hero .name {
+  margin-inline: auto;
+}
+
+[data-d-hero-align="center"] .lead {
+  justify-content: center;
+  text-align: center;
+}
+
+[data-d-hero-align="center"] .counts {
+  justify-content: center;
+}
+
+[data-d-counts="cells"] .counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 1.5rem 1rem;
+}
+
+[data-d-counts="cells"] .counts div {
+  flex-direction: column;
+  gap: 0.125rem;
+  padding-bottom: 1rem;
+}
+
+[data-d-counts="large"] .counts {
+  gap: 1rem 3rem;
+}
+
+[data-d-counts="large"] .counts div {
+  flex-direction: column;
+  gap: 0;
+}
+
+[data-d-counts="large"] .counts dd {
+  font-size: clamp(2rem, 1.2rem + 2.4vw, 3.5rem);
+  line-height: 1.1;
+}
+
+[data-d-counts="none"] .counts {
+  display: none;
+}
+
+/* In Design mode a hidden part stays on the page, faint, so it can be hovered and brought back. */
+[data-design-on][data-d-counts="none"] .counts {
+  display: flex;
+  opacity: 0.2;
+}
+
+[data-design-on][data-d-hero-notes="none"] .hero .notes {
+  display: inline;
+  opacity: 0.25;
+}
+
+@container (min-width: 901px) {
+  [data-design-on][data-d-hero-notes="none"] .hero .name {
+    --notes: 10rem;
+  }
+}
+
+[data-design-on][data-d-hero-lines="none"] .hero line {
+  display: inline;
+  opacity: 0.25;
+}
+
+/* Counts as a list, like a spec sheet: one fact per row, the name on the left and the count on the right. */
+[data-d-counts="list"] .counts,
+[data-d-counts="two-column list"] .counts {
+  display: grid;
+  grid-template-columns: minmax(0, 24rem);
+  gap: 0.625rem;
+}
+
+[data-d-counts="list"] .counts div,
+[data-d-counts="two-column list"] .counts div {
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+[data-d-counts="list"] .counts dt,
+[data-d-counts="two-column list"] .counts dt {
+  order: 1;
+  text-transform: none;
+}
+
+[data-d-counts="list"] .counts dd,
+[data-d-counts="two-column list"] .counts dd {
+  order: 2;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-d-counts="two-column list"] .counts {
+  grid-template-columns: repeat(2, minmax(0, 20rem));
+  column-gap: 4rem;
+}
+
+@media (max-width: 40rem) {
+  [data-d-counts="two-column list"] .counts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The count large on the left, in a column of its own, its name beside it. */
+[data-d-counts="list, large counts"] .counts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  grid-auto-flow: dense;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+}
+
+[data-d-counts="list, large counts"] .counts div {
+  display: contents;
+}
+
+[data-d-counts="list, large counts"] .counts dd {
+  grid-column: 1;
+  order: 0;
+  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.75rem);
+  line-height: 1.15;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-d-counts="list, large counts"] .counts dt {
+  grid-column: 2;
+  order: 0;
+}
+
+[data-d-heads="large"] .head h2 {
+  font-size: clamp(1.75rem, 1rem + 2vw, 2.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+[data-d-spacing="compact"] main section:not(.hero) {
+  padding-block-start: 4rem;
+}
+
+[data-d-spacing="airy"] main section:not(.hero) {
+  padding-block-start: 11rem;
+}
+
+/* Hero hover: the layers of the type-design view (app.css), or none. "combs" shows every letter's at once. */
+
+[data-d-hero-hover="off"] .glyph-view,
+[data-d-hero-hover="outlines"] .glyph-view :is([data-layer="points"], [data-layer="combs"]) {
+  display: none;
+}
+
+:root[data-d-hero-hover="off"] .hero .name:hover text {
+  fill-opacity: 1;
+}
+
+/* Cell marks: crosshairs at the cells' corners and a faint fill on the cell under the pointer (app.css); the
+   crosshairs alone; L-shaped brackets inside each cell's corners; the fill alone; or none. */
+
+:root:is([data-d-cell-marks="corner brackets"], [data-d-cell-marks="hovered cell"], [data-d-cell-marks="none"])
+  .glyph-view [data-slot="crosshairs"] {
+  display: none;
+}
+
+:root[data-d-cell-marks="corner brackets"] .glyph-view [data-slot="brackets"] {
+  display: block;
+}
+
+:root:is([data-d-cell-marks="crosshairs"], [data-d-cell-marks="corner brackets"], [data-d-cell-marks="none"])
+  .glyph-view [data-layer="cells"] rect[data-active] {
+  fill: transparent;
+}
+
+/* Comb contours: the outer contours only (app.css), or the counters too. */
+
+:root[data-d-comb-contours="all"] .glyph-view [data-counter] {
+  display: inline;
+}
+
+/* Row labels above: each label on its own line, and the samples grow to fill the width. --chars (rows.tsx) is the
+   longest sample's length, so the longest still fits on one line of a monospace cell 0.6em wide. */
+.rows {
+  container-type: inline-size;
+}
+
+[data-d-row-labels="above"] .panel[data-design~="row-labels"] .rows {
+  gap: clamp(1rem, 2vw, 1.75rem);
+}
+
+[data-d-row-labels="above"] .panel[data-design~="row-labels"] .row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.125rem;
+}
+
+[data-d-row-labels="above"] .panel[data-design~="row-labels"] .row > p {
+  font-size: min(clamp(2rem, 1rem + 4vw, 4.5rem), 100cqi / (var(--chars) * 0.6 + 0.4));
+  line-height: 1.15;
+}
+
+@media (max-width: 40rem) {
+  [data-d-row-labels="above"] .panel[data-design~="row-labels"] .row > p {
+    font-size: clamp(2rem, 1rem + 4vw, 4.5rem);
+  }
+}
+
+[data-d-symbols="line"] .symbols {
+  display: block;
+  margin-inline: 0;
+  overflow: visible;
+  font-size: clamp(1.25rem, 0.9rem + 1.4vw, 2rem);
+  line-height: 1.6;
+  letter-spacing: 0.25em;
+  overflow-wrap: anywhere;
+}
+
+[data-d-symbols="line"] .symbols > span {
+  display: inline;
+  height: auto;
+  box-shadow: none;
+  background: none;
+}
+
+/* Footer: opencode.ai's list layout (its default there), with the family's name as a large wordmark beside it. */
+[data-d-footer="list and wordmark"] footer [data-slot="columns"] {
+  display: none;
+}
+
+[data-d-footer="list and wordmark"] footer [data-slot="list"] {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  align-items: end;
+  gap: 2rem;
+  margin-bottom: 3rem;
+  container-type: inline-size;
+}
+
+[data-d-footer="list and wordmark"] footer [data-slot="wordmark"] {
+  grid-column: 2;
+  color: var(--text-strong);
+  /* The family's name across its column, at --chars cells of 0.6em (footer.tsx). */
+  font-size: calc((100cqi - 14rem) / (var(--chars) * 0.6 + 0.2));
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  text-align: end;
+  white-space: nowrap;
+}
+
+@media (max-width: 40rem) {
+  [data-d-footer="list and wordmark"] footer [data-slot="list"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-d-footer="list and wordmark"] footer [data-slot="wordmark"] {
+    grid-column: 1;
+    font-size: calc(100cqi / (var(--chars) * 0.6 + 0.2));
+    text-align: start;
+  }
+}
+
+/* Footer: the sentence alone. */
+[data-d-footer="sentence"] footer [data-slot="columns"] {
+  display: none;
+}
+
+
+/* In use: the tabs as boxes on the pane's top edge, the open one in the pane's colour. */
+[data-d-example-tabs="boxed"] .example-tabs {
+  gap: 0;
+  margin-bottom: 0;
+}
+
+[data-d-example-tabs="boxed"] .example-tabs [role="tab"] {
+  padding: 0.5rem 1rem;
+  box-shadow: inset 0 0 0 1px var(--border);
+  margin-inline-end: -1px;
+}
+
+[data-d-example-tabs="boxed"] .example-tabs [role="tab"][aria-selected="true"] {
+  background: var(--bg-strong);
+  color: var(--text-inverted);
+  box-shadow: none;
+}

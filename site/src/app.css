@@ -1,0 +1,2387 @@
+/* The OpenMono site. The greys, the logo and the button come from opencode.ai (services/site/src/component/site/site.css). */
+
+:root {
+  color-scheme: light dark;
+
+  --grey-1: light-dark(#fbfbfb, #0c0c0c);
+  --grey-2: light-dark(#ffffff, #161616);
+  --grey-3: light-dark(#f5f5f5, #1a1a1a);
+  --grey-4: light-dark(#eeeeee, #242424);
+  --grey-5: light-dark(#e0e0e0, #2e2e2e);
+  --grey-6: light-dark(#d2d2d2, #4b4b4b);
+  --grey-7: light-dark(#888888, #6a6a6a);
+  --grey-8: light-dark(#6b6b6b, #8f8f8f);
+  --grey-9: light-dark(#5c5c5c, #aeaeae);
+  --grey-10: light-dark(#3a3a3a, #dbdbdb);
+  --grey-11: light-dark(#161616, #fafafa);
+
+  --bg: var(--grey-1);
+  --bg-weak: var(--grey-3);
+  --bg-strong: var(--grey-11);
+  --text-strong: var(--grey-11);
+  --text: var(--grey-9);
+  --text-weak: var(--grey-8);
+  --text-faint: var(--grey-7);
+  --border: var(--grey-5);
+  --border-strong: var(--grey-6);
+  --text-inverted: light-dark(#ffffff, #0c0c0c);
+  --popover-bg: var(--grey-2);
+
+  --logo-inner: light-dark(#d2d2d2, #4b4b4b);
+  --logo-code: light-dark(#1f1f1f, #eeeeee);
+
+  --accent: light-dark(#3b5cf6, #6b8fff);
+  /* The accent on the dark panels, which invert the page. */
+  --accent-inverted: light-dark(#6b8fff, #3b5cf6);
+  --font: "OpenMono";
+  --mono: var(--font), ui-monospace, monospace;
+
+  --edge: 1.5rem;
+  --page-max: 1440px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --fs-small: 14px;
+  --fs-body: 15px;
+  --fs-title: 17px;
+  --fs-lead: 18px;
+
+  --nav-menu-ink: var(--text-strong);
+  --nav-menu-weak: var(--text);
+  --nav-menu-popover: var(--popover-bg);
+  --nav-menu-link: var(--accent);
+  --nav-menu-icon: var(--text-weak);
+  --nav-menu-mono: var(--mono);
+}
+
+:root[data-family="nerd"] {
+  --font: "OpenMono Nerd";
+  --accent: light-dark(#2f8a4b, #7fd88f);
+  --accent-inverted: light-dark(#7fd88f, #2f8a4b);
+}
+
+:root[data-family="kinky"] {
+  --font: "OpenMono Kinky";
+  --accent: light-dark(#c83d8b, #f64aab);
+  --accent-inverted: light-dark(#f64aab, #c83d8b);
+}
+
+@media (max-width: 60rem) {
+  :root {
+    --fs-small: 15px;
+    --fs-body: 16px;
+    --fs-title: 18px;
+    --fs-lead: 19px;
+  }
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --edge: 1.25rem;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--text-strong);
+  font-family: var(--mono);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
+  /* The arrow over text too: the I-beam only where you type (the tester's line). */
+  cursor: default;
+}
+
+::selection {
+  background: var(--accent);
+  color: #fff;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  font: inherit;
+}
+
+pre,
+code {
+  font-family: inherit;
+}
+
+.skip {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 110;
+  padding: 0.5rem 0.75rem;
+  background: var(--bg-strong);
+  color: var(--text-inverted);
+  translate: 0 -200%;
+}
+
+.skip:focus-visible {
+  translate: 0;
+}
+
+/* The top bar. The logo sits where opencode.ai puts it: its 20×25 mark 25px from the top and the start edge. */
+
+/* No background, and fixed: the page scrolls off the top under it. The bar blends by difference, so its white items
+   come out as the opposite of whatever is under them: dark on the page, light on the dark panels. */
+.top {
+  position: fixed;
+  inset: 0 0 auto;
+  /* Above everything on the page, so the page always scrolls under it. */
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+  height: 75px;
+  padding-inline: calc(var(--edge) + 1px) var(--edge);
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
+.top > * {
+  pointer-events: auto;
+}
+
+body {
+  padding-top: 75px;
+}
+
+.logo {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.logo svg {
+  display: block;
+  width: 20px;
+  height: 25px;
+}
+
+/* White inverts to the page's opposite; the inner square is the tone that lands on the brand's grey. */
+.logo [data-slot="inner"] {
+  fill: light-dark(#292929, #575757);
+}
+
+.logo [data-slot="code"] {
+  fill: #fff;
+}
+
+.logo:focus-visible {
+  outline: none;
+}
+
+.logo:focus-visible svg {
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding: 0 1rem;
+  border: 0;
+  /* White with black text, blended by difference with the bar: a dark button on the page, a light one on a panel. */
+  background: #fff;
+  color: #000;
+  font: 500 var(--fs-small) / 1 var(--mono);
+  cursor: pointer;
+  outline: 1px solid transparent;
+  outline-offset: 2px;
+  transition:
+    background-color 150ms ease,
+    outline-color 150ms ease,
+    transform 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    background: #d9d9d9;
+  }
+}
+
+.button:active {
+  transform: scale(0.985);
+}
+
+.button:focus-visible {
+  outline: 2px solid #fff;
+}
+
+.github {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  color: #fff;
+}
+
+.github svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Up to the page's full width (90rem) the bar's items are inside the page's column, over its content. There the bar
+   doesn't blend: its items take their own colours, and once the page scrolls (data-scrolled, top.tsx) the bar is
+   solid, the page's ground with a line under it, and the page scrolls behind it. */
+@media (max-width: 90rem) {
+  .top {
+    border-bottom: 1px solid transparent;
+    mix-blend-mode: normal;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .top[data-scrolled] {
+    border-bottom-color: var(--border);
+    background: var(--bg);
+    pointer-events: auto;
+  }
+
+  .logo [data-slot="inner"] {
+    fill: var(--logo-inner);
+  }
+
+  .logo [data-slot="code"] {
+    fill: var(--logo-code);
+  }
+
+  .github {
+    color: var(--text-strong);
+  }
+
+  .button {
+    background: var(--bg-strong);
+    color: var(--text-inverted);
+  }
+
+  .button:focus-visible {
+    outline-color: var(--text-strong);
+  }
+}
+
+@media (max-width: 90rem) and (hover: hover) and (pointer: fine) {
+  .button:hover {
+    background: var(--grey-10);
+  }
+}
+
+/* On a phone the bar is 56px, as on opencode.ai. */
+@media (max-width: 40rem) {
+  .top {
+    gap: 1rem;
+    height: calc(3.5rem + env(safe-area-inset-top, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-inline: calc(var(--edge) + env(safe-area-inset-left, 0px)) calc(var(--edge) + env(safe-area-inset-right, 0px));
+  }
+
+  body {
+    padding-top: calc(3.5rem + env(safe-area-inset-top, 0px));
+  }
+
+  .actions {
+    gap: 0.25rem;
+  }
+
+  .actions .button {
+    margin-inline-start: 0.25rem;
+  }
+}
+
+/* The page. */
+
+main {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--edge);
+}
+
+section {
+  padding-block: 7rem 0;
+}
+
+@media (max-width: 40rem) {
+  section {
+    padding-block: 4.5rem 0;
+  }
+}
+
+.head {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 38rem;
+  margin-bottom: 1.5rem;
+}
+
+.head h2 {
+  font-size: var(--fs-title);
+  line-height: 1.3;
+}
+
+.head p {
+  color: var(--text);
+}
+
+.head code,
+.copy code {
+  color: var(--text-strong);
+}
+
+/* The hero: the name on its metric lines. The lines run the full width of the window. */
+
+.hero {
+  padding-block: clamp(3rem, 9vw, 8rem) 0;
+  container-type: inline-size;
+}
+
+/* The name leaves room on its right for the notes on its lines. */
+.hero .name {
+  --notes: 10rem;
+  position: relative;
+  width: calc(100% - var(--notes));
+}
+
+.hero svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* The notes: each line's name and its value in units, on its line at the right edge of the page, ending where the
+   GitHub mark in the top bar ends (2px inside the edge; beyond the page's width, the bar runs on to the window's
+   edge). The line stops short of the note. Names go first as the page narrows, then the notes. */
+.hero .notes > span {
+  position: absolute;
+  right: calc(2px - var(--notes) - max(0px, (100vw - var(--page-max)) / 2));
+  padding-inline-start: 0.75rem;
+  translate: 0 -50%;
+  background: var(--bg);
+  color: var(--text-faint);
+  font-size: 11px;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-style: normal;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* OpenMono's name spans the whole container. Its notes sit just off their lines at the right end, where the last
+   "o" leaves room: above the cap line and the x-height, below the baseline and the descender. */
+:root[data-family="openmono"] .hero .name {
+  --notes: 0px;
+}
+
+:root[data-family="openmono"] .hero .notes > span {
+  right: calc(2px - max(0px, (100vw - var(--page-max)) / 2));
+  padding: 0;
+  background: none;
+}
+
+:root[data-family="openmono"] .hero .notes > span:is([data-line="cap"], [data-line="x"]) {
+  translate: 0 calc(-100% - 5px);
+}
+
+:root[data-family="openmono"] .hero .notes > span:is([data-line="base"], [data-line="desc"]) {
+  translate: 0 5px;
+}
+
+@container (max-width: 900px) {
+  .hero .name {
+    --notes: 4rem;
+  }
+
+  .hero .notes [data-slot="name"] {
+    display: none;
+  }
+}
+
+@container (max-width: 560px) {
+  .hero .name {
+    --notes: 0px;
+  }
+
+  .hero .notes {
+    display: none;
+  }
+}
+
+/* The type-design view on hover (glyphs.tsx), in the blue of a font editor: the outlines, crosshairs where the
+   cells meet the cap line and the descender with a faint fill on the cell under the pointer, the points and
+   handles, and the combs of the letter under the pointer. */
+
+.glyph-view {
+  --blue: light-dark(#1f6feb, #5b9dff);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 250ms var(--ease-out);
+}
+
+.glyph-view * {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+}
+
+/* The hovered cell, from the cap line to the descender between its crosshairs, follows the pointer with the combs. */
+.glyph-view [data-layer="cells"] rect {
+  fill: transparent;
+  transition: fill 150ms ease;
+}
+
+.glyph-view [data-layer="cells"] rect[data-active] {
+  fill: color-mix(in srgb, var(--blue) 7%, transparent);
+}
+
+/* Combs on the outer contours only; Design mode's "Comb contours" adds the counters. */
+.glyph-view [data-counter] {
+  display: none;
+}
+
+.glyph-view :is([data-slot="crosshairs"], [data-slot="brackets"]) {
+  stroke: color-mix(in srgb, var(--blue) 55%, transparent);
+  stroke-width: 1;
+}
+
+.glyph-view [data-slot="brackets"] {
+  display: none;
+}
+
+.glyph-view [data-layer="outline"] {
+  fill: color-mix(in srgb, var(--blue) 7%, transparent);
+  stroke: var(--blue);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+
+.glyph-view [data-slot="handles"] {
+  stroke: color-mix(in srgb, var(--blue) 45%, transparent);
+  stroke-width: 1;
+}
+
+.glyph-view [data-slot="on"] {
+  stroke: var(--blue);
+  stroke-width: 5;
+  stroke-linecap: square;
+}
+
+.glyph-view [data-slot="off"] {
+  stroke: var(--blue);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.glyph-view [data-slot="off-hole"] {
+  stroke: var(--bg);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+/* The combs, in the outlines' blue, muted (glyphs.tsx moves them): the teeth light, the line along their tips
+   stronger, a faint fill between. */
+.glyph-view {
+  --comb: var(--blue);
+}
+
+/* Muted: the combs sit behind the outline, not over it. */
+.glyph-view [data-slot="comb"] line {
+  stroke: color-mix(in srgb, var(--comb) 28%, transparent);
+  stroke-width: 0.6;
+}
+
+.glyph-view [data-slot="comb"] [data-slot="fill"] {
+  fill: color-mix(in srgb, var(--comb) 4%, transparent);
+}
+
+.glyph-view [data-slot="comb"] [data-slot="tips"] {
+  stroke: color-mix(in srgb, var(--comb) 60%, transparent);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.hero text {
+  transition: fill-opacity 250ms var(--ease-out);
+}
+
+/* The band reaches the window's edges for the pointer, without moving the name. */
+.hero .name-band {
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero .name[data-hover] .glyph-view {
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  .hero .name[data-hover]:has(.glyph-view) text {
+    fill-opacity: 0.1;
+  }
+}
+
+.hero text {
+  fill: var(--text-strong);
+  font-family: var(--mono);
+}
+
+.hero line {
+  stroke: var(--border);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.hero line.base {
+  stroke: var(--border-strong);
+}
+
+.lead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  margin-top: clamp(3.5rem, 8vw, 6.5rem);
+  font-size: var(--fs-lead);
+  line-height: 1.4;
+}
+
+/* Two columns about the project, half the container each; one column on a phone. */
+.lead.about {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem clamp(2rem, 5vw, 4rem);
+}
+
+.lead.about p {
+  max-width: none;
+  line-height: 1.6;
+}
+
+/* The opening sentence in the strong text colour, at the paragraph's weight. */
+.lead.about b {
+  color: var(--text-strong);
+  font-weight: inherit;
+}
+
+.lead.about a {
+  color: var(--text-strong);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+  transition: color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lead.about a:hover {
+    color: var(--accent);
+  }
+}
+
+@media (max-width: 40rem) {
+  .lead.about {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.lead p {
+  max-width: 34rem;
+  color: var(--text);
+}
+
+.lead p b {
+  font-weight: inherit;
+  color: var(--text-strong);
+}
+
+/* The counts: one quiet line of facts, the number in strong text and its name in weak. */
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.25rem;
+  /* The same space above the counts as below them, before the first section (section's padding). */
+  margin: 7rem 0 0;
+  padding: 0;
+  font-size: var(--fs-lead);
+  line-height: 1.4;
+}
+
+.counts div {
+  display: flex;
+  gap: 0.5ch;
+  align-items: baseline;
+}
+
+.counts dd {
+  order: 1;
+  margin: 0;
+  color: var(--text-strong);
+}
+
+.counts dt {
+  order: 2;
+  color: var(--text-weak);
+  text-transform: lowercase;
+}
+
+/* Rows of samples: weights, widths, styles. A name column, then the line. */
+
+/* The panel inverts the page: dark on a light page, light on a dark one. Everything in it reads the inverted
+   greys, so the controls inside follow. */
+.panel {
+  --accent: var(--accent-inverted);
+  --text-strong: var(--text-inverted);
+  --text-weak: color-mix(in srgb, var(--text-inverted) 55%, var(--bg-strong));
+  --text-faint: color-mix(in srgb, var(--text-inverted) 40%, var(--bg-strong));
+  --panel-y: clamp(1.75rem, 4vw, 3.5rem);
+  --panel-x: clamp(1.25rem, 4vw, 3.5rem);
+  padding: var(--panel-y) var(--panel-x);
+  background: var(--bg-strong);
+  color: var(--text-strong);
+}
+
+.panel ::selection {
+  background: var(--accent);
+  color: #fff;
+}
+
+.rows {
+  display: grid;
+  gap: clamp(0.5rem, 1.2vw, 1rem);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.row > span {
+  color: var(--text-weak);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  font-stretch: 100%;
+  font-style: normal;
+}
+
+/* Clipped at the end only, so the descenders of g, p and y always show. */
+.row > p {
+  min-width: 0;
+  overflow-x: clip;
+  overflow-y: visible;
+  font-size: clamp(1.5rem, 0.9rem + 2.4vw, 3rem);
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+
+.row > p [data-slot="short"] {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .row {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+
+  /* One line each at this size: the shorter copy shows where a row has one. */
+  .row > p:has([data-slot="short"]) [data-slot="long"] {
+    display: none;
+  }
+
+  .row > p [data-slot="short"] {
+    display: inline;
+  }
+}
+
+@media (max-width: 21rem) {
+  .row > p {
+    font-size: 1.375rem;
+  }
+}
+
+/* A pair of large lines (Kinky's sample line). */
+
+.pair {
+  display: grid;
+  gap: 0.5rem;
+  font-size: clamp(2.25rem, 1rem + 5vw, 6rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.pair p:last-child {
+  font-style: italic;
+}
+
+/* Cell grids (ligatures, letters, symbols, icons): one style. The grid runs to the inner edges of its panel, past
+   the panel's padding; its cells show the panel through, with 1px lines in the page's colour between them and none
+   around the outside (each cell's ring is clipped at the grid's edge). The cell under the pointer lights up. */
+
+.cells {
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+}
+
+.panel > .cells {
+  margin-inline: calc(var(--panel-x) * -1);
+}
+
+.panel > .cells:first-child {
+  margin-top: calc(var(--panel-y) * -1);
+}
+
+.panel > .cells:last-child {
+  margin-bottom: calc(var(--panel-y) * -1);
+}
+
+.cells > span {
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 1px var(--bg);
+  white-space: pre;
+  transition: background-color 150ms ease;
+}
+
+/* Not the ligatures or the Nerd icons: nothing happens there, so nothing lights. */
+@media (hover: hover) and (pointer: fine) {
+  .cells:not(.ligatures, .icons, .kinky-letters) > span:hover {
+    background: color-mix(in srgb, var(--text-inverted) 12%, var(--bg-strong));
+  }
+}
+
+/* Ligatures: all 55, large. */
+
+.ligatures {
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  font-size: clamp(1.25rem, 0.4rem + 1.9vw, 2.25rem);
+  line-height: 1.2;
+}
+
+.ligatures > span {
+  height: clamp(5rem, 3rem + 4vw, 7.5rem);
+}
+
+@media (max-width: 60rem) {
+  .ligatures {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 40rem) {
+  .ligatures {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    font-size: 1.125rem;
+  }
+
+  .ligatures > span {
+    height: 4.25rem;
+  }
+}
+
+[data-calt="off"] {
+  font-feature-settings: "calt" 0;
+}
+
+/* Code. */
+
+.code {
+  margin: 0;
+  padding: 1.75rem 2rem;
+  overflow-x: auto;
+  background: var(--bg-weak);
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  tab-size: 2;
+}
+
+.code code {
+  font: inherit;
+}
+
+/* A block to copy: the whole block is the button. "Copy" shows at its end on hover and focus, "Copied" after, on
+   the baseline of the block's first line. */
+.copy-code {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 1rem;
+  width: 100%;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  white-space: pre;
+  cursor: pointer;
+}
+
+.copy-code.code {
+  font-size: var(--fs-body);
+  line-height: 1.65;
+}
+
+.copy-code code {
+  overflow-x: auto;
+}
+
+.copy-code [data-slot="copy"] {
+  color: var(--text-weak);
+  font-size: var(--fs-small);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.copy-code:focus-visible [data-slot="copy"],
+.copy-code[data-copied] [data-slot="copy"] {
+  opacity: 1;
+}
+
+.copy-code[data-copied] [data-slot="copy"] {
+  color: var(--text-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .copy-code:hover [data-slot="copy"] {
+    opacity: 1;
+  }
+
+  .copy-code.code:hover {
+    background: color-mix(in srgb, var(--text-strong) 6%, var(--bg-weak));
+  }
+}
+
+@media (hover: none) {
+  .copy-code [data-slot="copy"] {
+    opacity: 1;
+  }
+}
+
+
+.code .c {
+  color: var(--text-faint);
+}
+
+.code .k {
+  color: var(--text-weak);
+}
+
+.code .s {
+  color: var(--accent);
+}
+
+@media (max-width: 40rem) {
+  .code {
+    margin-inline: calc(var(--edge) * -1);
+    padding: 1.25rem var(--edge);
+    font-size: 14px;
+  }
+}
+
+/* Alternates: four dark tiles, each letter with its alternate on, its default small and faded beside it. */
+
+.alternates {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.alternates > div {
+  --text-strong: var(--text-inverted);
+  --text-weak: color-mix(in srgb, var(--text-inverted) 55%, var(--bg-strong));
+  --text-faint: color-mix(in srgb, var(--text-inverted) 32%, var(--bg-strong));
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 2rem;
+  min-height: clamp(18rem, 12rem + 12vw, 26rem);
+  padding: 1.5rem;
+  background: var(--bg-strong);
+  color: var(--text-weak);
+}
+
+.alternates [data-slot="letters"] {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.75rem;
+  line-height: 1.3;
+}
+
+.alternates b {
+  color: var(--text-strong);
+  font-size: clamp(5rem, 2rem + 7vw, 9rem);
+  font-weight: 400;
+}
+
+.alternates [data-slot="default"] {
+  color: var(--text-faint);
+  font-size: clamp(1.75rem, 1rem + 2vw, 3rem);
+}
+
+.alternates [data-slot="name"] {
+  color: var(--text-strong);
+}
+
+@media (max-width: 60rem) {
+  .alternates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 40rem) {
+  .alternates {
+    gap: 0.5rem;
+  }
+
+  .alternates > div {
+    min-height: 15rem;
+    padding: 1rem;
+    gap: 1rem;
+  }
+
+  .alternates [data-slot="name"] {
+    font-size: var(--fs-small);
+  }
+}
+
+/* Letters: the preview on the left half, as tall as the grid, the glyph very large on its metric lines; the grid on
+   the right half, to the panel's top, right and bottom edges. Pointing at a cell (or focusing it) shows it. */
+
+.letters-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 0;
+}
+
+/* The panel has no padding here: the grid already meets its edges. As specific as the `.panel > .cells` edge rules,
+   which would otherwise pull the grid's last row out of the panel. */
+.letters-panel > .cells:is(:first-child, :last-child) {
+  margin: 0;
+  align-content: start;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 0;
+  padding: var(--panel-y) var(--panel-x);
+  overflow: hidden;
+  border-inline-end: 1px solid var(--bg);
+  color: var(--text-weak);
+}
+
+/* As tall as the grid beside it leaves: the grid sets the row's height, the glyph fills what the name leaves. */
+.preview .stage {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 14rem;
+  margin-bottom: 1rem;
+}
+
+.preview svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The metric lines' notes at the stage's end edge, on a patch of the panel so the line stops before them. */
+.preview .notes > span {
+  position: absolute;
+  right: 0;
+  padding-inline: 0.75rem;
+  translate: 0 -50%;
+  background: var(--bg-strong);
+  color: var(--text-faint);
+  font-size: 11px;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-style: normal;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.preview .notes [data-slot="name"] {
+  color: inherit;
+}
+
+.preview line {
+  stroke: color-mix(in srgb, var(--text-inverted) 18%, var(--bg-strong));
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.preview text {
+  fill: var(--text-strong);
+  font-family: var(--mono);
+  transition: fill-opacity 150ms ease;
+}
+
+/* A pinned letter, drawn over the plain glyph as the hero draws the name (pinned.tsx, the .glyph-view styles); the
+   plain glyph fades down as its outline draws (pinned.tsx sets --plain), and back quickly when it is unpinned. */
+.preview .stage[data-pinned] text {
+  fill-opacity: var(--plain, 1);
+  transition: none;
+}
+
+/* The panel inverts the page, so the drawing and its combs take the other scheme's blue. */
+.preview .pinned-view {
+  --blue: light-dark(#5b9dff, #1f6feb);
+  --comb: var(--blue);
+}
+
+.preview .pinned-view[data-state="in"] {
+  opacity: 1;
+  transition: none;
+}
+
+.preview .pinned-view[data-state="out"] {
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+/* The outline draws along its length, so its stroke is in the drawing's units (pinned.tsx sets the width). */
+.preview .pinned-view [data-layer="outline"] path {
+  vector-effect: none;
+  fill: none;
+}
+
+.preview .pinned-view [data-slot="handle"] {
+  stroke: color-mix(in srgb, var(--blue) 45%, transparent);
+  stroke-width: 1;
+}
+
+.preview .pinned-view [data-slot="on"],
+.preview .pinned-view [data-slot="off"],
+.preview .pinned-view [data-slot="off-hole"] {
+  stroke-width: 0;
+}
+
+.preview .pinned-view [data-slot="off-hole"] {
+  stroke: var(--bg-strong);
+}
+
+.preview > span:first-of-type {
+  color: var(--text-strong);
+}
+
+/* Ten columns at every width, so the 100 cells always end on a full row. */
+.letter-grid {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.letter-grid > span {
+  aspect-ratio: 1;
+  outline-offset: -2px;
+}
+
+.letter-grid > span[aria-current] {
+  background: color-mix(in srgb, var(--text-inverted) 12%, var(--bg-strong));
+}
+
+/* The pinned letter: a stronger fill. */
+.letter-grid > span {
+  position: relative;
+  cursor: pointer;
+}
+
+.letter-grid > span[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--text-inverted) 20%, var(--bg-strong));
+}
+
+@media (max-width: 60rem) {
+  .letters-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .preview {
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--bg);
+  }
+
+  .preview .stage {
+    flex: none;
+    height: 13rem;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 40rem) {
+  .letter-grid {
+    font-size: 1.5rem;
+  }
+}
+
+/* Characters: the scripts, each name above its line, then every symbol in one grid to the panel's edges. */
+
+.characters .row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.125rem;
+}
+
+.characters .row > p {
+  overflow-wrap: anywhere;
+  white-space: nowrap;
+}
+
+.characters .rows {
+  gap: clamp(1rem, 2vw, 1.75rem);
+}
+
+/* 108 symbols: 18, 12 or 9 columns, so the last row is always full. The line on top parts the grid from the scripts. */
+.symbols {
+  grid-template-columns: repeat(18, minmax(0, 1fr));
+  margin-top: clamp(3rem, 6vw, 5rem);
+  border-top: 1px solid var(--bg);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.symbols > span {
+  height: 4.5rem;
+}
+
+/* The logo, as tall as a capital (690 units of the em) and 4:5, so it stands on the baseline like one. */
+.symbols svg {
+  width: 0.552em;
+  height: 0.69em;
+  fill: currentColor;
+}
+
+@media (max-width: 75rem) {
+  .symbols {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 40rem) {
+  .symbols {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    font-size: 1.375rem;
+  }
+
+  .symbols > span {
+    height: 3rem;
+  }
+}
+
+/* The tester: the weight and the width as large values set in themselves, then the line you type. */
+
+/* The line you type, on the page. The sizer and the sample share one grid cell, so the section is as tall as the
+   taller of the two. */
+.tester {
+  display: grid;
+  container-type: inline-size;
+}
+
+.tester .sample {
+  grid-area: 1 / 1;
+  white-space: pre-wrap;
+}
+
+/* Black, the widest drawing, at the normal width: the most lines the text can take. */
+.tester [data-slot="sizer"] {
+  visibility: hidden;
+  font-weight: 900;
+  font-stretch: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Try it stands a little apart from the sections above and below it. */
+section.try {
+  padding-block: 11rem 4rem;
+}
+
+@media (max-width: 40rem) {
+  section.try {
+    padding-block: 7rem 2.5rem;
+  }
+}
+
+.try-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+  /* Room between the controls and the line they set. */
+  margin-bottom: clamp(2rem, 5vw, 4rem);
+}
+
+.dials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Each setting on one line at the page's size: its name, its value set in itself, and the value's name; the range
+   input under them. */
+.dial {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: baseline;
+  gap: 0 0.75ch;
+  width: 14rem;
+}
+
+.dial [data-slot="name"] {
+  color: var(--text-weak);
+}
+
+.dial [data-slot="value"] {
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.dial [data-slot="sub"] {
+  color: var(--text-weak);
+}
+
+/* The range inputs: a thin track, filled in the strong text colour up to the thumb, and a square thumb. */
+.dial input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 1.25rem;
+  margin: 0.25rem 0 0;
+  background: none;
+  cursor: pointer;
+  appearance: none;
+}
+
+.dial input[type="range"]::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(var(--text-strong), var(--text-strong)) 0 / var(--fill) 100% no-repeat, var(--grey-5);
+}
+
+.dial input[type="range"]::-moz-range-track {
+  height: 2px;
+  background: var(--grey-5);
+}
+
+.dial input[type="range"]::-moz-range-progress {
+  height: 2px;
+  background: var(--text-strong);
+}
+
+.dial input[type="range"]::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -6px;
+  border: 0;
+  background: var(--text-strong);
+  appearance: none;
+  transition: scale 160ms var(--ease-out), background-color 150ms ease;
+}
+
+.dial input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 0;
+  background: var(--text-strong);
+  transition: scale 160ms var(--ease-out), background-color 150ms ease;
+}
+
+.dial input[type="range"]:active::-webkit-slider-thumb {
+  scale: 1.25;
+}
+
+.dial input[type="range"]:active::-moz-range-thumb {
+  scale: 1.25;
+}
+
+/* No accent anywhere on the slider: keyboard focus shows as a ring in the strong text colour. */
+.dial input[type="range"]:focus-visible {
+  outline: 1px solid var(--text-strong);
+  outline-offset: 4px;
+}
+
+.tester .sample {
+  min-height: 1.2em;
+  outline: none;
+  /* Sized from the panel's width, about 23 characters to a line, so the line it starts with takes two lines at
+     every window width. */
+  font-size: clamp(1rem, 100cqi / 14, 5.5rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  caret-color: var(--text-strong);
+  cursor: text;
+}
+
+@media (max-width: 40rem) {
+  .dials {
+    gap: 1.5rem;
+  }
+
+  .dial {
+    min-width: 100%;
+  }
+}
+
+/* Install: laid out as the FAQ (class faq), the title and its sentence in the first column, a row for each
+   platform that opens its numbered steps. */
+
+.install-head {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+
+.install-head p {
+  color: var(--text);
+}
+
+.install-head code {
+  color: var(--text-strong);
+}
+
+.install [data-slot="faq-answer"] {
+  max-width: 48rem;
+}
+
+.install [data-slot="faq-answer-inner"] {
+  padding-block: 0.375rem 1.5rem;
+}
+
+.install ol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.install ol li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  counter-increment: step;
+}
+
+.install ol li::before {
+  content: counter(step);
+  color: var(--text-faint);
+  line-height: 1.6;
+}
+
+.install ol[data-choices] li::before {
+  content: "–";
+}
+
+.install ol li > * {
+  grid-column: 2;
+}
+
+.install ol li :is(code, b) {
+  color: var(--text-strong);
+  font-weight: inherit;
+}
+
+.install .code {
+  margin-top: 0.75rem;
+  padding: 1.125rem 1.25rem;
+}
+
+@media (max-width: 40rem) {
+  .install ol li {
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+  }
+
+  .install .code {
+    margin-inline: 0;
+    padding: 1rem;
+  }
+}
+
+/* The FAQ, as on opencode.ai (services/site/src/component/site/site.css): the title in the first of four columns,
+   the questions in the other three, each with a plus that turns into a minus. */
+
+.faq {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 2rem;
+  --row-height: calc(1.25rem + 1.55 * var(--fs-lead));
+}
+
+/* The title's line is as tall as a question's, so the two sit level. */
+.faq h2 {
+  font-size: var(--fs-title);
+  line-height: calc(1.55 * var(--fs-lead));
+}
+
+.faq ul {
+  grid-column: 2 / -1;
+  max-width: 52rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.faq [data-slot="faq-question"] {
+  --padding-top: 0.625rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--row-height);
+  padding-block: var(--padding-top) 0.625rem;
+  padding-inline: 0 1.875rem;
+  border: 0;
+  background: none;
+  color: var(--text-strong);
+  font: inherit;
+  font-size: var(--fs-lead);
+  line-height: 1.55;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* The plus and the minus are the font's own, one over the other on the question's first line. One replaces the
+   other at once; only the answer moves. */
+.faq [data-slot="faq-question"]::before,
+.faq [data-slot="faq-question"]::after {
+  position: absolute;
+  inset-inline-end: 0;
+  top: var(--padding-top);
+  width: 1ch;
+  color: var(--text-weak);
+  font: inherit;
+  line-height: inherit;
+  text-align: center;
+  transition: color 150ms ease;
+}
+
+.faq [data-slot="faq-question"]::before {
+  content: "+";
+}
+
+.faq [data-slot="faq-question"]::after {
+  content: "\2212";
+  opacity: 0;
+}
+
+.faq [data-slot="faq-question"][data-expanded]::before {
+  opacity: 0;
+}
+
+.faq [data-slot="faq-question"][data-expanded]::after {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .faq [data-slot="faq-question"]:hover::before,
+  .faq [data-slot="faq-question"]:hover::after {
+    color: var(--text-strong);
+  }
+}
+
+.faq [data-slot="faq-question"]:active::before,
+.faq [data-slot="faq-question"]:active::after {
+  color: var(--text-strong);
+}
+
+/* The first question starts level with the title. */
+.faq li:first-child [data-slot="faq-question"] {
+  --padding-top: 0px;
+  min-height: 0;
+}
+
+/* Padding sits on the inner wrapper so the height animation can close to zero. */
+.faq [data-slot="faq-answer"] {
+  max-width: 44rem;
+  overflow: hidden;
+  color: var(--text);
+  animation: faq-close 180ms var(--ease-out);
+}
+
+.faq [data-slot="faq-answer"][data-expanded] {
+  animation: faq-open 220ms var(--ease-out);
+}
+
+.faq [data-slot="faq-answer-inner"] {
+  padding-block: 0 0.875rem;
+  padding-inline: 0 1.875rem;
+}
+
+.faq [data-slot="faq-answer"] code {
+  color: var(--text-strong);
+}
+
+/* A longer answer: paragraphs and a list of points, each led by its name in the strong text colour. */
+.faq [data-slot="faq-answer"] :is(p, ul) + :is(p, ul) {
+  margin-top: 0.875rem;
+}
+
+.faq [data-slot="faq-answer"] ul {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.faq [data-slot="faq-answer"] b {
+  color: var(--text-strong);
+  font-weight: inherit;
+}
+
+.faq [data-slot="faq-answer"] a {
+  color: var(--text-strong);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+  transition: color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .faq [data-slot="faq-answer"] a:hover {
+    color: var(--accent);
+  }
+}
+
+@keyframes faq-open {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--faq-height);
+    opacity: 1;
+  }
+}
+
+@keyframes faq-close {
+  from {
+    height: var(--faq-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+@media (max-width: 60rem) {
+  .faq {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+}
+
+/* On a phone the title sits right above its rows, so the rows step down to the body size and the title keeps its
+   own: the two no longer read as the same level. */
+@media (max-width: 40rem) {
+  .faq [data-slot="faq-answer-inner"] {
+    padding-bottom: 1.1875rem;
+  }
+
+  .faq [data-slot="faq-question"] {
+    --row-height: 2.75rem;
+    font-size: var(--fs-body);
+  }
+
+  .faq h2 {
+    line-height: 1.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq [data-slot="faq-answer"] {
+    animation: none !important;
+  }
+}
+
+/* Nerd: icons and the terminal. */
+
+.icons {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.icons > span {
+  aspect-ratio: 1;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+@media (max-width: 60rem) {
+  .icons {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 40rem) {
+  .icons {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .icons > span {
+    font-size: 1.5rem;
+  }
+}
+
+.terminal {
+  margin: 0;
+  padding: 1.5rem 1.75rem;
+  overflow-x: auto;
+  background: #0c0c0c;
+  color: #e6e6e6;
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color-scheme: dark;
+}
+
+.terminal code {
+  font: inherit;
+}
+
+.terminal .g { color: #7fd88f; }
+.terminal .b { color: #7699fe; }
+.terminal .p { color: #9d7cd8; }
+.terminal .o { color: #fab283; }
+.terminal .r { color: #e06c75; }
+.terminal .y { color: #e5c07b; }
+.terminal .d { color: #6a6a6a; }
+.terminal .bg-b { background: #7699fe; color: #0c0c0c; }
+.terminal .fg-b { color: #7699fe; }
+.terminal .bg-g { background: #7fd88f; color: #0c0c0c; }
+.terminal .fg-g { color: #7fd88f; }
+.terminal .bg-p { background: #9d7cd8; color: #0c0c0c; }
+.terminal .fg-p { color: #9d7cd8; }
+
+@media (max-width: 40rem) {
+  .terminal {
+    margin-inline: calc(var(--edge) * -1);
+    padding: 1.25rem var(--edge);
+    font-size: 13px;
+  }
+}
+
+/* Kinky: the eleven letters, OpenMono's first. */
+
+.letters {
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  gap: 2.5rem 0;
+  padding-block: 2rem;
+}
+
+.letters div {
+  display: flex;
+  justify-content: center;
+  gap: 0.15em;
+  font-size: clamp(2.5rem, 1rem + 3vw, 4rem);
+  line-height: 1;
+}
+
+.letters .was {
+  color: var(--text-faint);
+  font-family: "OpenMono", ui-monospace, monospace;
+}
+
+@media (max-width: 60rem) {
+  .letters {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .letters {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* The footer, after opencode.ai's (services/site/src/component/site/site.css, site-footer): link columns, then one
+   sentence, the family's licence. Design mode's "Footer" setting shows the list layout or the sentence alone
+   instead (design.css). */
+
+footer {
+  display: flex;
+  flex-direction: column;
+  max-width: var(--page-max);
+  margin: 10rem auto 0;
+  padding: 0 var(--edge) 5rem;
+  color: var(--text-weak);
+  font-size: var(--fs-small);
+  line-height: 1.2;
+}
+
+footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--text-weak);
+  transition: color 150ms ease;
+}
+
+footer a[aria-current="page"] {
+  color: var(--text-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  footer a:hover {
+    color: var(--text-strong);
+  }
+}
+
+footer a:active {
+  color: var(--text-strong);
+}
+
+/* A link that leaves for another site gets opencode.ai's corner arrow, shown on hover. */
+footer [data-slot="external"] {
+  flex-shrink: 0;
+  margin-inline-start: calc(4px - 0.625rem);
+  translate: -3px -2px;
+  opacity: 0;
+  transition:
+    opacity 150ms ease,
+    translate 200ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  footer a:hover [data-slot="external"] {
+    translate: 0 -2px;
+    opacity: 1;
+  }
+}
+
+footer ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+footer [data-slot="columns"] {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2.5rem 2rem;
+  margin-bottom: 8rem;
+}
+
+footer h2 {
+  margin-bottom: 1.25rem;
+  color: var(--text-faint);
+}
+
+footer [data-slot="list"] {
+  display: none;
+}
+
+/* The bottom row: Anomaly's copyright at the start, over its signature, and the licence at the end. */
+footer [data-slot="bottom"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3rem;
+}
+
+footer [data-slot="copyright"] {
+  position: relative;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+/* The signature, faint, centred behind the line (as on the Console's site). */
+footer [data-slot="signature"] {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 163px;
+  height: 64px;
+  background: var(--grey-5);
+  mask: url("./assets/anomaly-signature.svg") center / contain no-repeat;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+footer [data-slot="copyright"] > span:last-child {
+  position: relative;
+}
+
+footer [data-slot="sentence"] {
+  max-width: 40rem;
+  line-height: 1.6;
+  text-align: end;
+}
+
+/* A link in the line's own colour. */
+footer [data-slot="copyright"] a {
+  display: inline;
+  color: inherit;
+}
+
+footer [data-slot="sentence"] a {
+  display: inline;
+  color: var(--text-strong);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+@media (max-width: 80rem) {
+  footer [data-slot="columns"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 60rem) {
+  footer [data-slot="columns"] {
+    margin-bottom: 6rem;
+  }
+
+  footer {
+    padding-bottom: 3rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  footer {
+    margin-top: 7rem;
+  }
+
+  /* One column: the licence, then the copyright, with room for the signature above its line. */
+  footer [data-slot="bottom"] {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 2.5rem;
+  }
+
+  footer [data-slot="sentence"] {
+    text-align: start;
+  }
+
+  footer [data-slot="columns"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 5rem;
+  }
+
+  footer [data-slot="columns"] ul {
+    gap: 0;
+  }
+
+  footer [data-slot="columns"] a {
+    min-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+  }
+}
+
+/* ── In use (examples.tsx, screens.tsx) ──────────────────────────────────────────────────────────────────────────
+   Quiet tabs, as the family nav, over one terminal pane. The pane is a strict grid of 60 cells by 24 rows, with a row
+   and two cells of margin, in its scheme's own colours in either theme. The cell is a whole number of pixels, up to
+   15 (25px text); the row is 1.25em rounded down to a pixel, so box drawing (−285 to 965 units, 1.25em) overlaps by a
+   hair rather than leaving a gap. Every span with a background is one row tall, so stacked rows meet. */
+
+.examples {
+  --pad-cells: 2;
+  --bleed: 0px;
+  container-type: inline-size;
+}
+
+/* The two layouts (examples.tsx): 88 columns with two cells of margin, or, where that would make a cell smaller
+   than 8px (a pane under 736px), 40 columns with one. Every screen in a layout has its layout's columns, so the
+   text is one size across the tabs. Both are in the HTML; the query shows one before the first paint. */
+.examples-layout[data-layout="compact"] {
+  --pad-cells: 1;
+  display: none;
+}
+
+@container (width < 736px) {
+  .examples-layout[data-layout="wide"] {
+    display: none;
+  }
+
+  .examples-layout[data-layout="compact"] {
+    display: block;
+  }
+}
+
+/* Always one row: it scrolls sideways where the tabs don't fit, out to the page's edges, with no scrollbar. */
+.example-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 1.75rem;
+  margin-bottom: 1.25rem;
+  margin-inline: calc(var(--edge) * -1);
+  padding-inline: var(--edge);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--edge);
+  scrollbar-width: none;
+}
+
+.example-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.example-tabs [role="tab"] {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.example-tabs [role="tab"] {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--text-faint);
+  font: inherit;
+  font-size: var(--fs-body);
+  line-height: 20px;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.example-tabs [role="tab"][aria-selected="true"] {
+  color: var(--text-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .example-tabs [role="tab"]:hover {
+    color: var(--text-strong);
+  }
+}
+
+.screen {
+  --cell: clamp(4px, round(down, (100cqi + 2 * var(--bleed)) / (var(--cols) + 2 * var(--pad-cells)), 1px), 15px);
+  position: relative;
+  /* The pane spans the container; the grid of cells sits at its start, at most 15px a cell. */
+  width: calc(100% + 2 * var(--bleed));
+  height: calc((var(--rows) + 2) * 1lh);
+  margin-inline: calc(var(--bleed) * -1);
+  padding: 1lh calc(var(--pad-cells) * var(--cell));
+  /* Only sideways, where a phone is narrower than the grid; scrolling up and down over it scrolls the page. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: var(--s-bg);
+  color: var(--s-fg);
+  color-scheme: dark;
+  font-size: calc(var(--cell) / 0.6);
+  line-height: round(down, var(--cell) / 0.6 * 1.25, 1px);
+  scrollbar-width: none;
+}
+
+/* Every screen takes typing: the text cursor over it, the caret in the screen's ink. */
+.screen {
+  cursor: text;
+}
+
+.screen pre {
+  width: calc(var(--cols) * var(--cell));
+  min-height: calc(var(--rows) * 1lh);
+  margin: 0;
+  outline: none;
+  caret-color: var(--s-cursor, var(--s-fg));
+  font: inherit;
+}
+
+.screen .line {
+  display: block;
+  height: 1lh;
+  white-space: pre;
+}
+
+/* The field the visitor types into: on the pane, out of sight. 16px so a phone doesn't zoom in on focus. */
+.screen-field {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.screen ::selection {
+  background: var(--s-a);
+  color: var(--s-bg);
+}
+
+/* No ring round a focused screen: the blinking block cursor shows where typing goes. */
+.screen:focus-visible,
+.screen :focus-visible {
+  outline: none;
+}
+
+.screen .t-d { color: var(--s-d); }
+.screen .t-s { color: var(--s-s); }
+.screen .t-a { color: var(--s-a); }
+.screen .t-g { color: var(--s-g); }
+.screen .t-r { color: var(--s-r); }
+.screen .t-y { color: var(--s-y); }
+.screen .t-b { color: var(--s-b); }
+.screen .t-p { color: var(--s-p); }
+.screen .t-c { color: var(--s-c); }
+.screen .t-o { color: var(--s-o, var(--s-y)); }
+.screen .t-l { color: var(--s-l, var(--s-d)); }
+.screen .t-n { color: var(--s-d); }
+.screen .t-ns { color: var(--s-s); }
+.screen .t-md { color: var(--s-md, var(--s-fg)); }
+.screen .t-pd { color: var(--s-pd, var(--s-d)); }
+.screen .t-ln { color: var(--s-ln, var(--s-d)); }
+.screen .t-sa { color: var(--s-sa, var(--s-g)); }
+.screen .t-sd { color: var(--s-sd, var(--s-r)); }
+.screen .t-gap { color: var(--s-bg); }
+
+/* On the diff's rows and the bars, a step lighter where the theme's colour falls under 4.5:1. */
+.screen :is(.t-add, .t-del) .t-p { color: #b39ae6; }
+.screen :is(.t-add, .t-del) .t-r { color: #ee8a91; }
+.screen .t-bar .t-d { color: var(--s-pd, var(--s-d)); }
+
+/* Spans with a background: whole cells, one row tall. */
+.screen :is(
+    .t-bar, .t-line, .t-raised, .t-prompt, .t-half, .t-add, .t-del, .t-addg, .t-delg, .t-cursor, .t-key,
+    .t-pl-bg, .t-pl-bar, [class*="t-inv-"]
+  ) {
+  display: inline-block;
+  height: 1lh;
+  vertical-align: top;
+}
+
+.screen :is(.t-bar, .t-line) { background: var(--s-bar); }
+.screen .t-raised { background: var(--s-raised, var(--s-bar)); }
+.screen .t-prompt { background: var(--s-prompt, var(--s-bar)); }
+/* The prompt's bottom edge, ▀ in the prompt's colour: the top half of each cell. */
+.screen .t-half { background: linear-gradient(var(--s-prompt) 50%, transparent 50%); }
+.screen .t-add { background: var(--s-add); }
+.screen .t-del { background: var(--s-del); }
+.screen .t-addg { background: var(--s-addg, var(--s-add)); }
+.screen .t-delg { background: var(--s-delg, var(--s-del)); }
+.screen .t-pl-bg { background: var(--s-g); }
+.screen .t-pl-bar { background: var(--s-bar); }
+.screen .t-cursor { background: var(--s-cursor, var(--s-fg)); color: var(--s-bg); }
+.screen .t-key { background: var(--s-key, var(--s-a)); color: var(--s-bg); }
+
+/* The download in a screen's answer: underlined in the pane's accent; inside an inverted bar, in the bar's ink. */
+.screen .t-link {
+  color: var(--s-link, var(--s-a));
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.screen [class*="t-inv-"] .t-link {
+  color: inherit;
+}
+
+.screen .t-link:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 1px;
+}
+.screen [class*="t-inv-"] { color: var(--s-bg); }
+.screen .t-inv-a { background: var(--s-a); }
+.screen .t-inv-s { background: var(--s-s); }
+.screen .t-inv-b { background: var(--s-b); }
+.screen .t-inv-g { background: var(--s-g); }
+.screen .t-inv-y { background: var(--s-y); }
+.screen .t-inv-r { background: var(--s-r); }
+.screen .t-inv-p { background: var(--s-p); }
+
+/* The cursor blinks while the visitor types. */
+.screen[data-focused] .t-cursor {
+  animation: screen-cursor 1s steps(1) infinite;
+}
+
+@keyframes screen-cursor {
+  50% {
+    background: transparent;
+    color: inherit;
+  }
+}
+
+/* The schemes. Every text colour reads at 4.5:1 or more on the backgrounds it sits on. */
+.screen[data-scheme="amber"] {
+  --s-bg: #0a0700; --s-fg: #ffb000; --s-d: #b07a00; --s-s: #ffd27a; --s-a: #ffb000; --s-bar: #2a1d00;
+}
+
+.screen[data-scheme="green"] {
+  --s-bg: #020c05; --s-fg: #39e86a; --s-d: #24a04a; --s-s: #b4ffc8; --s-a: #39e86a; --s-l: #1d6b35;
+  --s-bar: #0b2a14;
+}
+
+/* OpenCode's default dark theme with the new designs (packages/tui/src/theme/assets/v2/opencode.json). The muted
+   text on the prompt and the diff's line numbers are a step lighter, to read at 4.5:1 on their backgrounds. */
+.screen[data-scheme="opencode"] {
+  --s-bg: #080808; --s-fg: #ffffff; --s-d: #808080; --s-s: #ffffff; --s-md: #eeeeee; --s-a: #fab283;
+  --s-g: #7fd88f; --s-r: #e06c75; --s-y: #e5c07b; --s-b: #7699fe; --s-p: #9d7cd8; --s-c: #56b6c2; --s-o: #f5a742;
+  --s-raised: #141414; --s-prompt: #202020; --s-bar: #202020; --s-pd: #8a8a8a; --s-ln: #959595;
+  /* Key hints in a neutral grey cell with the ground's ink (7.6:1), so they don't compete with the coloured axes. */
+  --s-key: #a0a0a0;
+  --s-add: #20303b; --s-addg: #1b2b34; --s-del: #37222c; --s-delg: #2d1f26; --s-sa: #b8db87; --s-sd: #e26a75;
+}
+
+.screen[data-scheme="night"] {
+  --s-bg: #0f1220; --s-fg: #c8d3f5; --s-d: #7a86b8; --s-s: #ffffff; --s-a: #82aaff; --s-g: #c3e88d;
+  --s-y: #ffc777; --s-p: #c099ff; --s-c: #86e1fc; --s-bar: #1e2235;
+}
+
+.screen[data-scheme="gruvbox"] {
+  --s-bg: #1d2021; --s-fg: #ebdbb2; --s-d: #a89984; --s-s: #fbf1c7; --s-a: #fe8019; --s-g: #b8bb26;
+  --s-r: #fb4934; --s-y: #fabd2f; --s-b: #83a598; --s-p: #d3869b; --s-c: #8ec07c;
+}
+
+.screen[data-scheme="paper"] {
+  --s-bg: #f4efe3; --s-fg: #1c1a17; --s-d: #6b6356; --s-s: #000000; --s-a: #a33d17; --s-g: #2b6e34;
+  --s-b: #2a55a8; --s-p: #823896; --s-cursor: #1c1a17;
+  color-scheme: light;
+}
+
+.screen[data-scheme="terminal"] {
+  --s-bg: #000000; --s-fg: #f2f2f2; --s-d: #9a9a9a; --s-s: #ffffff; --s-a: #ffa028; --s-g: #2fd36e;
+  --s-r: #ff5c5c;
+}
+
+.screen[data-scheme="rose"] {
+  --s-bg: #191724; --s-fg: #e0def4; --s-d: #908caa; --s-s: #ffffff; --s-a: #ebbcba; --s-r: #eb6f92;
+  --s-y: #f6c177; --s-b: #6fb3d2; --s-c: #9ccfd8; --s-p: #c4a7e7; --s-bar: #26233a;
+}
+
+/* Opening a tab draws its lines in from the left, one after the other. */
+.screen[data-opened] .line {
+  animation: screen-line 280ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i) * 12ms);
+}
+
+@keyframes screen-line {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen[data-opened] .line,
+  .screen[data-focused] .t-cursor {
+    animation: none;
+  }
+}
+
+/* On a phone the pane keeps the page's side padding, as the other panels do, and the tabs sit a little closer. */
+@media (max-width: 40rem) {
+  .example-tabs {
+    gap: 1.25rem;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Motion (motion.tsx): the mark in layers of row strings, one colour each, stacked on the grid: the faces in shade,
+   half light and light in OpenCode's greys, the silhouette's light in white, then the axes in red, green and blue. No ligatures, so
+   the ramp's = and the edges' slashes keep their cells. Drag to turn it; the wheel and vertical swipes scroll the
+   page (pan-y). */
+.screen.motion {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.screen.motion[data-dragging] {
+  cursor: grabbing;
+}
+
+.screen.motion:focus-visible {
+  outline: none;
+}
+
+.screen.motion .motion-grid {
+  width: calc(var(--cols) * var(--cell));
+  white-space: pre;
+  font-variant-ligatures: none;
+  font-feature-settings: "calt" 0;
+}
+
+.screen.motion .motion-stage {
+  position: relative;
+  height: calc((var(--rows) - 2) * 1lh);
+}
+
+.screen.motion .motion-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.screen.motion .motion-shade { color: #9a9a9a; }
+.screen.motion .motion-half { color: #bdbdbd; }
+.screen.motion .motion-light { color: #dcdcdc; }
+.screen.motion .motion-rim { color: #f4f4f4; }
+
+/* Solid blocks would show a hairline where two meet (each glyph's antialiased edge): a hairline stroke in their own
+   colour closes it. */
+.screen.motion:is([data-style="blocks"], [data-style="shades"]) .motion-layer {
+  -webkit-text-stroke: 0.04em currentColor;
+}
+
+/* Blocks are solid, so their greys sit a step lower than the glyph styles' (the shade still 4.9:1 on the ground). */
+.screen.motion[data-style="blocks"] .motion-shade { color: #7c7c7c; }
+.screen.motion[data-style="blocks"] .motion-half { color: #a2a2a2; }
+.screen.motion[data-style="blocks"] .motion-light { color: #c6c6c6; }
+.screen.motion .motion-x { color: var(--s-r); }
+.screen.motion .motion-y { color: var(--s-g); }
+.screen.motion .motion-z { color: var(--s-b); }
+
+.screen.motion .motion-status {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ── End of In use ── */
+
+@media (max-width: 40rem) {
+  .counts {
+    margin-top: 4.5rem;
+  }
+}
+
+/* Nerd and Kinky, a section each, set in their own families: one small file each, under a name of its own so it
+   never stands in for the full family on that family's page. */
+@font-face {
+  font-family: "OpenMono Nerd Sample";
+  /* The query changes with the set of icons, so a browser never keeps an older cut of the file. */
+  src: url("/fonts/OpenMonoNerd/OpenMonoNerd-Regular-icons.woff2?v=3") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "OpenMono Kinky Sample";
+  src: url("/fonts/OpenMonoKinky/OpenMonoKinky-Regular-latin.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* Side by side, half the row each, their panels the same height; one under the other on narrower screens. */
+.family-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto auto;
+  gap: 0 var(--edge);
+}
+
+/* Each section's title and panel sit on the row's two shared tracks, so the panels start level and are the same
+   height even when one description takes more lines than the other. */
+.family-section {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+}
+
+.family-section .head {
+  max-width: none;
+}
+
+/* The two grids line up: Nerd's icons are twelve to a row in square cells, nine rows, and Kinky's letters four to a
+   row in square cells, three rows, so each Kinky cell is three icons wide and three tall. */
+.family-section .icons {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  container-type: inline-size;
+}
+
+/* Sized from the cell (a twelfth of the grid), so the icons stay as large in their cells at every window width. */
+.family-section .icons > span {
+  font-size: calc(100cqi / 12 * 0.42);
+}
+
+/* Kinky's eleven letters, one to a cell with OpenMono's close beside it, faint; the twelfth cell is blank. */
+.kinky-letters {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  container-type: inline-size;
+  line-height: 1;
+}
+
+/* The letters too: three tenths of the cell (a quarter of the grid). */
+.kinky-letters > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12em;
+  aspect-ratio: 1;
+  font-size: calc(100cqi / 4 * 0.3);
+}
+
+.kinky-letters .was {
+  color: var(--text-faint);
+  font-family: "OpenMono", ui-monospace, monospace;
+}
+
+@media (max-width: 60rem) {
+  .family-row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .family-section {
+    display: block;
+  }
+}
+
+

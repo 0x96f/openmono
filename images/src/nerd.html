@@ -126,7 +126,7 @@
     if (view === 'poster') return fetch('nerd-word.json').then(function (r) { return r.json(); }).then(function (w) {
       // The drawing is in font units, y up in the font and down in SVG. It has the size of the OpenMono Kinky poster.
       var px = 892 / 3000, left = 150 / px, right = 110 / px;
-      var x0 = -left, x1 = 3000 + right, top = -(w.ascender + 92), bottom = -w.descender + 130;
+      var x0 = -left, x1 = 3000 + right, top = -(w.ascender + 92), bottom = -w.descender + 40;
       var g = '<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="28" height="28" patternTransform="rotate(45)">' +
         '<line class="hatch-line" x1="0" y1="0" x2="0" y2="28"/></pattern>' +
         '<pattern id="hatch-icon" patternUnits="userSpaceOnUse" width="28" height="28" patternTransform="rotate(45)">' +
@@ -136,11 +136,6 @@
              '<text class="t" x="' + x0 + '" y="' + (-m[1] - 18) + '">' + m[0] + ' ' + String(m[1]).replace('-', '−') + '</text>';
       });
       for (var i = 0; i <= 5; i++) g += '<line class="m" x1="' + i * 600 + '" x2="' + i * 600 + '" y1="' + -w.ascender + '" y2="' + -w.descender + '"/>';
-      // Cell width, under the icon's cell.
-      var cy = -w.descender + 62;
-      g += '<path class="pl" d="M0 ' + (cy - 22) + 'V' + (cy + 22) + 'M600 ' + (cy - 22) + 'V' + (cy + 22) + 'M0 ' + cy + 'H170M430 ' + cy + 'H600"/>' +
-           '<text class="p" x="300" y="' + (cy + 16) + '" text-anchor="middle">600</text>' +
-           '<text class="t" x="640" y="' + (cy + 16) + '">Every letter, every icon, the same cell</text>';
       // Line height, at the right.
       var lx = 3000 + 120;
       g += '<path class="pl" d="M' + (lx - 34) + ' ' + -w.ascender + 'H' + (lx + 34) + 'M' + (lx - 34) + ' ' + -w.descender + 'H' + (lx + 34) + 'M' + lx + ' ' + -w.ascender + 'V' + -w.descender + '"/>' +

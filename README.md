@@ -35,17 +35,13 @@ fonts.
 - [Credits](#credits)
 - [License](#license)
 
-To see every style, open the [specimen](specimen/index.html). Serve the
-repository folder first, for example with `python3 -m http.server`, then
-open `http://localhost:8000/specimen/`. Or run `bun install` and `bun run dev`.
-
-The specimen is also the site. A push to `dev` deploys it to dev.openmono.com
-(Anomaly only); `production` deploys it to openmono.com. See
-`.github/workflows/deploy.yml`.
+To see every style and try the font, go to
+[openmono.com](https://openmono.com).
 
 ## Install
 
-Download `OpenMono-<version>.zip` from the
+Download all three families from [openmono.com](https://openmono.com). For
+OpenMono alone, download `OpenMono-<version>.zip` from the
 [latest release](https://github.com/anomalyco/openmono/releases/latest) and
 unzip it. Use the files in `ttf/` on the desktop. Use the files in `woff2/`
 on the web.
@@ -276,7 +272,7 @@ settings. See [Use on the web](#use-on-the-web) and
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="images/nerd-poster-light.png">
-  <img alt="A git branch icon and the word Nerd in OpenMono Nerd Bold, drawn as outlines with their points on the cell grid. The metric lines, the cell width and the line height are marked" src="images/nerd-poster-dark.png">
+  <img alt="A git branch icon and the word Nerd in OpenMono Nerd Bold, drawn as outlines with their points on the cell grid. The metric lines and the line height are marked" src="images/nerd-poster-dark.png">
 </picture>
 
 OpenMono Nerd is OpenMono with the [Nerd Fonts](https://www.nerdfonts.com)
@@ -384,6 +380,7 @@ names, the ligature rules, the four optional letters and the WOFF2 files.
 | [`fonts/`](fonts/) | The compiled fonts, TTF and WOFF2 |
 | [`specimen/`](specimen/) | The specimen page. It loads the fonts from `fonts/` |
 | [`images/`](images/) | The README images. `images/src/render.sh` makes them again |
+| [`site/`](site/) | The website, [openmono.com](https://openmono.com) (SolidStart, run with Bun). In `site/`, `bun install`, then `bun run dev` to run it or `bun run build` to build it into `site/.output`. Both cut the web fonts first, with `uvx` or Python 3. A push to `dev` deploys it to dev.openmono.com (Anomaly only), and `production` deploys it to openmono.com: see `.github/workflows/deploy.yml` |
 | [`FONTLOG.md`](FONTLOG.md) | The design notes and the version history |
 
 To make a release, push a tag such as `v1.000`. The release workflow zips
