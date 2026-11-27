@@ -1,33 +1,14 @@
-import { Title } from "@solidjs/meta"
-import { HttpStatusCode } from "@solidjs/start"
-import { Footer } from "~/components/footer"
-import { Top } from "~/components/top"
+import { useLocation } from "@solidjs/router"
+import { I18nProvider } from "~/components/i18n"
+import { NotFound } from "~/components/not-found"
+import { fromPathname } from "~/lib/language"
 
-/** Any address but the page's own: a 404, with the way back to the page. */
-export default function NotFound() {
+/** Any address but the page's own. Under a language's address (`/de/…`) it is in that language. */
+export default function Missing() {
+  const location = useLocation()
   return (
-    <>
-      <Title>Page not found · OpenMono</Title>
-      <HttpStatusCode code={404} />
-      <Top family="openmono" />
-      <main id="content" tabindex="-1">
-        <section aria-labelledby="not-found">
-          <div class="head">
-            {/* The size of a section's title (.head h2 in app.css). */}
-            <h1 id="not-found" style={{ "font-size": "var(--fs-title)", "line-height": 1.3 }}>
-              Page not found
-            </h1>
-            <p>
-              This address has no page.{" "}
-              <a href="/" style={{ "text-decoration": "underline" }}>
-                OpenMono
-              </a>{" "}
-              is one page.
-            </p>
-          </div>
-        </section>
-      </main>
-      <Footer family="openmono" />
-    </>
+    <I18nProvider locale={fromPathname(location.pathname)}>
+      <NotFound />
+    </I18nProvider>
   )
 }

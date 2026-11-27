@@ -276,6 +276,16 @@ body {
     pointer-events: auto;
   }
 
+  /* The same, from the scroll position itself, where the browser can: the bar is solid from the first paint of a
+     page that loads already scrolled (a refresh), before the script that sets data-scrolled has run. */
+  @supports (animation-timeline: scroll()) {
+    .top {
+      animation: top-solid linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 1px;
+    }
+  }
+
   .logo [data-slot="inner"] {
     fill: var(--logo-inner);
   }
@@ -301,6 +311,13 @@ body {
 @media (max-width: 90rem) and (hover: hover) and (pointer: fine) {
   .button:hover {
     background: var(--grey-10);
+  }
+}
+
+@keyframes top-solid {
+  to {
+    border-bottom-color: var(--border);
+    background: var(--bg);
   }
 }
 
@@ -405,14 +422,17 @@ section {
   pointer-events: none;
 }
 
-/* OpenMono's name spans the whole container. Its notes sit just off their lines at the right end, where the last
-   "o" leaves room: above the cap line and the x-height, below the baseline and the descender. */
+/* OpenMono's name spans the container, less what its notes need: they sit just off their lines at the right end
+   (above the cap line and the x-height, below the baseline and the descender), out in the window's margin when it
+   has room for them, and the last "o" ends a gap before them. --note is the longest note's width ("descender −220",
+   14 cells of 11px) and the gap. */
 :root[data-family="openmono"] .hero .name {
-  --notes: 0px;
+  --note: calc(14 * 0.6 * 11px + 1.25rem);
+  --notes: max(0px, var(--note) - max(0px, (100vw - var(--page-max)) / 2));
 }
 
 :root[data-family="openmono"] .hero .notes > span {
-  right: calc(2px - max(0px, (100vw - var(--page-max)) / 2));
+  right: calc(2px - var(--notes) - max(0px, (100vw - var(--page-max)) / 2));
   padding: 0;
   background: none;
 }
@@ -435,8 +455,16 @@ section {
   }
 }
 
+/* The values alone, at most four cells ("−220"). */
+@container (max-width: 900px) {
+  :root[data-family="openmono"] .hero .name {
+    --note: calc(4 * 0.6 * 11px + 1rem);
+  }
+}
+
 @container (max-width: 560px) {
-  .hero .name {
+  .hero .name,
+  :root[data-family="openmono"] .hero .name {
     --notes: 0px;
   }
 
@@ -662,10 +690,11 @@ section {
   color: var(--text-strong);
 }
 
+/* The label reads on after its number ("90 styles"), cased as each language types it ("90 Schnitte"): no
+   text-transform, which would lowercase German's nouns and get Turkish's dotted and dotless i wrong. */
 .counts dt {
   order: 2;
   color: var(--text-weak);
-  text-transform: lowercase;
 }
 
 /* Rows of samples: weights, widths, styles. A name column, then the line. */
@@ -743,6 +772,30 @@ section {
 @media (max-width: 21rem) {
   .row > p {
     font-size: 1.375rem;
+  }
+}
+
+/* The weights' and the widths' rows (rows.tsx): each label on its own line above its sample, and the samples as
+   large as the panel allows. --chars is the longest sample's length, so the longest still fits on one line of a
+   monospace cell 0.6em wide; on a phone the short samples show, and --short-chars is the longest of those. */
+.sample-rows .rows {
+  gap: clamp(1rem, 2vw, 1.75rem);
+  container-type: inline-size;
+}
+
+.sample-rows .row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.125rem;
+}
+
+.sample-rows .row > p {
+  font-size: min(clamp(2rem, 1rem + 4vw, 4.5rem), 100cqi / (var(--chars) * 0.6 + 0.4));
+  line-height: 1.15;
+}
+
+@media (max-width: 40rem) {
+  .sample-rows .row > p {
+    font-size: min(clamp(2rem, 1rem + 4vw, 4.5rem), 100cqi / (var(--short-chars) * 0.6 + 0.4));
   }
 }
 
@@ -900,6 +953,39 @@ section {
 @media (hover: none) {
   .copy-code [data-slot="copy"] {
     opacity: 1;
+  }
+}
+
+/* With a pointer, "Copy" shows only on hover and focus, so it lies over the end of the block's first line instead of
+   taking a column from the code: a longer word in another language ("Kopieren") leaves the code its full width. */
+@media (hover: hover) and (pointer: fine) {
+  .copy-code {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .copy-code code,
+  .copy-code [data-slot="copy"] {
+    grid-area: 1 / 1;
+  }
+
+  .copy-code [data-slot="copy"] {
+    z-index: 1;
+    justify-self: end;
+    padding-inline-start: 1rem;
+    background: inherit;
+  }
+}
+
+/* On a touch screen "Copy" always shows, in a column beside the code. A longer word in another language ("Kopieren",
+   "Скопировано") would take that width from the code, so there it goes under the code, at the block's end. */
+@media (hover: none) {
+  :root:not(:lang(en)) .copy-code {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.5rem;
+  }
+
+  :root:not(:lang(en)) .copy-code [data-slot="copy"] {
+    justify-self: end;
   }
 }
 
@@ -1908,6 +1994,11 @@ footer [data-slot="sentence"] a {
     text-align: start;
   }
 
+  /* A longer line in another language ("Todos los derechos reservados") wraps here; it never widens the page. */
+  footer [data-slot="copyright"] {
+    white-space: normal;
+  }
+
   footer [data-slot="columns"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-bottom: 5rem;
@@ -2335,8 +2426,10 @@ footer [data-slot="sentence"] a {
   grid-template-rows: subgrid;
 }
 
+/* The two heads share a row; when one description wraps, the other's stays at the top, under its title. */
 .family-section .head {
   max-width: none;
+  align-content: start;
 }
 
 /* The two grids line up: Nerd's icons are twelve to a row in square cells, nine rows, and Kinky's letters four to a

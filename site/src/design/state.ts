@@ -31,7 +31,6 @@ export const settings = {
     label: "Counts",
     options: ["row", "cells", "large", "none", "list", "list, large counts", "two-column list"],
   },
-  "row-labels": { label: "Row labels", options: ["beside", "above"] },
   symbols: { label: "Symbols", options: ["grid", "line"] },
   "example-tabs": { label: "Example tabs", options: ["text", "boxed"] },
   "motion-style": { label: "Motion style", options: ["shades", "shape", "blocks", "lines", "ascii", "braille"] },

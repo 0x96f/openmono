@@ -7,7 +7,14 @@
  *
  * A screen with an `input` can be typed into: its line `input.line` is drawn from `before`, then the typed text (in
  * the `bg` span, `width` cells wide, after `lead` when given), then `after`.
+ *
+ * The screens' words are in src/content/screens.ts, and each language has its own (`t`): what a person wrote, the
+ * labels a program would translate, the answers to Enter. Each has a slot there, the most cells it may take, so
+ * every row stays on its columns in any language. The screens of the Nerd page (the prompt, its git) are not on the
+ * page now and stay in English.
  */
+
+import type { Translate } from "~/i18n"
 
 export type Cells = "mono" | "nerd"
 
@@ -122,7 +129,7 @@ type Layout = { w: number; small: boolean }
 const roomy: Layout = { w: wide, small: false }
 const narrow: Layout = { w: compact, small: true }
 
-const files = (cells: Cells, L: Layout): Screen => {
+const files = (cells: Cells, L: Layout, t: Translate): Screen => {
   const nerd = cells === "nerd"
   const mono = L.small
     ? [
@@ -207,9 +214,9 @@ const files = (cells: Cells, L: Layout): Screen => {
       ]
   const lines = nerd ? icons : mono
   return {
-    name: "Files",
+    name: t("screen.files.name"),
     scheme: "amber",
-    label: "A tree listing of the fonts folder, in amber on black",
+    label: t("screen.files.label"),
     cells,
     cols: L.w,
     lines: [...lines, ""],
@@ -231,7 +238,7 @@ const files = (cells: Cells, L: Layout): Screen => {
               "〔s downloads〕",
               L.small
                 ? "└── 〔d [ 31M]〕  〔link OpenMonoAll.zip〕"
-                : `└── 〔d [ 31M]〕  〔link OpenMonoAll.zip〕  〔d ← ${font} and the other two families〕`,
+                : `└── 〔d [ 31M]〕  〔link OpenMonoAll.zip〕  〔d ← ${t("screen.files.other", { font })}〕`,
               "",
             ],
     },
@@ -245,7 +252,7 @@ const files = (cells: Cells, L: Layout): Screen => {
  * diff (gutter: 1 cell, the line number, the sign, 1 cell), the answer and the agent, model and time indented 3, the
  * prompt's ┃ box with its agent and model line and its ╹▀ bottom edge, then the directory and the context in use.
  */
-const opencode = (cells: Cells, L: Layout): Screen => {
+const opencode = (cells: Cells, L: Layout, t: Translate): Screen => {
   const w = L.w
   const user = (text: string) => `  〔raised 〔b ┃〕  ${fit(text, w - 7, cells)}〕`
   const block = (inside: string) => `  〔raised 〔gap ┃〕${fit(inside, w - 5, cells)}〕`
@@ -260,7 +267,7 @@ const opencode = (cells: Cells, L: Layout): Screen => {
   const lines = [
     "",
     user(""),
-    user(L.small ? "Show the context in the status bar." : "Show the share of context in use in the status bar, as a whole percent."),
+    user(t(L.small ? "screen.opencode.askShort" : "screen.opencode.ask")),
     user(""),
     "",
     block(""),
@@ -277,9 +284,7 @@ const opencode = (cells: Cells, L: Layout): Screen => {
       : diff("13", "+", "〔p return〕 〔g `${〕〔y Math〕.〔a round〕(〔r used〕 〔c *〕 〔o 100〕)〔g }% of ${〕〔r label〕(〔r limit〕)〔g }`〕", "add"),
     block(""),
     "",
-    L.small
-      ? "     〔md The bar shows it as a percent.〕"
-      : "     〔md The bar now shows the context in use as a whole percent, after the model's name.〕",
+    `     〔md ${t(L.small ? "screen.opencode.answerShort" : "screen.opencode.answer")}〕`,
     "",
     "     〔b Build〕〔d  · Claude Opus 5.5 · 6.1s〕",
     "",
@@ -294,7 +299,7 @@ const opencode = (cells: Cells, L: Layout): Screen => {
   return {
     name: "OpenCode",
     scheme: "opencode",
-    label: "An OpenCode session: a prompt, an edit with its diff, the answer, and the prompt box",
+    label: t("screen.opencode.label"),
     cells,
     cols: w,
     lines,
@@ -311,8 +316,8 @@ const opencode = (cells: Cells, L: Layout): Screen => {
         "     〔d → Fetch〕 〔link OpenMonoAll.zip〕",
         "",
         ...(L.small
-          ? [`     〔md That was set in ${font}.〕`, "     〔md Download it for your sessions.〕"]
-          : [`     〔md That was set in ${font}. Download it to set your own sessions in it.〕`]),
+          ? [`     〔md ${t("screen.opencode.setShort1", { font })}〕`, `     〔md ${t("screen.opencode.setShort2")}〕`]
+          : [`     〔md ${t("screen.opencode.set", { font })}〕`]),
         "",
         "     〔b Build〕〔d  · Claude Opus 5.5 · 0.8s〕",
         "",
@@ -351,15 +356,28 @@ const processRow = (row: string[], command: string) =>
 const processSmall = (row: string[], command: string) =>
   ` ${(row[0] ?? "").padStart(5)} ${(row[4] ?? "").padStart(5)} ${(row[6] ?? "").padStart(5)}  ${command}`
 
-const dashboard = (cells: Cells, L: Layout): Screen => {
+const dashboard = (cells: Cells, L: Layout, t: Translate): Screen => {
   const w = L.w
   const nerd = cells === "nerd"
   const icon = (glyph: string) => (nerd ? `${glyph} ` : "")
   const command = (row: string[]) => `${icon(row[9] ?? "")}${(L.small ? row[10] : row[8]) ?? ""}`
   const footer = L.small
-    ? fit(` ${keys([["↑↓", "sel"], ["k", "kill"], ["q", "quit"]])}`, w - 6, cells) + "〔d 14:32〕"
-    : fit(` ${keys([["↑↓", "select"], ["/", "filter"], ["F5", "tree"], ["k", "kill"], ["q", "quit"]])}`, w - 8, cells) +
-      "〔d 14:32:07〕"
+    ? fit(
+        ` ${keys([["↑↓", t("screen.dashboard.selectShort")], ["k", t("screen.dashboard.kill")], ["q", t("screen.dashboard.quit")]])}`,
+        w - 6,
+        cells,
+      ) + "〔d 14:32〕"
+    : fit(
+        ` ${keys([
+          ["↑↓", t("screen.dashboard.select")],
+          ["/", t("screen.dashboard.filter")],
+          ["F5", t("screen.dashboard.tree")],
+          ["k", t("screen.dashboard.kill")],
+          ["q", t("screen.dashboard.quit")],
+        ])}`,
+        w - 8,
+        cells,
+      ) + "〔d 14:32:07〕"
   const small = () => [
     top(`${icon("\u{f4bc}")}cpu`, w, cells),
     ...sides(
@@ -451,9 +469,9 @@ const dashboard = (cells: Cells, L: Layout): Screen => {
     bottom(w),
   ]
   return {
-    name: "Dashboard",
+    name: t("screen.dashboard.name"),
     scheme: "night",
-    label: "A system monitor: CPU and memory charts and a process table",
+    label: t("screen.dashboard.label"),
     cells,
     cols: w,
     // Enter: the footer as a status line, the font ready to download.
@@ -461,9 +479,9 @@ const dashboard = (cells: Cells, L: Layout): Screen => {
       line: rows - 1,
       reply: (_, font) => [
         L.small
-          ? ` 〔g ${nerd ? "\u{f019}" : "▶"}〕 〔s ${font}〕 〔g ready〕 〔link download〕`
+          ? ` 〔g ${nerd ? "\u{f019}" : "▶"}〕 〔s ${font}〕 〔g ${t("screen.dashboard.ready")}〕 〔link ${t("screen.download")}〕`
           : fit(
-              ` 〔g ${nerd ? "\u{f019}" : "▶"}〕 download  〔s ${font}〕  〔g ready〕  〔link OpenMonoAll.zip〕`,
+              ` 〔g ${nerd ? "\u{f019}" : "▶"}〕 ${t("screen.download")}  〔s ${font}〕  〔g ${t("screen.dashboard.ready")}〕  〔link OpenMonoAll.zip〕`,
               w - 8,
               cells,
             ) + "〔d 14:32:07〕",
@@ -474,24 +492,24 @@ const dashboard = (cells: Cells, L: Layout): Screen => {
 }
 
 /** git log --graph with aligned columns: the graph, the hash, the refs and subject, the author and when. */
-const history = [
-  ["〔r *〕", "3e81b21", "〔y (〕〔c HEAD -> 〕〔g main〕〔y , 〕〔r origin/main〕〔y )〕 Cut the Nerd icons", "Cut the icons", "david", "2 hours ago"],
-  ["〔r *〕  ", "9a1c4e0", "Merge branch 'widths'", "Merge 'widths'", "david", "5 hours ago"],
+const history = (t: Translate) => [
+  ["〔r *〕", "3e81b21", `〔y (〕〔c HEAD -> 〕〔g main〕〔y , 〕〔r origin/main〕〔y )〕 ${t("screen.git.subject.1")}`, t("screen.git.short.1"), "david", t("screen.git.ago.1")],
+  ["〔r *〕  ", "9a1c4e0", t("screen.git.subject.2"), t("screen.git.short.2"), "david", t("screen.git.ago.2")],
   ["〔r |〕〔g \\〕 ", "", "", "", "", ""],
-  ["〔r |〕 〔g *〕", "52d7f13", "Narrow the cell to 450 units", "Narrow the cell", "ana", "6 hours ago"],
-  ["〔r |〕 〔g *〕", "0be29a4", "Draw the condensed a", "Condensed a", "ana", "7 hours ago"],
-  ["〔r *〕 〔g |〕", "841e5f6", "Every character, one cell", "One cell each", "david", "1 day ago"],
+  ["〔r |〕 〔g *〕", "52d7f13", t("screen.git.subject.3"), t("screen.git.short.3"), "ana", t("screen.git.ago.3")],
+  ["〔r |〕 〔g *〕", "0be29a4", t("screen.git.subject.4"), t("screen.git.short.4"), "ana", t("screen.git.ago.4")],
+  ["〔r *〕 〔g |〕", "841e5f6", t("screen.git.subject.5"), t("screen.git.short.5"), "david", t("screen.git.ago.5")],
   ["〔r |〕〔g /〕 ", "", "", "", "", ""],
-  ["〔r *〕  ", "2c07a1d", "Ten thousand signs, sewn in", "Sew in signs", "lee", "2 days ago"],
-  ["〔r *〕  ", "b81fe02", "Kern the T and the y", "Kern T,y", "lee", "3 days ago"],
-  ["〔r *〕  ", "77f0b3e", "〔y (〕〔y tag: v0.1〕〔y )〕 First cut of OpenMono", "First cut", "david", "4 days ago"],
+  ["〔r *〕  ", "2c07a1d", t("screen.git.subject.6"), t("screen.git.short.6"), "lee", t("screen.git.ago.6")],
+  ["〔r *〕  ", "b81fe02", t("screen.git.subject.7"), t("screen.git.short.7"), "lee", t("screen.git.ago.7")],
+  ["〔r *〕  ", "77f0b3e", `〔y (〕〔y tag: v0.1〕〔y )〕 ${t("screen.git.subject.8")}`, t("screen.git.short.8"), "david", t("screen.git.ago.8")],
 ]
 
-const git = (L: Layout): Screen => {
+const git = (L: Layout, t: Translate): Screen => {
   const lines = L.small
     ? [
         "〔g ❯〕 git log --graph --oneline -8",
-        ...history
+        ...history(t)
           .filter(([, hash]) => hash !== undefined)
           .slice(0, 9)
           .map(([graph, hash, , short]) => (hash ? `${graph} 〔y ${hash}〕 ${short}` : (graph ?? ""))),
@@ -506,7 +524,7 @@ const git = (L: Layout): Screen => {
       ]
     : [
         "〔g ❯〕 git log --graph --format='%h %<(50,trunc)%s %<(6)%an %ar' -9",
-        ...history.map(([graph, hash, subject, , author, when]) =>
+        ...history(t).map(([graph, hash, subject, , author, when]) =>
           hash ? fit(`${graph} 〔y ${hash}〕 ${subject}`, 66) + `〔b ${(author ?? "").padEnd(6)}〕 〔d ${when}〕` : (graph ?? ""),
         ),
         "",
@@ -522,7 +540,7 @@ const git = (L: Layout): Screen => {
   return {
     name: "Git",
     scheme: "gruvbox",
-    label: "A git commit graph and the changes",
+    label: t("screen.git.label"),
     cells: "mono",
     cols: L.w,
     lines,
@@ -532,10 +550,13 @@ const git = (L: Layout): Screen => {
       before: "〔g ❯〕 ",
       reply: (_, font) =>
         L.small
-          ? [`〔y hint:〕 ${font} isn't installed.`, "〔y hint:〕 Get it: 〔link OpenMonoAll.zip〕"]
+          ? [
+              `〔y ${t("screen.git.hint")}〕 ${t("screen.git.missingShort", { font })}`,
+              `〔y ${t("screen.git.hint")}〕 ${t("screen.git.getShort")} 〔link OpenMonoAll.zip〕`,
+            ]
           : [
-              `〔y hint:〕 ${font} isn't installed on this machine yet.`,
-              "〔y hint:〕 To set your own terminal and editor in it, download 〔link OpenMonoAll.zip〕",
+              `〔y ${t("screen.git.hint")}〕 ${t("screen.git.missing", { font })}`,
+              `〔y ${t("screen.git.hint")}〕 ${t("screen.git.get")} 〔link OpenMonoAll.zip〕`,
             ],
     },
   }
@@ -562,7 +583,7 @@ function table(head: string[], body: string[][], right: boolean[]) {
   ]
 }
 
-const sql = (L: Layout): Screen => {
+const sql = (L: Layout, t: Translate): Screen => {
   const lines = L.small
     ? [
         "〔d openmono=#〕 〔b SELECT〕 family, styles",
@@ -576,9 +597,9 @@ const sql = (L: Layout): Screen => {
           ],
           [false, true],
         ),
-        "〔d (3 rows)〕",
+        `〔d ${t("screen.sql.rows")}〕`,
         "",
-        "〔d Time: 4.217 ms〕",
+        `〔d ${t("screen.sql.time")} 4.217 ms〕`,
         "",
       ]
     : [
@@ -598,15 +619,15 @@ const sql = (L: Layout): Screen => {
           ],
           [false, true, true, true, true, true, false],
         ),
-        "〔d (3 rows)〕",
+        `〔d ${t("screen.sql.rows")}〕`,
         "",
-        "〔d Time: 4.217 ms〕",
+        `〔d ${t("screen.sql.time")} 4.217 ms〕`,
         "",
       ]
   return {
     name: "SQL",
     scheme: "paper",
-    label: "A SQL query and its result table",
+    label: t("screen.sql.label"),
     cells: "mono",
     cols: L.w,
     lines,
@@ -616,8 +637,8 @@ const sql = (L: Layout): Screen => {
       before: "〔d openmono=#〕 ",
       // A result, as psql draws it: one row, the font and what to do with it.
       reply: (_, font) => [
-        ...table(L.small ? ["font", "action"] : ["font", "action", "license"], [L.small ? [font, "〔link download〕"] : [font, "〔link download〕", "free"]], [false, false, false]),
-        "〔d (1 row)〕",
+        ...table(L.small ? ["font", "action"] : ["font", "action", "license"], [L.small ? [font, `〔link ${t("screen.download")}〕`] : [font, `〔link ${t("screen.download")}〕`, t("screen.sql.free")]], [false, false, false]),
+        `〔d ${t("screen.sql.row")}〕`,
         "",
       ],
     },
@@ -631,49 +652,55 @@ const log = (time: string, level: string, area: string, message: string) =>
 const brief = (time: string, level: string, message: string) =>
   `〔d ${time}〕 ${level === "INFO" ? "INFO" : level === "ERR" ? "〔inv-s ERR 〕" : `〔s ${level.padEnd(4)}〕`} ${message}`
 
-const logs = (L: Layout): Screen => {
+const logs = (L: Layout, t: Translate): Screen => {
   const w = L.w
+  const glyphs = (count: string) => t("screen.logs.glyphs", { count })
+  // The rule under the log: its counts, then dashes to the screen's end.
+  const rule = (parts: string[]) => {
+    const text = `── ${parts.join(" ── ")} `
+    return `〔d ${text}${"─".repeat(Math.max(1, w - width(text, "mono")))}〕`
+  }
   const lines = L.small
     ? [
         "〔d $〕 tail -f punch/build.log",
-        leader(brief("14:02:07", "INFO", "Regular"), "3,526 glyphs", w),
-        leader(brief("14:02:07", "INFO", "Bold"), "3,526 glyphs", w),
-        leader(brief("14:02:07", "INFO", "Italic"), "3,526 glyphs", w),
-        brief("14:02:08", "WARN", "kern T,y kept at 96"),
+        leader(brief("14:02:07", "INFO", "Regular"), glyphs("3,526"), w),
+        leader(brief("14:02:07", "INFO", "Bold"), glyphs("3,526"), w),
+        leader(brief("14:02:07", "INFO", "Italic"), glyphs("3,526"), w),
+        brief("14:02:08", "WARN", t("screen.logs.kernShort")),
         leader(brief("14:02:08", "INFO", "hint 12 ppem"), "ok", w),
-        brief("14:02:09", "ERR", "U+2713 has no glyph"),
-        brief("14:02:09", "WARN", "falls back to U+221A"),
-        leader(brief("14:02:10", "INFO", "Nerd"), "14,428 glyphs", w),
-        leader(brief("14:02:10", "INFO", "woff2 90 files"), "55.1 MB", w),
-        leader(brief("14:02:11", "INFO", "test 2,180"), "0 failed", w),
+        brief("14:02:09", "ERR", t("screen.logs.missingShort")),
+        brief("14:02:09", "WARN", t("screen.logs.fallbackShort")),
+        leader(brief("14:02:10", "INFO", "Nerd"), glyphs("14,428"), w),
+        leader(brief("14:02:10", "INFO", `woff2 ${t("screen.logs.files")}`), "55.1 MB", w),
+        leader(brief("14:02:11", "INFO", "test 2,180"), t("screen.logs.failed"), w),
         leader(brief("14:02:11", "INFO", "done"), "4.67s", w),
         "〔d ^C〕",
-        `〔d ── 1 error ── 2 warnings ${"─".repeat(w - 25)}〕`,
+        rule([t("screen.logs.error"), t("screen.logs.warnings")]),
         "",
       ]
     : [
         "〔d $〕 tail -f /var/log/punch/build.log",
-        leader(log("14:02:07.114", "INFO", "build", "OpenMono-Regular"), "3,526 glyphs", w),
-        leader(log("14:02:07.392", "INFO", "build", "OpenMono-Bold"), "3,526 glyphs", w),
-        leader(log("14:02:07.655", "INFO", "build", "OpenMono-Italic"), "3,526 glyphs", w),
-        log("14:02:08.010", "WARN", "kern", "pair T,y tighter than 120 units, kept at 96"),
+        leader(log("14:02:07.114", "INFO", "build", "OpenMono-Regular"), glyphs("3,526"), w),
+        leader(log("14:02:07.392", "INFO", "build", "OpenMono-Bold"), glyphs("3,526"), w),
+        leader(log("14:02:07.655", "INFO", "build", "OpenMono-Italic"), glyphs("3,526"), w),
+        log("14:02:08.010", "WARN", "kern", t("screen.logs.kern")),
         leader(log("14:02:08.233", "INFO", "hint", "12 ppem"), "ok", w),
-        log("14:02:08.871", "DEBUG", "cache", "hit 412, miss 3, 1.2 MB on disk"),
-        log("14:02:09.140", "ERROR", "check", "U+2713 has no glyph in OpenMono-Regular"),
-        log("14:02:09.141", "WARN", "check", "falling back to U+221A"),
-        leader(log("14:02:09.502", "INFO", "build", "OpenMono-Condensed"), "3,526 glyphs", w),
-        leader(log("14:02:10.002", "INFO", "build", "OpenMonoNerd"), "14,428 glyphs", w),
-        leader(log("14:02:10.338", "INFO", "woff2", "90 files"), "55.1 MB", w),
-        leader(log("14:02:11.776", "INFO", "test", "2,180 passed"), "0 failed", w),
+        log("14:02:08.871", "DEBUG", "cache", t("screen.logs.cache")),
+        log("14:02:09.140", "ERROR", "check", t("screen.logs.missing")),
+        log("14:02:09.141", "WARN", "check", t("screen.logs.fallback")),
+        leader(log("14:02:09.502", "INFO", "build", "OpenMono-Condensed"), glyphs("3,526"), w),
+        leader(log("14:02:10.002", "INFO", "build", "OpenMonoNerd"), glyphs("14,428"), w),
+        leader(log("14:02:10.338", "INFO", "woff2", t("screen.logs.files")), "55.1 MB", w),
+        leader(log("14:02:11.776", "INFO", "test", t("screen.logs.passed")), t("screen.logs.failed"), w),
         leader(log("14:02:11.780", "INFO", "done", "build"), "4.67s", w),
         "〔d ^C〕",
-        `〔d ── 14 lines ── 1 error ── 2 warnings ${"─".repeat(w - 37)}〕`,
+        rule([t("screen.logs.lines"), t("screen.logs.error"), t("screen.logs.warnings")]),
         "",
       ]
   return {
-    name: "Logs",
+    name: t("screen.logs.name"),
     scheme: "green",
-    label: "A build log with aligned timestamps, levels and values",
+    label: t("screen.logs.label"),
     cells: "mono",
     cols: w,
     lines,
@@ -686,8 +713,14 @@ const logs = (L: Layout): Screen => {
         const now = new Date()
         const clock = [now.getHours(), now.getMinutes(), now.getSeconds()].map((n) => String(n).padStart(2, "0")).join(":")
         return L.small
-          ? [leader(brief(clock, "INFO", font), "〔link download〕", w)]
-          : [leader(log(`${clock}.${String(now.getMilliseconds()).padStart(3, "0")}`, "INFO", "font", `${font} is free to use`), "〔link OpenMonoAll.zip〕", w)]
+          ? [leader(brief(clock, "INFO", font), `〔link ${t("screen.download")}〕`, w)]
+          : [
+              leader(
+                log(`${clock}.${String(now.getMilliseconds()).padStart(3, "0")}`, "INFO", "font", t("screen.logs.free", { font })),
+                "〔link OpenMonoAll.zip〕",
+                w,
+              ),
+            ]
       },
     },
   }
@@ -734,7 +767,7 @@ const quotes = [
 const quote = (row: string[]) =>
   ` ${(row[0] ?? "").padEnd(6)} ${(row[1] ?? "").padEnd(19)} ${(row[2] ?? "").padStart(8)}  ${(row[3] ?? "").padStart(7)}  ${(row[4] ?? "").padStart(7)}  ${(row[5] ?? "").padStart(8)}  ${(row[6] ?? "").padStart(8)}  ${(row[7] ?? "").padStart(8)}`
 
-const finance = (L: Layout): Screen => {
+const finance = (L: Layout, t: Translate): Screen => {
   const w = L.w
   const rowsOf = L.small
     ? [
@@ -754,9 +787,9 @@ const finance = (L: Layout): Screen => {
         }),
       ]
   return {
-    name: "Finance",
+    name: t("screen.finance.name"),
     scheme: "terminal",
-    label: "A stock ticker: a candle chart and a price table",
+    label: t("screen.finance.label"),
     cells: "mono",
     cols: w,
     // Enter: a line under the key hints quotes the font.
@@ -765,8 +798,8 @@ const finance = (L: Layout): Screen => {
       below: true,
       reply: (_, font) => [
         L.small
-          ? ` 〔g ▲〕 ${font}, free  〔link download〕`
-          : ` 〔g ▲〕 ${font} is free to use  〔d download〕 〔link OpenMonoAll.zip〕`,
+          ? ` 〔g ▲〕 ${t("screen.finance.freeShort", { font })}  〔link ${t("screen.download")}〕`
+          : ` 〔g ▲〕 ${t("screen.finance.free", { font })}  〔d ${t("screen.download")}〕 〔link OpenMonoAll.zip〕`,
       ],
     },
     lines: full(
@@ -781,15 +814,22 @@ const finance = (L: Layout): Screen => {
       ],
       [
         L.small
-          ? ` ${keys([["1", "Chart"], ["2", "News"], ["3", "Peers"]])}`
-          : ` ${keys([["1", "Chart"], ["2", "News"], ["3", "Peers"], ["4", "Options"], ["5", "Alerts"], ["6", "Holders"]])}`,
+          ? ` ${keys([["1", t("screen.finance.chart")], ["2", t("screen.finance.news")], ["3", t("screen.finance.peers")]])}`
+          : ` ${keys([
+              ["1", t("screen.finance.chart")],
+              ["2", t("screen.finance.news")],
+              ["3", t("screen.finance.peers")],
+              ["4", t("screen.finance.options")],
+              ["5", t("screen.finance.alerts")],
+              ["6", t("screen.finance.holders")],
+            ])}`,
       ],
     ),
   }
 }
 
 /** An editor: numbered code (〔n …〕 numbers), ~ rows, the status line. */
-const editor = (cells: Cells, L: Layout): Screen => {
+const editor = (cells: Cells, L: Layout, t: Translate): Screen => {
   const w = L.w
   const nerd = cells === "nerd"
   const number = (n: number) => `〔n ${String(n).padStart(3)}〕 `
@@ -850,9 +890,9 @@ const editor = (cells: Cells, L: Layout): Screen => {
     (line, index) => (line === "" && index > tabs.length + current && index < rows - 2 ? "〔n   ~〕" : line),
   )
   return {
-    name: "Editor",
+    name: t("screen.editor.name"),
     scheme: "rose",
-    label: "A code editor with line numbers, ligatures and a status line",
+    label: t("screen.editor.label"),
     cols: w,
     cells,
     lines,
@@ -866,13 +906,13 @@ const editor = (cells: Cells, L: Layout): Screen => {
       value: L.small
         ? "  if (!fits(line)) warn(line)"
         : nerd
-          ? "  if (!fits(line)) warn(`${line} -> wraps`)"
-          : "  if (!fits(line)) console.warn(`${line} -> wraps`)",
+          ? `  if (!fits(line)) warn(\`\${line} -> ${t("screen.editor.wraps")}\`)`
+          : `  if (!fits(line)) console.warn(\`\${line} -> ${t("screen.editor.wraps")}\`)`,
       // A message on the command line, as vim prints one.
       reply: (_, font) => [
         L.small
           ? `〔s :download〕 〔link ${font}〕`
-          : `〔s :download〕 ${font}  〔link OpenMonoAll.zip〕  〔d for your own editor, free〕`,
+          : `〔s :download〕 ${font}  〔link OpenMonoAll.zip〕  〔d ${t("screen.editor.own")}〕`,
       ],
     },
   }
@@ -1006,10 +1046,10 @@ const nerdGit = (L: Layout): Screen => {
 }
 
 /** OpenCode's mark as a solid in the cell grid, to drag around (motion.tsx). */
-const motion = (cells: Cells, L: Layout): Screen => ({
-  name: "Motion",
+const motion = (cells: Cells, L: Layout, t: Translate): Screen => ({
+  name: t("screen.motion.name"),
   scheme: "opencode",
-  label: "OpenCode's mark as a solid, drawn in OpenMono's characters",
+  label: t("screen.motion.label"),
   cells,
   cols: L.w,
   lines: [],
@@ -1018,27 +1058,27 @@ const motion = (cells: Cells, L: Layout): Screen => ({
 
 const both = (build: (L: Layout) => Screen[]) => ({ wide: build(roomy), compact: build(narrow) })
 
-/** Each page's screens, in tab order, in both layouts. */
-export const screens = {
+/** Each page's screens, in tab order, in both layouts, in the page's language. */
+export const screensFor = (t: Translate) => ({
   openmono: both((L) => [
-    files("mono", L),
-    opencode("mono", L),
-    dashboard("mono", L),
-    git(L),
-    sql(L),
-    logs(L),
-    finance(L),
-    editor("mono", L),
-    motion("mono", L),
+    files("mono", L, t),
+    opencode("mono", L, t),
+    dashboard("mono", L, t),
+    git(L, t),
+    sql(L, t),
+    logs(L, t),
+    finance(L, t),
+    editor("mono", L, t),
+    motion("mono", L, t),
   ]),
-  kinky: both((L) => [editor("mono", L), opencode("mono", L), git(L), sql(L), motion("mono", L)]),
+  kinky: both((L) => [editor("mono", L, t), opencode("mono", L, t), git(L, t), sql(L, t), motion("mono", L, t)]),
   nerd: both((L) => [
     nerdPrompt(L),
-    files("nerd", L),
-    opencode("nerd", L),
-    dashboard("nerd", L),
+    files("nerd", L, t),
+    opencode("nerd", L, t),
+    dashboard("nerd", L, t),
     nerdGit(L),
-    editor("nerd", L),
-    motion("nerd", L),
+    editor("nerd", L, t),
+    motion("nerd", L, t),
   ]),
-}
+})

@@ -5,16 +5,19 @@ import { weights, widths } from "~/content/facts"
 export type Row = { label: string; text: string; short?: string; style?: JSX.CSSProperties }
 
 /**
- * Rows of samples (weights, widths, styles) on a dark, high-contrast panel: a name column, then the line. With the
- * labels above (a Design mode setting), the lines grow to fill the width; `--chars` is the longest line's length, so
- * it still fits on one line.
+ * Rows of samples (weights, widths, styles) on a dark, high-contrast panel: each name on its own line, then its
+ * sample, as large as the panel allows (app.css). `--chars` is the longest sample's length, so it still fits on one
+ * line; `--short-chars` is the same for the lines a phone shows.
  */
 export function Rows(props: { rows: Row[] }) {
   return (
-    <div class="panel" data-design="row-labels">
+    <div class="panel sample-rows">
       <div
         class="rows"
-        style={{ "--chars": Math.max(...props.rows.map((row) => row.text.length)) }}
+        style={{
+          "--chars": Math.max(...props.rows.map((row) => row.text.length)),
+          "--short-chars": Math.max(...props.rows.map((row) => (row.short ?? row.text).length)),
+        }}
       >
         <For each={props.rows}>
           {(row) => (

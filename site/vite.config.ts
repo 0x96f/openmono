@@ -4,6 +4,7 @@ import path from "node:path"
 import { defineConfig, type PluginOption } from "vite"
 import { solidStart } from "@solidjs/start/config"
 import { nitro } from "nitro/vite"
+import { LOCALES, route } from "./src/lib/language"
 
 /**
  * The Markdown pages, llms.txt and robots.txt that script/agents.ts writes into public/, in dev: written again when
@@ -38,8 +39,12 @@ export default defineConfig({
       // Static files only: the page is prerendered, so the content shows without JavaScript and the interactive
       // parts hydrate. The deploy serves .output/public as a Worker's assets (../vite.config.ts).
       preset: "static",
+      // One page for each language: `/` in English, `/de` and the others each in their own (src/lib/language.ts).
+      // A language's page is written as `de.html`, not `de/index.html`, so it is served at `/de`, its canonical
+      // address, without a redirect to `/de/`.
       prerender: {
-        routes: ["/"],
+        routes: LOCALES.map(route),
+        autoSubfolderIndex: false,
       },
     }),
   ],

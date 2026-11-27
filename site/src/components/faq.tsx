@@ -1,4 +1,5 @@
 import { createEffect, createSignal, createUniqueId, For, on, type JSX } from "solid-js"
+import { useI18n } from "~/components/i18n"
 import { Rich } from "~/components/rich"
 import type { Question } from "~/content/faq"
 
@@ -7,9 +8,10 @@ import type { Question } from "~/content/faq"
  * The questions and their answers are in src/content/faq.ts, which the page's Markdown reads too.
  */
 export function Faq(props: { questions: Question[] }) {
+  const { t } = useI18n()
   return (
     <section class="faq" aria-labelledby="faq">
-      <h2 id="faq">FAQ</h2>
+      <h2 id="faq">{t("faq.title")}</h2>
       <ul data-component="faq">
         <For each={props.questions}>
           {([question, answer]) => (

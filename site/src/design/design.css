@@ -385,32 +385,6 @@
   display: inline;
 }
 
-/* Row labels above: each label on its own line, and the samples grow to fill the width. --chars (rows.tsx) is the
-   longest sample's length, so the longest still fits on one line of a monospace cell 0.6em wide. */
-.rows {
-  container-type: inline-size;
-}
-
-[data-d-row-labels="above"] .panel[data-design~="row-labels"] .rows {
-  gap: clamp(1rem, 2vw, 1.75rem);
-}
-
-[data-d-row-labels="above"] .panel[data-design~="row-labels"] .row {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.125rem;
-}
-
-[data-d-row-labels="above"] .panel[data-design~="row-labels"] .row > p {
-  font-size: min(clamp(2rem, 1rem + 4vw, 4.5rem), 100cqi / (var(--chars) * 0.6 + 0.4));
-  line-height: 1.15;
-}
-
-@media (max-width: 40rem) {
-  [data-d-row-labels="above"] .panel[data-design~="row-labels"] .row > p {
-    font-size: clamp(2rem, 1rem + 4vw, 4.5rem);
-  }
-}
-
 [data-d-symbols="line"] .symbols {
   display: block;
   margin-inline: 0;

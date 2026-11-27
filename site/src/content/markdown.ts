@@ -21,6 +21,7 @@ import { features, ghostty, install, iterm, ligaturesOff, terminals, webMore, ze
 import { pages } from "~/content/pages"
 import { markdown } from "~/content/rich"
 import { families } from "~/lib/families"
+import { english, label, LOCALES } from "~/lib/language"
 import { markdownPath, pageUrl, site } from "~/lib/site"
 
 /**
@@ -63,7 +64,7 @@ export function page() {
     `# ${families.openmono.name}`,
     `> ${families.openmono.description}`,
     pages.openmono.about.map(rich).join("\n\n"),
-    `This is the Markdown of ${pageUrl}, a site of one page. It covers three families: OpenMono, OpenMono Nerd for terminals and OpenMono Kinky. Each of the last two has a section below.`,
+    `This is the Markdown of ${pageUrl()}, a site of one page. It covers three families: OpenMono, OpenMono Nerd for terminals and OpenMono Kinky. Each of the last two has a section below.`,
     `## In numbers`,
     counts(pages.openmono.counts),
     ...weightsSection(pages.openmono.sections.weights),
@@ -96,7 +97,9 @@ export function page() {
   ].join("\n\n")
 }
 
-const counts = (items: [string, string][]) => items.map(([term, value]) => `- ${term}: ${value}`).join("\n")
+// The page's labels are lower case, after their numbers; here each starts its line.
+const counts = (items: [string, string][]) =>
+  items.map(([term, value]) => `- ${term.charAt(0).toUpperCase()}${term.slice(1)}: ${value}`).join("\n")
 
 const weightsSection = (sentence: string) => [
   `## Weights`,
@@ -282,9 +285,11 @@ export const llms = () =>
   [
     `# OpenMono`,
     `> ${families.openmono.description}`,
-    `OpenMono is three font families by Anomaly, built on Iosevka and free under the SIL Open Font License 1.1: OpenMono, OpenMono Nerd for terminals and OpenMono Kinky. The site, ${pageUrl}, is one page. Its Markdown below has all three families: the facts, the install steps with their commands, the settings for editors and terminals, the download, the license and the FAQ. ${site.origin}/llms-full.txt has the same text.`,
+    `OpenMono is three font families by Anomaly, built on Iosevka and free under the SIL Open Font License 1.1: OpenMono, OpenMono Nerd for terminals and OpenMono Kinky. The site, ${pageUrl()}, is one page in ${LOCALES.length} languages. Its Markdown below, in English, has all three families: the facts, the install steps with their commands, the settings for editors and terminals, the download, the license and the FAQ. ${site.origin}/llms-full.txt has the same text.`,
     `## Pages`,
     `- [OpenMono](${markdownUrl}): The three families: OpenMono's ${styles} styles, weights, widths, ${ligatures.length} ligatures, alternates and characters; OpenMono Nerd's ${count(nerd.icons)} icons, ${nerd.styles.length} styles and terminal settings; OpenMono Kinky's eleven letters; every install step, the download, the license and the FAQ.`,
+    `## Languages`,
+    LOCALES.map((locale) => `- [${label(locale)}](${pageUrl(locale)}): The page in ${english(locale)}.`).join("\n"),
     `## Optional`,
     [
       `- [GitHub repository](${site.repo}): The font files, the README, the design notes in FONTLOG.md and the specimen.`,
@@ -302,7 +307,7 @@ export const sitemap = () =>
   [
     `<?xml version="1.0" encoding="UTF-8"?>`,
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
-    `  <url><loc>${pageUrl}</loc></url>`,
+    ...LOCALES.map((locale) => `  <url><loc>${pageUrl(locale)}</loc></url>`),
     `</urlset>`,
   ].join("\n") + "\n"
 

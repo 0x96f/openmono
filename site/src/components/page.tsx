@@ -1,5 +1,6 @@
 import { Meta, Title } from "@solidjs/meta"
 import { Show, type JSX } from "solid-js"
+import { useI18n } from "~/components/i18n"
 import { Top } from "~/components/top"
 import { Footer } from "~/components/footer"
 import { families, type Family } from "~/lib/families"
@@ -7,12 +8,13 @@ import { Copy } from "~/design/copy"
 
 /** A family's page: its head, the top bar, the sections and the footer. */
 export function Page(props: { family: Family; children: JSX.Element }) {
+  const { t } = useI18n()
   return (
     <>
       <Title>{families[props.family].title}</Title>
-      <Meta name="description" content={families[props.family].description} />
+      <Meta name="description" content={t("meta.description")} />
       <a class="skip" href="#content">
-        Skip to content
+        {t("skip")}
       </a>
       <Top family={props.family} />
       <main id="content" tabindex="-1">

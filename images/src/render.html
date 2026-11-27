@@ -120,7 +120,7 @@
     var lines = [['Ascender 965', 965], ['Cap height 690', 690], ['x-height 520', 520], ['Baseline 0', 0], ['Descender −285', -285]];
     var h = lines.map(function (l) { return '<div class="h" style="top:' + y(l[1], F) + 'px"><span class="label">' + l[0] + '</span></div>'; }).join('');
     var v = ''; for (var i = 0; i <= word.length; i++) v += '<div class="v" style="left:' + i * cell + 'px"></div>';
-    out.innerHTML = head('OpenMono', 'Type specimen', 'Version 1.000', 'SIL OFL 1.1') +
+    out.innerHTML = head('OpenMono', 'Type specimen', '', 'SIL OFL 1.1') +
       '<div class="stage" style="height:' + 1.25 * F + 'px">' + h + v + '<div class="word" style="font-size:' + F + 'px">' + word + '</div></div>' +
       '<div class="stats">' +
         '<div><div class="num">90</div><div class="label">Styles</div><div class="demo">Aa <em>Aa</em> <b style="font-weight:900">Aa</b></div></div>' +

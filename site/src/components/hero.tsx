@@ -1,13 +1,14 @@
 import { createSignal, For, Show, type JSX } from "solid-js"
+import { useI18n } from "~/components/i18n"
 import { Copy } from "~/design/copy"
 import { Glyphs } from "./glyphs"
 
 // The metric lines, in font units (y down), and their notes.
 const metrics = [
-  ["cap", -690, "cap height", "690"],
-  ["x", -520, "x-height", "520"],
-  ["base", 0, "baseline", "0"],
-  ["desc", 220, "descender", "−220"],
+  ["cap", -690, "metric.capHeight", "690"],
+  ["x", -520, "metric.xHeight", "520"],
+  ["base", 0, "metric.baseline", "0"],
+  ["desc", 220, "metric.descender", "−220"],
 ] as const
 
 /**
@@ -15,6 +16,7 @@ const metrics = [
  * name, then the lead and the counts. Hovering the name draws its outlines and points over it (glyphs.tsx).
  */
 export function Hero(props: { name: string; label?: string; about?: [JSX.Element, JSX.Element]; width: number; counts: [string, string][]; children: JSX.Element }) {
+  const { t } = useI18n()
   // Read once: the columns are JSX built on each read of the prop, which would not match the server's HTML twice.
   const about = props.about
   const [load, setLoad] = createSignal(false)
@@ -58,7 +60,7 @@ export function Hero(props: { name: string; label?: string; about?: [JSX.Element
             <For each={metrics}>
               {([key, y, name, value]) => (
                 <span data-line={key} style={{ top: `${((y + 760) / 1000) * 100}%` }}>
-                  <span data-slot="name">{name} </span>
+                  <span data-slot="name">{t(name)} </span>
                   {value}
                 </span>
               )}

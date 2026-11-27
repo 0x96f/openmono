@@ -1,5 +1,10 @@
 import { For, Show } from "solid-js"
+import { useI18n } from "~/components/i18n"
+import { LanguagePicker } from "~/components/language-picker"
+import { Rich } from "~/components/rich"
+import type { Translate } from "~/i18n"
 import { families, type Family } from "~/lib/families"
+import { route, type Locale } from "~/lib/language"
 
 const site = "https://opencode.ai"
 const license = "https://github.com/anomalyco/openmono/blob/main/OFL.txt"
@@ -8,13 +13,15 @@ const github = "https://github.com/anomalyco/opencode"
 type Link = { label: string; href: string; external?: boolean; current?: boolean }
 
 // opencode.ai's footer columns (services/site/src/component/site/links.ts), after an OpenMono column of our own.
-const columns: { title: string; links: Link[] }[] = [
+// Names (OpenMono, GitHub, Desktop, Console, Discord) are the same in every language; the other labels are
+// translated (src/content/ui.ts).
+const columns = (t: Translate, locale: Locale): { title: string; links: Link[] }[] => [
   {
     title: "OpenMono",
     links: [
-      { label: families.openmono.name, href: "/", current: true },
+      { label: families.openmono.name, href: route(locale), current: true },
       { label: "GitHub", href: "https://github.com/anomalyco/openmono", external: true },
-      { label: "License", href: license, external: true },
+      { label: t("footer.license"), href: license, external: true },
     ],
   },
   {
@@ -23,35 +30,35 @@ const columns: { title: string; links: Link[] }[] = [
       ...["Desktop", "Terminal", "Mobile", "SDK"].map((name) => ({ label: name, href: `${site}/${name.toLowerCase()}` })),
       // The Console pages, at the paths opencode.ai's own nav uses (links.ts there).
       { label: "Console", href: `${site}/console` },
-      { label: "Models", href: `${site}/console/models` },
-      { label: "Subscriptions", href: `${site}/console/go` },
-      { label: "Enterprise", href: `${site}/console/enterprise` },
+      { label: t("footer.models"), href: `${site}/console/models` },
+      { label: t("footer.subscriptions"), href: `${site}/console/go` },
+      { label: t("footer.enterprise"), href: `${site}/console/enterprise` },
     ],
   },
   {
-    title: "Resources",
+    title: t("footer.resources"),
     links: [
-      { label: "Docs", href: `${site}/docs` },
-      { label: "Changelog", href: `${site}/changelog` },
-      { label: "Data", href: `${site}/data` },
-      { label: "Download", href: `${site}/product` },
-      { label: "Press", href: `${site}/press` },
-      { label: "Brand", href: `${site}/brand` },
+      { label: t("footer.docs"), href: `${site}/docs` },
+      { label: t("footer.changelog"), href: `${site}/changelog` },
+      { label: t("footer.data"), href: `${site}/data` },
+      { label: t("footer.download"), href: `${site}/product` },
+      { label: t("footer.press"), href: `${site}/press` },
+      { label: t("footer.brand"), href: `${site}/brand` },
     ],
   },
   {
-    title: "Community",
+    title: t("footer.community"),
     links: [
       { label: "GitHub", href: github, external: true },
-      { label: "Releases", href: `${github}/releases`, external: true },
-      { label: "Contributing", href: `${github}/blob/dev/CONTRIBUTING.md`, external: true },
-      { label: "Security", href: `${github}/blob/dev/SECURITY.md`, external: true },
+      { label: t("footer.releases"), href: `${github}/releases`, external: true },
+      { label: t("footer.contributing"), href: `${github}/blob/dev/CONTRIBUTING.md`, external: true },
+      { label: t("footer.security"), href: `${github}/blob/dev/SECURITY.md`, external: true },
       { label: "Discord", href: "https://discord.gg/opencode", external: true },
       { label: "X", href: "https://x.com/opencode", external: true },
     ],
   },
   {
-    title: "More open source",
+    title: t("footer.more"),
     links: [
       { label: "Browse", href: `${site}/product/browse` },
       { label: "Hex", href: "https://anoma.ly/hex", external: true },
@@ -61,13 +68,13 @@ const columns: { title: string; links: Link[] }[] = [
 ]
 
 // opencode.ai's list footer (its default): its secondary links, with Discord as "Community".
-const secondary: Link[] = [
-  { label: "Community", href: "https://discord.gg/opencode", external: true },
-  { label: "Changelog", href: `${site}/changelog` },
-  { label: "Press", href: `${site}/press` },
-  { label: "Brand", href: `${site}/brand` },
-  { label: "Legal", href: `${site}/legal` },
-  { label: "Status", href: "https://status.opencode.ai", external: true },
+const secondary = (t: Translate): Link[] => [
+  { label: t("footer.community"), href: "https://discord.gg/opencode", external: true },
+  { label: t("footer.changelog"), href: `${site}/changelog` },
+  { label: t("footer.press"), href: `${site}/press` },
+  { label: t("footer.brand"), href: `${site}/brand` },
+  { label: t("footer.legal"), href: `${site}/legal` },
+  { label: t("footer.status"), href: "https://status.opencode.ai", external: true },
 ]
 
 /**
@@ -77,15 +84,22 @@ const secondary: Link[] = [
  * is in the HTML; the setting shows one.
  */
 export function Footer(props: { family: Family }) {
+  const { t, locale } = useI18n()
   return (
     <footer data-design="footer">
-      <nav data-slot="columns" aria-label="Footer">
-        <For each={columns}>
-          {(column) => (
+      <nav data-slot="columns" aria-label={t("footer.label")}>
+        <For each={columns(t, locale)}>
+          {(column, index) => (
             <div data-slot="column">
               <h2>{column.title}</h2>
               <ul>
                 <For each={column.links}>{(link) => <li>{anchor(link)}</li>}</For>
+                {/* Under License, in the OpenMono column: the page's language, and the list of the others. */}
+                <Show when={index() === 0}>
+                  <li data-slot="language">
+                    <LanguagePicker />
+                  </li>
+                </Show>
               </ul>
             </div>
           )}
@@ -93,7 +107,7 @@ export function Footer(props: { family: Family }) {
       </nav>
       <div data-slot="list">
         <ul>
-          <For each={secondary}>{(link) => <li>{anchor(link)}</li>}</For>
+          <For each={secondary(t)}>{(link) => <li>{anchor(link)}</li>}</For>
         </ul>
         <p data-slot="wordmark" aria-hidden="true" style={{ "--chars": families[props.family].name.length }}>
           {families[props.family].name}
@@ -103,14 +117,11 @@ export function Footer(props: { family: Family }) {
         <p data-slot="copyright">
           <span data-slot="signature" aria-hidden="true" />
           <span>
-            ©{new Date().getFullYear()} <a href="https://anoma.ly">Anomaly</a> · All rights reserved
+            ©{new Date().getFullYear()} <a href="https://anoma.ly">Anomaly</a> · {t("footer.rights")}
           </span>
         </p>
         <p data-slot="sentence">
-          {families[props.family].name} is free under the{" "}
-          <a href={license} target="_blank" rel="noopener">
-            SIL Open Font License 1.1
-          </a>
+          <Rich text={t("footer.free", { license })} external />
         </p>
       </div>
     </footer>

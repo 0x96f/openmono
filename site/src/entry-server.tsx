@@ -1,15 +1,26 @@
 // @refresh reload
 import { createHandler, StartServer } from "@solidjs/start/server"
+import { getRequestEvent } from "solid-js/web"
+import { register, translationElement, translationJson } from "~/i18n/registry"
+import { translations } from "~/i18n/server"
 import { families } from "~/lib/families"
+import { fromPathname, LOCALES, tag } from "~/lib/language"
 import { markdownPath, pageUrl } from "~/lib/site"
+
+// Every language's translations, for the pages this server renders (the prerender, and the dev server). A page's
+// own go into its document; the browser's scripts carry none (i18n/registry.ts).
+register(translations)
 
 export default createHandler(() => (
   <StartServer
     document={({ assets, children, scripts }) => {
       const fonts = families.openmono.fonts
+      // The page's language is its address: `/` is English, `/de` German.
+      const event = getRequestEvent()
+      const locale = fromPathname(event ? new URL(event.request.url).pathname : "/")
       return (
         // The family's accent and font variables (app.css) apply from the first paint. The site is one page, OpenMono's.
-        <html lang="en" data-family="openmono">
+        <html lang={tag(locale)} data-family="openmono">
           <head>
             <meta charset="utf-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -22,7 +33,12 @@ export default createHandler(() => (
             <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-v3.png" />
             <link rel="manifest" href="/site.webmanifest" />
             <meta name="apple-mobile-web-app-title" content="OpenMono" />
-            <link rel="canonical" href={pageUrl} />
+            <link rel="canonical" href={pageUrl(locale)} />
+            {/* The page in each language, and English for a reader whose language it does not have. */}
+            {LOCALES.map((other) => (
+              <link rel="alternate" hreflang={tag(other)} href={pageUrl(other)} />
+            ))}
+            <link rel="alternate" hreflang="x-default" href={pageUrl("en")} />
             {/* For agents: this page as Markdown, and the index of the site's Markdown (script/agents.ts). */}
             <link rel="alternate" type="text/markdown" href={markdownPath} />
             <link rel="describedby" href="/llms.txt" />
@@ -40,6 +56,8 @@ export default createHandler(() => (
           </head>
           <body>
             <div id="app">{children}</div>
+            {/* The page's own translations, which the browser reads to draw the same text (i18n/registry.ts). */}
+            {locale !== "en" && <script type="application/json" id={translationElement} innerHTML={translationJson(locale)} />}
             {scripts}
           </body>
         </html>

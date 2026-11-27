@@ -11,6 +11,7 @@ import { files, llms, page } from "~/content/markdown"
 import { pages } from "~/content/pages"
 import { markdown, parse, plain } from "~/content/rich"
 import { families, type Family } from "~/lib/families"
+import { english, label, LOCALES } from "~/lib/language"
 import { markdownPath, pageUrl, site } from "~/lib/site"
 
 const root = path.join(import.meta.dir, "..")
@@ -38,9 +39,9 @@ describe("facts", () => {
   })
 
   test("the hero's counts", () => {
-    expect(pages.openmono.counts).toEqual([["Styles", "90"], ["Weights", "9"], ["Widths", "5"], ["Ligatures", "55"], ["Alternates", "4"], ["Characters", "3,526"]])
-    expect(pages.nerd.counts).toEqual([["Icons", "10,876"], ["Icon sets", "16"], ["Characters", "14,428"], ["Styles", "4"], ["Ligatures", "55"], ["Cell each", "1"]])
-    expect(pages.kinky.counts).toEqual([["Letters with a kink", "11"], ["Styles", "90"], ["Weights", "9"], ["Widths", "5"], ["Ligatures", "55"], ["Characters", "3,526"]])
+    expect(pages.openmono.counts).toEqual([["styles", "90"], ["weights", "9"], ["widths", "5"], ["ligatures", "55"], ["alternates", "4"], ["characters", "3,526"]])
+    expect(pages.nerd.counts).toEqual([["icons", "10,876"], ["icon sets", "16"], ["characters", "14,428"], ["styles", "4"], ["ligatures", "55"], ["cell each", "1"]])
+    expect(pages.kinky.counts).toEqual([["letters with a kink", "11"], ["styles", "90"], ["weights", "9"], ["widths", "5"], ["ligatures", "55"], ["characters", "3,526"]])
   })
 })
 
@@ -91,7 +92,7 @@ describe("the numbers in the copy", () => {
   })
 
   test("the route", () => {
-    expect(wrong(read("src/routes/index.tsx"))).toEqual([])
+    expect(wrong(read("src/components/openmono.tsx"))).toEqual([])
   })
 
   test("the Markdown page and llms.txt", () => {
@@ -104,7 +105,7 @@ describe("the Markdown page", () => {
 
   test("it has OpenMono's facts", () => {
     expect(text.startsWith(`# ${families.openmono.name}\n\n> ${families.openmono.description}\n`)).toBe(true)
-    for (const [term, value] of pages.openmono.counts) expect(text).toContain(`- ${term}: ${value}`)
+    for (const [term, value] of pages.openmono.counts) expect(text).toContain(`- ${term.charAt(0).toUpperCase()}${term.slice(1)}: ${value}`)
     // The Letters grid is not in the Markdown: a reader that can't see has no use for it.
     for (const [id, sentence] of Object.entries(pages.openmono.sections)) if (id !== "letters") expect(text).toContain(sentence.split(". ")[0]!)
     for (const ligature of ligatures) expect(text).toContain(`\`${ligature}\``)
@@ -127,7 +128,7 @@ describe("the Markdown page", () => {
   test("it has OpenMono Nerd: the counts, the icons, the styles and the terminals", () => {
     const section = text.slice(text.indexOf("\n## OpenMono Nerd\n"), text.indexOf("\n## OpenMono Kinky\n"))
     expect(section).toContain(pages.nerd.lead)
-    for (const [term, value] of pages.nerd.counts) expect(section).toContain(`- ${term}: ${value}`)
+    for (const [term, value] of pages.nerd.counts) expect(section).toContain(`- ${term.charAt(0).toUpperCase()}${term.slice(1)}: ${value}`)
     for (const sentence of Object.values(pages.nerd.sections)) expect(section).toContain(sentence.split(". ")[0]!)
     expect(section).toContain(`${count(nerd.icons)} icons`)
     expect(section).toContain(`The ${nerd.sets.length} sets:`)
@@ -145,7 +146,7 @@ describe("the Markdown page", () => {
   test("it has OpenMono Kinky: the counts and the eleven letters", () => {
     const section = text.slice(text.indexOf("\n## OpenMono Kinky\n"), text.indexOf("\n## Download\n"))
     expect(section).toContain(pages.kinky.lead)
-    for (const [term, value] of pages.kinky.counts) expect(section).toContain(`- ${term}: ${value}`)
+    for (const [term, value] of pages.kinky.counts) expect(section).toContain(`- ${term.charAt(0).toUpperCase()}${term.slice(1)}: ${value}`)
     for (const letter of kinky.letters) expect(section).toContain(`\`${letter}\``)
     for (const [, shape] of kinky.shapes) expect(section).toContain(shape)
     expect(section).toContain(`${styles} styles`)
@@ -180,7 +181,7 @@ describe("the pages that are removed for now", () => {
     }
     for (const file of ["src/routes/index.tsx", "src/components/footer.tsx", "src/components/top.tsx", "src/entry-server.tsx", "src/lib/families.ts", "src/lib/site.ts"])
       expect(read(file)).not.toMatch(paths)
-    expect(readdirSync(path.join(root, "src", "routes")).sort()).toEqual(["[...404].tsx", "index.tsx"])
+    expect(readdirSync(path.join(root, "src", "routes")).sort()).toEqual(["[...404].tsx", "[locale].tsx", "index.tsx"])
   })
 
   test("the files for agents list one page", () => {
@@ -196,7 +197,9 @@ describe("llms.txt and the other files", () => {
     expect(text.match(/^# /gm)).toHaveLength(1)
     expect(text.startsWith("# OpenMono\n\n> ")).toBe(true)
     const sections = text.split(/^## /m).slice(1)
-    expect(sections.map((section) => section.split("\n")[0])).toEqual(["Pages", "Optional"])
+    expect(sections.map((section) => section.split("\n")[0])).toEqual(["Pages", "Languages", "Optional"])
+    // Every language of the page, with its address.
+    for (const locale of LOCALES) expect(text).toContain(`- [${label(locale)}](${pageUrl(locale)}): The page in ${english(locale)}.`)
     for (const section of sections)
       for (const line of section.split("\n").slice(1).filter(Boolean)) expect(line).toMatch(/^- \[[^\]]+\]\(https:\/\/[^)]+\): \S/)
     expect(sections[0]!.split("\n").slice(1).filter(Boolean)).toHaveLength(1)
@@ -213,16 +216,17 @@ describe("llms.txt and the other files", () => {
   test("robots.txt and the sitemap", () => {
     const written = files()
     expect(written["robots.txt"]).toContain(`Sitemap: ${site.origin}/sitemap.xml`)
-    expect([...written["sitemap.xml"]!.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])).toEqual([pageUrl])
+    expect([...written["sitemap.xml"]!.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])).toEqual(LOCALES.map((locale) => pageUrl(locale)))
   })
 
   test("the origin is one constant, and the links are the footer's and the Download button's", () => {
     expect(site.origin).toMatch(/^https:\/\/[^/]+$/)
-    expect(pageUrl).toBe(`${site.origin}/`)
+    expect(pageUrl()).toBe(`${site.origin}/`)
+    expect(pageUrl("de")).toBe(`${site.origin}/de`)
     expect(read("src/components/footer.tsx")).toContain(`"${site.license}"`)
     expect(read("src/components/footer.tsx")).toContain(`"${site.repo}"`)
     expect(read("src/lib/download.ts")).toContain("site.release")
     expect(read("src/entry-server.tsx")).toContain("href={markdownPath}")
-    expect(read("src/entry-server.tsx")).toContain("href={pageUrl}")
+    expect(read("src/entry-server.tsx")).toContain("href={pageUrl(locale)}")
   })
 })

@@ -1,4 +1,5 @@
 import { onMount, Show, type JSX } from "solid-js"
+import { useI18n } from "~/components/i18n"
 import { chosenCopy, editing } from "./state"
 
 /**
@@ -6,7 +7,8 @@ import { chosenCopy, editing } from "./state"
  * The id is `openmono.<id>`: the site is one page, and the ids keep the form they had with a page for each family.
  */
 export function Copy(props: { id: string; children: JSX.Element }) {
-  if (!import.meta.env.DEV) return props.children
+  // Design mode's alternatives are English: a page in another language shows its own copy.
+  if (!import.meta.env.DEV || useI18n().locale !== "en") return props.children
   const id = () => `openmono.${props.id}`
   return (
     <Show

@@ -2,52 +2,57 @@ import type { Family } from "~/lib/families"
 
 /**
  * How to install and set each family: the page's Install rows (components/install.tsx) and the same steps in its
- * Markdown (script/agents.ts). The site is one page, so only `install.openmono` is drawn; `nerd` and `kinky` are the
- * rows of the two pages that are removed for now, kept for when they come back. A step's `text` is in the Markdown subset of rich.ts. Its `code` is HTML, with
- * the strings and keywords in spans for the page's colours; `lang` is the Markdown fence's language.
+ * Markdown (script/agents.ts). The site is one page, so only `openmono` is drawn; `nerd` and `kinky` are the rows of
+ * the two pages that are removed for now, kept for when they come back. A step's `text` is in the Markdown subset of
+ * rich.ts. Its `code` is HTML, with the strings and keywords in spans for the page's colours; `lang` is the Markdown
+ * fence's language.
+ *
+ * `platforms` is the source: each platform and each step by a name that stays the same when the wording changes
+ * (the translations are kept by it, src/i18n/source.ts). `install` is the same rows as lists, in their order.
  */
 export type Step = { text: string; code?: string; lang?: string }
 // `choices` lists alternatives (one terminal or another) rather than steps in order.
 export type Platform = { name: string; steps: Step[]; choices?: boolean }
+type Source = { name: string; steps: Record<string, Step>; choices?: boolean }
 
 const string = (text: string) => `<span class="s">"${text}"</span>`
 
 /** The steps for macOS, Windows and Linux, the same for each family but its folder. */
-const desktop = (folder: string): Platform[] => [
-  {
+const desktop = (folder: string) => ({
+  macos: {
     name: "macOS",
-    steps: [
-      { text: "Open the `ttf` folder." },
-      { text: "Select all the files, then open them in Font Book." },
-      { text: "Click **Install**. Or copy the files from the Terminal:", code: "cp ttf/*.ttf ~/Library/Fonts/", lang: "sh" },
-    ],
+    steps: {
+      open: { text: "Open the `ttf` folder." },
+      select: { text: "Select all the files, then open them in Font Book." },
+      install: { text: "Click **Install**. Or copy the files from the Terminal:", code: "cp ttf/*.ttf ~/Library/Fonts/", lang: "sh" },
+    },
   },
-  {
+  windows: {
     name: "Windows",
-    steps: [
-      { text: "Open the `ttf` folder." },
-      { text: "Select all the files." },
-      { text: "Right-click the files, then click **Install** (or **Install for all users**)." },
-    ],
+    steps: {
+      open: { text: "Open the `ttf` folder." },
+      select: { text: "Select all the files." },
+      install: { text: "Right-click the files, then click **Install** (or **Install for all users**)." },
+    },
   },
-  {
+  linux: {
     name: "Linux",
-    steps: [
-      {
+    steps: {
+      copy: {
         text: "Copy the files to your fonts folder, then refresh the font cache.",
         code: `mkdir -p ~/.local/share/fonts/${folder}\ncp ttf/*.ttf ~/.local/share/fonts/${folder}/\nfc-cache -f`,
         lang: "sh",
       },
-    ],
+    },
   },
-]
+})
 
 /** The web: one @font-face rule for each WOFF2 file. */
-const web = (family: string, file: string): Platform => ({
+const web = (family: string, file: string) => ({
   name: "Web",
-  steps: [
-    { text: "Copy the files in `woff2` that you need to your site." },
-    {
+  steps: {
+    copy: { text: "Copy the files in `woff2` that you need to your site." },
+    rule: {
       text: "Add one `@font-face` rule for each file, with its weight, width and style.",
       code: `@font-face {
   font-family: ${string(family)};
@@ -59,14 +64,14 @@ const web = (family: string, file: string): Platform => ({
 }`,
       lang: "css",
     },
-  ],
+  },
 })
 
 /** VS Code, with the ligatures turned on. */
-const editor = (family: string): Platform => ({
+const editor = (family: string) => ({
   name: "Editor",
-  steps: [
-    {
+  steps: {
+    vscode: {
       text: "In VS Code, open `settings.json`. Ligatures are off in VS Code until you turn them on.",
       code: `{
   ${string("editor.fontFamily")}: ${string(family)},
@@ -74,7 +79,7 @@ const editor = (family: string): Platform => ({
 }`,
       lang: "jsonc",
     },
-  ],
+  },
 })
 
 /** The terminals' settings for OpenMono Nerd: the name and the setting, then where it goes and its language (for the Markdown pages). */
@@ -91,31 +96,45 @@ export const iterm = "iTerm2: Settings › Profiles › Text › Font."
 export const ligaturesOff =
   'To turn the ligatures off, use `font-feature = -calt` in Ghostty, `disable_ligatures always` in kitty, or `harfbuzz_features = { "calt=0" }` in WezTerm.'
 
-export const install: Record<Family, Platform[]> = {
-  openmono: [
+/** The source, by family, then by platform and step. */
+export const platforms = {
+  openmono: {
     ...desktop("OpenMono"),
-    web("OpenMono", "OpenMono"),
-    editor("OpenMono"),
-    {
+    web: web("OpenMono", "OpenMono"),
+    editor: editor("OpenMono"),
+    terminal: {
       name: "Terminal",
-      steps: [
-        {
+      steps: {
+        nerd: {
           text: `Use OpenMono Nerd. Every character in it is one cell wide, and it has the icons that prompts and
           status bars draw. In Ghostty:`,
           code: terminals[0][1],
         },
-      ],
+      },
     },
-  ],
-  nerd: [
+  },
+  nerd: {
     ...desktop("OpenMonoNerd"),
-    {
+    terminal: {
       name: "Terminal",
       choices: true,
-      steps: [...terminals.map(([name, code]) => ({ text: name, code })), { text: iterm }, { text: ligaturesOff }],
+      steps: {
+        ...Object.fromEntries(terminals.map(([name, code]) => [name, { text: name, code }])),
+        iterm: { text: iterm },
+        ligatures: { text: ligaturesOff },
+      },
     },
-  ],
-  kinky: [...desktop("OpenMonoKinky"), web("OpenMono Kinky", "OpenMonoKinky"), editor("OpenMono Kinky")],
+  },
+  kinky: { ...desktop("OpenMonoKinky"), web: web("OpenMono Kinky", "OpenMonoKinky"), editor: editor("OpenMono Kinky") },
+} satisfies Record<Family, Record<string, Source>>
+
+const list = (rows: Record<string, Source>): Platform[] => Object.values(rows).map((row) => ({ ...row, steps: Object.values(row.steps) }))
+
+/** The rows as lists, in their order. */
+export const install: Record<Family, Platform[]> = {
+  openmono: list(platforms.openmono),
+  nerd: list(platforms.nerd),
+  kinky: list(platforms.kinky),
 }
 
 // Settings the pages don't show, for the Markdown pages: from the README.

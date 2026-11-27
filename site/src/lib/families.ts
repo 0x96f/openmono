@@ -1,3 +1,5 @@
+import { pages } from "~/content/pages"
+
 export type Family = "openmono" | "nerd" | "kinky"
 
 /**
@@ -11,8 +13,8 @@ export const families = {
     nav: "OpenMono",
     fonts: ["OpenMono"],
     title: "OpenMono",
-    description:
-      "OpenMono is a free monospace family for code and terminals: 9 weights, 5 widths, upright and italic, with 55 code ligatures.",
+    // The page's description: src/content/pages.ts has its source, which the translations are made from.
+    description: pages.openmono.description,
   },
   nerd: {
     name: "OpenMono Nerd",

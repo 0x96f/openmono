@@ -1,4 +1,5 @@
 import { createSignal, For, Index, type JSX, onCleanup, onMount, Show } from "solid-js"
+import { useI18n } from "~/components/i18n"
 import { Motion } from "~/components/motion"
 import { downloadUrl, fontName } from "~/lib/download"
 import { cols, fit, type Input, type Node, parse, plain, rows, type Screen, width } from "~/components/screens"
@@ -14,6 +15,7 @@ import { cols, fit, type Input, type Node, parse, plain, rows, type Screen, widt
  * there before the first paint; each keeps its own state.
  */
 export function Examples(props: { id: string; title: string; screens: { wide: Screen[]; compact: Screen[] } }) {
+  const { t } = useI18n()
   const [selected, setSelected] = createSignal(0)
   const [opened, setOpened] = createSignal(false)
   const tabs: HTMLButtonElement[] = []
@@ -121,7 +123,7 @@ export function Examples(props: { id: string; title: string; screens: { wide: Sc
     // No heading: the screens speak for themselves. The title still names the section for assistive technology.
     <section ref={section} id={props.id} aria-label={props.title}>
       <div class="examples" data-design="example-tabs">
-        <div ref={list} class="example-tabs" role="tablist" aria-label="Examples" onKeyDown={key}>
+        <div ref={list} class="example-tabs" role="tablist" aria-label={t("inUse.tabs")} onKeyDown={key}>
           <For each={props.screens.wide}>
             {(screen, index) => (
               <button
@@ -165,6 +167,7 @@ function Pane(props: {
   open: (name: string) => boolean
   ready?: (focus: () => void) => void
 }) {
+  const { t } = useI18n()
   const input = props.screen.input
   const cells = props.screen.cells
   const [lines, setLines] = createSignal(props.screen.lines)
@@ -285,7 +288,7 @@ function Pane(props: {
           autocapitalize="off"
           spellcheck={false}
           enterkeyhint={input?.kind === "editor" ? "enter" : "send"}
-          aria-label={`Type in the ${props.screen.name} example`}
+          aria-label={t("inUse.type", { name: props.screen.name })}
           onInput={sync}
           onSelect={sync}
           on:keydown={key}
@@ -301,7 +304,7 @@ function Pane(props: {
         contenteditable={input ? undefined : "plaintext-only"}
         role={input ? undefined : "textbox"}
         aria-multiline={input ? undefined : "true"}
-        aria-label={input ? undefined : `Type in the ${props.screen.name} example`}
+        aria-label={input ? undefined : t("inUse.type", { name: props.screen.name })}
         spellcheck={false}
         autocorrect="off"
         autocapitalize="off"

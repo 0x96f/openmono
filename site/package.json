@@ -7,6 +7,7 @@
     "fonts": "sh script/fonts.sh",
     "outlines": "uvx --from fonttools python script/outlines.py",
     "agents": "bun script/agents.ts",
+    "i18n": "bun src/i18n/check.ts",
     "dev": "([ -f public/fonts/OpenMono/fonts.css ] || bun run fonts) && bun run agents && vite dev",
     "build": "bun run fonts && bun run agents && vite build",
     "typecheck": "bun check",

@@ -1,4 +1,5 @@
 import { createEffect, createSignal, onCleanup, onMount, Show } from "solid-js"
+import { useI18n } from "~/components/i18n"
 import { settingValue } from "~/design/state"
 import { rows, type Screen } from "~/components/screens"
 import { downloadUrl, fontName } from "~/lib/download"
@@ -22,6 +23,7 @@ import { inks, nerdShapes, shapes } from "~/components/motion-glyphs"
  * while something moves, and only while the pane is on screen.
  */
 export function Motion(props: { screen: Screen; id: string; tab: string; ready?: (focus: () => void) => void }) {
+  const { t } = useI18n()
   const width = props.screen.cols ?? 60
   // The drawing, then an empty row, then the footer, so the mark and its axes never touch the footer.
   const height = rows - 2
@@ -231,7 +233,7 @@ export function Motion(props: { screen: Screen; id: string; tab: string; ready?:
       role="tabpanel"
       tabindex="0"
       aria-labelledby={props.tab}
-      aria-roledescription="3D view"
+      aria-roledescription={t("screen.motion.view")}
       data-scheme={props.screen.scheme}
       data-style={style()}
       style={{ "--cols": width, "--rows": rows }}
@@ -243,8 +245,7 @@ export function Motion(props: { screen: Screen; id: string; tab: string; ready?:
       on:keydown={key}
     >
       <span class="visually-hidden">
-        {props.screen.label}. Drag it, or use the arrow keys, to turn it; A shows or hides the axes, M changes how it is
-        drawn, R turns it back.
+        {props.screen.label}. {t("screen.motion.how")}
       </span>
       <div class="motion-grid" aria-hidden="true">
         <div ref={stage} class="motion-stage" />
@@ -254,23 +255,28 @@ export function Motion(props: { screen: Screen; id: string; tab: string; ready?:
             {small ? "020° · 012°" : "yaw 020°  pitch 012°  shades"}
           </span>
           <span hidden={!note()}>
-            <span class="t-d">free to use · </span>
+            <span class="t-d">{t("screen.motion.free")} · </span>
             <a class="t-link" href={downloadUrl()} onPointerDown={(event) => event.stopPropagation()}>
-              download {note()}
+              {t("screen.motion.download", { font: note() })}
             </a>
           </span>
           <Show
             when={small}
             fallback={
               <span>
-                <span class="t-key">drag</span> spin  <span class="t-key">←↑→↓</span> turn  <span class="t-key">a</span>{" "}
-                axes  <span class="t-key">m</span> mode  <span class="t-key">r</span> reset
+                <span class="t-key">{t("screen.motion.drag")}</span> {t("screen.motion.spin")}{" "}
+                <span class="t-key">←↑→↓</span> {t("screen.motion.turn")}{" "}
+                <span class="t-key">a</span> {t("screen.motion.axes")}{" "}
+                <span class="t-key">m</span> {t("screen.motion.mode")}{" "}
+                <span class="t-key">r</span> {t("screen.motion.reset")}
               </span>
             }
           >
             {/* On a phone the note takes the whole footer. */}
             <span hidden={Boolean(note())}>
-              <span class="t-key">drag</span> spin  <span class="t-key">a</span> axes  <span class="t-key">r</span> reset
+              <span class="t-key">{t("screen.motion.dragShort")}</span> {t("screen.motion.spinShort")}{" "}
+              <span class="t-key">a</span> {t("screen.motion.axesShort")}{" "}
+              <span class="t-key">r</span> {t("screen.motion.resetShort")}
             </span>
           </Show>
         </span>

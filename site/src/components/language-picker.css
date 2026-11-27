@@ -1,0 +1,252 @@
+/* The footer's language select (language-picker.tsx), after opencode.ai's language picker and its pop-ups
+   (services/site/src/component/site/site.css there: "Pop-ups" and "Settings › Menu active", at their defaults, the
+   bar and the greys): the page's language and a small arrow, in the footer's own type, with no box of its own. Its
+   list is a popover in the top layer, so opening it moves nothing. */
+
+[data-component="language-picker"] {
+  display: flex;
+  align-items: center;
+  /* opencode.ai's menu greys: the tint of a hovered row, a pressed one, the bar a hovered row hints at, and the
+     current row's bar. Unregistered, so light-dark() resolves in the page's scheme. */
+  --menu-hover: var(--grey-4);
+  --menu-press: var(--grey-5);
+  --menu-hint: var(--grey-7);
+  --menu-bar: var(--grey-9);
+}
+
+[data-component="language-picker"] [data-slot="trigger"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  /* Half the list's gap above and below, so the row is as tall as its neighbours and easier to hit. */
+  margin-block: -0.4375rem;
+  padding: 0.4375rem 0;
+  border: 0;
+  background: none;
+  color: var(--text-weak);
+  font: inherit;
+  cursor: default;
+  transition: color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-component="language-picker"] [data-slot="trigger"]:hover {
+    color: var(--text-strong);
+  }
+}
+
+[data-component="language-picker"] [data-slot="trigger"]:active,
+[data-component="language-picker"] [data-slot="trigger"][aria-expanded="true"] {
+  color: var(--text-strong);
+}
+
+/* The arrow takes the name's colour, so it follows its hover, pressed and open states, and turns over at once
+   when the list opens. It always shows: with no label before it, the arrow is what says this row is a select. */
+[data-component="language-picker"] [data-slot="chevron"] {
+  flex: none;
+  color: inherit;
+}
+
+[data-component="language-picker"] [aria-expanded="true"] [data-slot="chevron"] {
+  scale: 1 -1;
+}
+
+/* The list. It opens on the side of the select with more room (above it in the footer), from the select's start
+   edge, and flips or shrinks to stay in the window. The list scrolls, which clips anything outside its padding box,
+   so its 1px edge is drawn inside it: the box grows 1px on each side to keep the same outer edge, and the rows stay
+   off the edge, so their bars can lie over it. */
+[data-component="language-picker"] [data-slot="menu"] {
+  position: fixed;
+  inset: auto;
+  min-width: 10rem;
+  /* Of the room on that side of the select (the area the list is placed in), so it shrinks and scrolls to fit. */
+  max-width: calc(100vw - 1rem);
+  max-height: min(26rem, calc(100% - 1rem));
+  margin: 0.5rem -1px;
+  padding: 1px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  translate: 0 1px;
+  border: 0;
+  border-radius: 0;
+  background: var(--popover-bg);
+  color: var(--text-strong);
+  font: inherit;
+  box-shadow:
+    inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1)),
+    0 1px 1px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.3)),
+    0 2px 4px -1px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.35)),
+    0 6px 12px -4px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.45));
+  position-area: block-start span-inline-end;
+  position-try-fallbacks:
+    flip-block,
+    flip-inline,
+    flip-block flip-inline;
+  position-try-order: most-height;
+}
+
+[data-component="language-picker"] [data-slot="menu"]:popover-open {
+  animation: language-in 160ms var(--ease-out);
+}
+
+@keyframes language-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+[data-component="language-picker"] [data-slot="menu"] ul {
+  gap: 0;
+}
+
+/* A row: the language's own name, in the strong colour, edge to edge and at least 32px tall. No lines between the
+   rows, and no fades: one row is highlighted at a time, so the row being left never lingers beside the next. */
+[data-component="language-picker"] [data-slot="menu"] a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: calc(100% - 2px);
+  min-height: 2rem;
+  margin-inline: 1px;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0;
+  color: var(--text-strong);
+  white-space: nowrap;
+  cursor: default;
+  transition: none;
+}
+
+/* The bar: 2px on the list's start edge, over its 1px edge, the full height of the row. */
+[data-component="language-picker"] [data-slot="menu"] a::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: -1px;
+  width: 2px;
+  background: var(--menu-hint);
+  opacity: 0;
+}
+
+/* The page's language: the mid-grey bar and no fill. A hovered current row keeps its own bar. */
+[data-component="language-picker"] [data-slot="menu"] a[aria-current="true"]::before {
+  background: var(--menu-bar);
+  opacity: 1;
+}
+
+/* Hover: a light grey tint and the lighter bar. A resting pointer gives way to a row the keyboard moved focus to. */
+@media (hover: hover) and (pointer: fine) {
+  [data-component="language-picker"] [data-slot="menu"]:not(:has(a:focus-visible:not(:hover))) a:hover {
+    background: var(--menu-hover);
+  }
+
+  [data-component="language-picker"] [data-slot="menu"]:not(:has(a:focus-visible:not(:hover))) a:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Keyboard focus looks like hover, instead of a ring. */
+[data-component="language-picker"] [data-slot="menu"] a:focus-visible {
+  outline: none;
+  background: var(--menu-hover);
+}
+
+[data-component="language-picker"] [data-slot="menu"] a:focus-visible::before {
+  opacity: 1;
+}
+
+[data-component="language-picker"] [data-slot="menu"] a:active {
+  background: var(--menu-press);
+}
+
+/* A narrow window: the list spans the window, a margin in from its sides, above or below the select. */
+@media (max-width: 40rem) {
+  [data-component="language-picker"] [data-slot="menu"] {
+    width: calc(100vw - 2 * var(--edge));
+    max-width: 16rem;
+    margin-inline: var(--edge);
+    position-area: block-start span-all;
+    position-try-fallbacks: flip-block;
+    justify-self: start;
+  }
+}
+
+/* Phones: one column, where each link is a 44px row, and so is the select. */
+@media (max-width: 40rem) {
+  [data-component="language-picker"] {
+    min-height: 2.75rem;
+  }
+
+  [data-component="language-picker"] [data-slot="trigger"] {
+    min-height: 2.75rem;
+    margin-block: 0;
+    padding-block: 0;
+  }
+}
+
+/* Touch screens: the list is a sheet at the foot of the window, as on opencode.ai (its site/sheet.css), over a
+   dimmed page: taller rows, a grabber's mark at its head, the bar on the page's language, and the page behind stays
+   put. A tap outside closes it. */
+@media (hover: none) and (pointer: coarse) {
+  [data-component="language-picker"] [data-slot="menu"] {
+    inset: auto 0 0;
+    width: 100%;
+    max-width: 36rem;
+    max-height: 70dvh;
+    margin: 0 auto;
+    padding: 0 0 calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    translate: none;
+    font-size: var(--fs-body);
+    box-shadow:
+      0 0 0 1px light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1)),
+      0 -6px 24px -12px light-dark(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.6));
+    position-area: none;
+    position-try-fallbacks: none;
+  }
+
+  [data-component="language-picker"] [data-slot="menu"]::backdrop {
+    background: light-dark(rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.6));
+  }
+
+  [data-component="language-picker"] [data-slot="menu"]:popover-open {
+    animation: language-sheet-in 320ms var(--ease-out);
+  }
+
+  [data-component="language-picker"] [data-slot="menu"]::before {
+    content: "";
+    display: block;
+    width: 2.25rem;
+    height: 5px;
+    margin: 1.1875rem auto;
+    border-radius: 3px;
+    background: var(--border-strong);
+  }
+
+  [data-component="language-picker"] [data-slot="menu"] a {
+    width: 100%;
+    min-height: 3.25rem;
+    margin-inline: 0;
+    padding-inline: 1.25rem;
+  }
+
+  [data-component="language-picker"] [data-slot="menu"] a::before {
+    inset-inline-start: 0;
+  }
+
+  html:has([data-component="language-picker"] [data-slot="menu"]:popover-open) {
+    overflow: hidden;
+  }
+}
+
+@keyframes language-sheet-in {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-component="language-picker"] [data-slot="menu"]:popover-open {
+    animation: none;
+  }
+}

@@ -5,6 +5,7 @@ import { Suspense } from "solid-js"
 import { clientOnly } from "@solidjs/start"
 import "~/lib/nav-menus/nav-menus.css"
 import "./app.css"
+import "~/components/language-picker.css"
 
 // Design mode is a development tool: production never loads it.
 const DesignMode = import.meta.env.DEV ? clientOnly(() => import("~/design/mode")) : () => null
