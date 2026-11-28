@@ -3,6 +3,7 @@
 import { describe, expect, test } from "bun:test"
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
+import { layoutNames, layouts, plain, screensFor, width } from "~/components/screens"
 import { numbers } from "~/content/numbers"
 import { translator } from "~/i18n"
 import { slots } from "~/content/screens"
@@ -24,8 +25,8 @@ describe("the languages", () => {
   })
 
   test("the numbers are in each language's format", () => {
-    expect(numbers("en").characters).toBe("3,526")
-    expect(numbers("de").characters).toBe("3.526")
+    expect(numbers("en").characters).toBe("3,527")
+    expect(numbers("de").characters).toBe("3.527")
     expect(numbers("de").italicAngle).toBe("11,8°")
     expect(translator("en")("ligatures.text")).toBe("55 code ligatures, on by default.")
     expect(translator("de", { "ligatures.text": "{{ligatures}} Code-Ligaturen, standardmäßig an." })("ligatures.text")).toBe("55 Code-Ligaturen, standardmäßig an.")
@@ -100,12 +101,80 @@ describe("the screens", () => {
     expect(screenErrors("en", {})).toEqual([])
   })
 
+  test("the four layouts: 112 and 88 columns, and the phone's content on 60 and 40, with cells of 8 to 12px", () => {
+    expect(layouts).toEqual({ wide: { w: 112, small: false }, medium: { w: 88, small: false }, narrow: { w: 60, small: true }, compact: { w: 40, small: true } })
+    const built = screensFor(translator("en")).openmono
+    for (const name of layoutNames) for (const screen of built[name]) expect(screen.cols).toBe(layouts[name].w)
+    // A layout shows from the pane where its cells are 8px: its columns and its margins, times 8 (app.css).
+    const styles = readFileSync(path.join(import.meta.dir, "..", "src", "app.css"), "utf8")
+    expect((layouts.wide.w + 4) * 8).toBe(928)
+    expect((layouts.medium.w + 4) * 8).toBe(736)
+    expect((layouts.narrow.w + 2) * 8).toBe(496)
+    for (const width of [928, 736, 496]) expect(styles).toContain(`@container (width < ${width}px)`)
+    // At most 12px a cell: 20px text.
+    expect(styles).toContain("(var(--cols) + 2 * var(--pad-cells)), 1px), 12px);")
+    // The Dashboard's boxes take the width: its bars end a cell from the box's side in every layout.
+    for (const name of layoutNames) {
+      const dashboard = built[name][2]!
+      const bars = dashboard.lines.filter((line) => line.includes("core 1") || line.includes(" used "))
+      expect(bars).toHaveLength(2)
+      for (const line of dashboard.lines.filter((line) => line.includes("│"))) expect(width(line, "mono")).toBe(layouts[name].w)
+    }
+  })
+
+  test("the wide Git log: the author and the time at the right, the longest time on the last cell", async () => {
+    for (const locale of LOCALES) {
+      const translation = locale === "en" ? {} : (await import(`../src/i18n/locales/${locale}.ts`)).default
+      const built = screensFor(translator(locale, translation)).openmono
+      for (const name of ["wide", "medium"] as const) {
+        const git = built[name][3]!
+        const rows = git.lines.slice(1, 11).map((line) => plain(line)).filter((line) => line.includes("David"))
+        expect(rows).toHaveLength(8)
+        // The longest time ends on the grid's last cell; the authors start in one cell, and so do the times.
+        expect(Math.max(...rows.map((line) => width(line, "mono")))).toBe(layouts[name].w)
+        const authors = new Set(rows.map((line) => width(line.slice(0, line.lastIndexOf("David")), "mono")))
+        expect(authors.size).toBe(1)
+        const author = [...authors][0]!
+        // The command's subject width is the one drawn: from under the widest graph to the space before the author.
+        expect(plain(git.lines[0]!)).toContain(`%<(${author - 13},trunc)%s %<(6)%an %ar`)
+        // No subject is cut or runs into the author: a space parts them.
+        for (const line of rows) expect(line.slice(0, line.lastIndexOf("David")).endsWith(" ")).toBe(true)
+      }
+    }
+  })
+
+  test("the wide Finance table: its columns spread so the trend arrow is in the cell of the chart's last session", () => {
+    const built = screensFor(translator("en")).openmono
+    for (const name of ["wide", "medium"] as const) {
+      const lines = built[name][6]!.lines.map((line) => plain(line))
+      const end = Math.max(...lines.filter((line) => line.includes("┤")).map((line) => width(line.trimEnd(), "mono")))
+      expect(width(lines.find((line) => line.includes("└"))!, "mono")).toBe(end)
+      const quotes = lines.filter((line) => /[↑↓]$/.test(line) && !line.includes("LAST "))
+      expect(quotes).toHaveLength(5)
+      for (const line of quotes) expect(width(line.slice(0, -1), "mono") + 1).toBe(end)
+      // The table and the chart end on the grid's last cell, the arrow's second.
+      expect(end + 1).toBe(layouts[name].w)
+      // Every header ends where its column's figures do, and the gaps differ by one cell at most.
+      const header = lines.find((line) => line.includes("SYM"))!
+      for (const [label, value] of [["LAST", "182.40"], ["CHG%", "+1.76%"], ["VOL", "12.4M"], ["LOW", "178.65"]] as const)
+        expect(header.indexOf(label) + label.length).toBe(quotes[0]!.indexOf(value) + value.length)
+    }
+    // At 88 columns the table is as it was.
+    expect(plain(built.medium[6]!.lines.find((line) => line.includes("OPMN   "))!)).toBe(" OPMN   OpenMono Holdings     182.40    +3.15   +1.76%     12.4M    183.10    178.65  ↑")
+  })
+
   test("a string wider than its slot, and a row it pushes off its column, are errors", () => {
     expect(slotErrors("screen.dashboard.quit", "verlassen")).toHaveLength(1)
     expect(slotErrors("screen.git.hint", "〔y Hinweis:〕")).toHaveLength(1)
     const errors = screenErrors("de", { "screen.opencode.ask": "x".repeat(90), "screen.logs.failed": "0 fehlgeschlagene Tests" })
-    expect(errors.some((error) => error.includes("screen OpenCode, wide layout"))).toBe(true)
+    // 90 cells fit the 112 columns of the wide layout, and not the 88 of the medium one.
+    expect(errors.some((error) => error.includes("screen OpenCode, medium layout"))).toBe(true)
+    expect(errors.some((error) => error.includes("screen OpenCode, wide layout"))).toBe(false)
     expect(errors.some((error) => error.includes("screen Logs, compact layout"))).toBe(true)
+    // A subject too long for its cells runs into the author's column, which starts on one cell in every row.
+    const long = screenErrors("de", { "screen.git.subject.3": "x".repeat(60) })
+    expect(long.some((error) => error.includes("screen Git, medium layout") && error.includes("the subject runs into the author's column"))).toBe(true)
+    expect(long.some((error) => error.includes("screen Git, wide layout"))).toBe(false)
   })
 })
 

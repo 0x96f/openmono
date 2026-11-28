@@ -11,7 +11,6 @@ import { createStore } from "solid-js/store"
  */
 
 export const settings = {
-  theme: { label: "Theme", options: ["system", "light", "dark"] },
   palette: {
     label: "Colours",
     options: ["greys", "black and white", "black and yellow", "black and blue", "black and red", "black and pink", "black and green", "paper"],

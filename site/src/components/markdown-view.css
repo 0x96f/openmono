@@ -1,0 +1,100 @@
+/* The Markdown view (markdown-view.tsx), after opencode.ai's (its component/site/markdown-view.css): the page's
+   Markdown as a document in the page's own type and greys, in place of the page (page.tsx). Loaded with the view;
+   the rules that hide the page for it, and the top bar's in this view, are in app.css. */
+
+/* A centred column of about 80 characters, never wider than the page's own column (main's padding is the page's
+   side padding on a small window). It starts clear of the top bar, which is fixed above it. */
+[data-component="markdown-view"] {
+  --line: 1.7;
+  max-width: 80ch;
+  min-height: 70vh;
+  margin-inline: auto;
+  padding-block: 2.5rem 2rem;
+  font-size: var(--fs-small);
+  line-height: var(--line);
+  color: var(--text);
+  animation: markdown-in 160ms ease;
+}
+
+@keyframes markdown-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-component="markdown-view"] {
+    animation: none;
+  }
+}
+
+/* On a page in another language: the Markdown is English. Above the text, in the column. */
+[data-component="markdown-view"] [data-slot="note"] {
+  margin-bottom: calc(var(--line) * 1em);
+  color: var(--text-weak);
+}
+
+/* The document is the text as typed: no ligatures, so a table's "---" and the ligatures' own list stay characters. */
+[data-component="markdown-view"] [data-slot="doc"] {
+  overflow-wrap: anywhere;
+  font-variant-ligatures: none;
+  font-feature-settings: "calt" 0;
+}
+
+[data-component="markdown-view"] [data-slot="doc"] > * {
+  min-height: calc(var(--line) * 1em);
+}
+
+/* The Markdown's own marks, fainter than its text. */
+[data-component="markdown-view"] [data-slot="marker"] {
+  color: var(--text-faint);
+  font-weight: 400;
+}
+
+[data-component="markdown-view"] [data-slot="heading"] {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+[data-component="markdown-view"] strong {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+/* Wrapped list lines hang under the text, not under the dash. */
+[data-component="markdown-view"] [data-slot="item"] {
+  padding-inline-start: 2ch;
+  text-indent: -2ch;
+}
+
+/* The site's link style on the label only, so the "[" and "](url)" stay plain. */
+[data-component="markdown-view"] [data-slot="link"] [data-slot="label"] {
+  color: var(--text-strong);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+[data-component="markdown-view"] [data-slot="code"] {
+  margin: 0 -1rem;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  background: var(--bg-weak);
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+[data-component="markdown-view"] [data-slot="code"] code {
+  color: var(--text-strong);
+}
+
+@media (max-width: 40rem) {
+  [data-component="markdown-view"] {
+    padding-top: 1.5rem;
+  }
+
+  [data-component="markdown-view"] [data-slot="code"] {
+    margin-inline: calc(var(--edge) * -1);
+    padding-inline: var(--edge);
+  }
+}

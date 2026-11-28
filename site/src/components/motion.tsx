@@ -27,7 +27,7 @@ export function Motion(props: { screen: Screen; id: string; tab: string; ready?:
   const width = props.screen.cols ?? 60
   // The drawing, then an empty row, then the footer, so the mark and its axes never touch the footer.
   const height = rows - 2
-  const small = width < 60
+  const small = props.screen.small ?? width < 60
   const layers: Text[][] = []
   const state = {
     turn: [...rest],

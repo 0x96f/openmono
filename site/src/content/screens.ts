@@ -10,9 +10,11 @@
  * prints in English wherever it runs (PID USER …, SYM NAME …, cpu, mem, core, NORMAL, yaw, pitch, tree's count of
  * directories and files, the chart's days).
  *
- * The screens are a grid of cells: 88 across, or 40 on a phone, and every row is padded to its columns. So each
- * string has a slot (`slots` below): the most cells it may take. A string with `Short` in its name is the phone's.
- * `{{font}}` is the family's name (OpenMono), and `{{count}}` the number of glyphs the log writes (3,526 or 14,428).
+ * The screens are a grid of cells, in four layouts (components/screens.tsx, `layouts`): 112 or 88 across, or the
+ * phone's content on 60 or 40, and every row is padded to its columns. So each string has a slot (`slots` below):
+ * the most cells it may take, measured for the narrower layout of its kind, 88 or 40; the wider one only adds empty
+ * cells. A string with `Short` in its name is the phone's.
+ * `{{font}}` is the family's name (OpenMono), and `{{count}}` the number of glyphs the log writes (3,527 or 14,429).
  */
 export const screenCopy = {
   // The link's word where a screen has no room for the file's name, and the label before the file's name.
@@ -168,8 +170,8 @@ const each = (prefix: string, cells: number) => Object.fromEntries(Array.from({ 
 
 /**
  * The most cells each string may take (its id without `screen.`), measured as the screens measure: the arrows, the
- * ellipsis and the shapes are two cells, `{{font}}` is OpenMono and `{{count}}` the longer number, 14,428. The descriptions for a screen reader have no slot. The check (src/i18n/check.ts) fails a translation that
- * is wider, and also builds every screen in both layouts to see that each row still ends on its column.
+ * ellipsis and the shapes are two cells, `{{font}}` is OpenMono and `{{count}}` the longer number, 14,429. The descriptions for a screen reader have no slot. The check (src/i18n/check.ts) fails a translation that
+ * is wider, and also builds every screen in every layout to see that each row still ends on its column.
  */
 export const slots: Record<string, number> = {
   download: 12,
@@ -249,4 +251,4 @@ export const slots: Record<string, number> = {
 }
 
 /** What a slot is measured with. */
-export const slotValues = { font: "OpenMono", count: "14,428" }
+export const slotValues = { font: "OpenMono", count: "14,429" }

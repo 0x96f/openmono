@@ -12,6 +12,8 @@ node_modules/
 /site/public/llms-full.txt
 /site/public/robots.txt
 /site/public/sitemap.xml
+/site/public/humans.txt
+/site/public/.well-known/
 /site/dist/
 /site/script/__pycache__/
 /site/.venv/

@@ -1,5 +1,6 @@
 /**
- * The screens in "In use" (examples.tsx): terminal screens drawn in text on a grid of 60 cells by 24 rows. A span of
+ * The screens in "In use" (examples.tsx): terminal screens drawn in text on a grid of cells, 24 rows of a layout's
+ * columns (`layouts`). A span of
  * colour is written 〔key text〕 and can nest; the keys are the classes in app.css (`.screen .t-<key>`), coloured by
  * the screen's scheme, and a key with a background fills whole cells. In OpenMono and Kinky the arrows, the ellipsis
  * and the shapes (● ▲ ▣ …) take two cells, so the lines count them twice; in Nerd every character takes one.
@@ -14,6 +15,7 @@
  * page now and stay in English.
  */
 
+import { characters, count } from "~/content/facts"
 import type { Translate } from "~/i18n"
 
 export type Cells = "mono" | "nerd"
@@ -37,7 +39,7 @@ export type Input = {
   after?: string
 }
 
-/** A screen; `cols` is its width in cells, 60 unless it is one of the wide ones. */
+/** A screen; `cols` is its width in cells, its layout's columns. */
 export type Screen = {
   name: string
   scheme: string
@@ -53,15 +55,39 @@ export type Screen = {
   enter?: { line: number; reply: Reply; below?: true }
   /** The mark in motion (motion.tsx) instead of lines. */
   motion?: true
+  /** In a layout with the phone's content: the mark's short hints. */
+  small?: boolean
+  /**
+   * Rows with a column placed from the right in each language (the Git log's author and time): they end where the
+   * language's own words do, so the check holds them to the screen's width and to one column, not to the English.
+   */
+  fromRight?: true
 }
 
-/** The wide layout: at the 15px cell, 88 cells and the 2-cell margins fill the 1392px pane at 1440. */
-export const wide = 88
+/**
+ * The layouts every screen comes in, widest first: the columns, and whether the content is the phone's (shorter
+ * strings, fewer columns of a table). The page shows the widest whose cells are 8px or more (app.css), so the text
+ * is never under about 13px, and a cell is at most 12px (20px text).
+ *
+ * - wide: 112 cells and the 2-cell margins fill the 1392px pane at 1440 with 12px cells.
+ * - medium: 88 cells, for a pane from 736px.
+ * - narrow: the phone's content on 60 cells, for a pane from 496px.
+ * - compact: 40 cells and a cell of margin, about 8px cells in a phone's 350px pane.
+ *
+ * The words are the same in the two layouts of a kind: a wider one has more empty cells in the screen's own styling
+ * (longer rules and box edges, wider bars and backgrounds), and what a command prints stays at the left.
+ */
+export const layouts = {
+  wide: { w: 112, small: false },
+  medium: { w: 88, small: false },
+  narrow: { w: 60, small: true },
+  compact: { w: 40, small: true },
+} as const
 
-/** The compact layout, for phones: 40 cells and a cell of margin give about 8px cells in a 350px pane. */
-export const compact = 40
+export type LayoutName = keyof typeof layouts
+export const layoutNames = Object.keys(layouts) as LayoutName[]
 
-export const cols = wide
+export const cols: number = layouts.wide.w
 export const rows = 24
 
 export type Node = string | { key: string; children: Node[] }
@@ -124,10 +150,7 @@ const full = (lines: string[], last: string[]) => [
 /** Key hints: each key in one inverted run of cells, a cell, its label, then two cells before the next. */
 const keys = (hints: [string, string][]) => hints.map(([key, label]) => `〔key ${key}〕 ${label}`).join("  ")
 
-/** The two layouts every screen comes in: 88 columns for desktop and tablet, 40 for phones. */
 type Layout = { w: number; small: boolean }
-const roomy: Layout = { w: wide, small: false }
-const narrow: Layout = { w: compact, small: true }
 
 const files = (cells: Cells, L: Layout, t: Translate): Screen => {
   const nerd = cells === "nerd"
@@ -382,11 +405,12 @@ const dashboard = (cells: Cells, L: Layout, t: Translate): Screen => {
     top(`${icon("\u{f4bc}")}cpu`, w, cells),
     ...sides(
       [
-        ` 〔c ${spark(30, 0)}〕  〔s 38%〕`,
+        // The graph and the bars take the box's width: their figures end on one column, a cell from its side.
+        ` 〔c ${spark(w - 10, 0)}〕  〔s 38%〕`,
         "",
-        ` core 1  ${bar(0.64, 22, "g")}  64%`,
-        ` core 2  ${bar(0.41, 22, "g")}  41%`,
-        ` core 3  ${bar(0.83, 22, "y")}  83%`,
+        ` core 1  ${bar(0.64, w - 18, "g")}  64%`,
+        ` core 2  ${bar(0.41, w - 18, "g")}  41%`,
+        ` core 3  ${bar(0.83, w - 18, "y")}  83%`,
       ],
       w - 2,
       cells,
@@ -395,9 +419,9 @@ const dashboard = (cells: Cells, L: Layout, t: Translate): Screen => {
     top(`${icon("\u{efc5}")}mem`, w, cells),
     ...sides(
       [
-        ` used   ${bar(0.74, 20, "p")}  11.2G`,
-        ` cache  ${bar(0.27, 20, "p")}   4.1G`,
-        nerd ? ` \u{f240} bat  ${bar(0.98, 20, "g")}    98%` : ` swap   ${bar(0, 20, "g")}   0.0G`,
+        ` used   ${bar(0.74, w - 20, "p")}  11.2G`,
+        ` cache  ${bar(0.27, w - 20, "p")}   4.1G`,
+        nerd ? ` \u{f240} bat  ${bar(0.98, w - 20, "g")}    98%` : ` swap   ${bar(0, w - 20, "g")}   0.0G`,
       ],
       w - 2,
       cells,
@@ -415,30 +439,32 @@ const dashboard = (cells: Cells, L: Layout, t: Translate): Screen => {
     ),
     bottom(w),
   ]
-  const left = 50
+  // The two boxes share the width as they do at 88 columns (50 and 38), and their graphs and bars take what the
+  // labels and figures leave.
+  const left = Math.round((w * 50) / 88)
   const right = w - left
   const large = () => [
     top(`${icon("\u{f4bc}")}cpu`, left, cells) + top(`${icon("\u{efc5}")}mem`, right, cells),
     ...zip(
       sides(
         [
-          ` 〔c ${spark(40, 0)}〕  〔s 38%〕`,
-          ` 〔c ${spark(40, 2.1)}〕  〔s 21%〕`,
+          ` 〔c ${spark(left - 10, 0)}〕  〔s 38%〕`,
+          ` 〔c ${spark(left - 10, 2.1)}〕  〔s 21%〕`,
           "",
-          // 31 cells of bar, so the cores' percentages end on the graphs' column.
-          ` core 1  ${bar(0.64, 31, "g")}   64%`,
-          ` core 2  ${bar(0.41, 31, "g")}   41%`,
-          ` core 3  ${bar(0.83, 31, "y")}   83%`,
+          // Nine cells shorter than the graphs, so the cores' percentages end on the graphs' column.
+          ` core 1  ${bar(0.64, left - 19, "g")}   64%`,
+          ` core 2  ${bar(0.41, left - 19, "g")}   41%`,
+          ` core 3  ${bar(0.83, left - 19, "y")}   83%`,
         ],
         left - 2,
         cells,
       ),
       sides(
         [
-          ` used   ${bar(0.74, 20, "p")}  11.2G`,
-          ` cache  ${bar(0.27, 20, "p")}   4.1G`,
-          nerd ? ` \u{f0a0} ssd  ${bar(0.22, 20, "g")}   412G` : ` swap   ${bar(0, 20, "g")}   0.0G`,
-          nerd ? ` \u{f240} bat  ${bar(0.98, 20, "g")}    98%` : ` free   ${bar(0.17, 20, "g")}   2.7G`,
+          ` used   ${bar(0.74, right - 18, "p")}  11.2G`,
+          ` cache  ${bar(0.27, right - 18, "p")}   4.1G`,
+          nerd ? ` \u{f0a0} ssd  ${bar(0.22, right - 18, "g")}   412G` : ` swap   ${bar(0, right - 18, "g")}   0.0G`,
+          nerd ? ` \u{f240} bat  ${bar(0.98, right - 18, "g")}    98%` : ` free   ${bar(0.17, right - 18, "g")}   2.7G`,
           "",
           " load   〔s 2.41  1.97  1.62〕",
         ],
@@ -493,23 +519,29 @@ const dashboard = (cells: Cells, L: Layout, t: Translate): Screen => {
 
 /** git log --graph with aligned columns: the graph, the hash, the refs and subject, the author and when. */
 const history = (t: Translate) => [
-  ["〔r *〕", "3e81b21", `〔y (〕〔c HEAD -> 〕〔g main〕〔y , 〕〔r origin/main〕〔y )〕 ${t("screen.git.subject.1")}`, t("screen.git.short.1"), "david", t("screen.git.ago.1")],
-  ["〔r *〕  ", "9a1c4e0", t("screen.git.subject.2"), t("screen.git.short.2"), "david", t("screen.git.ago.2")],
+  ["〔r *〕", "3e81b21", `〔y (〕〔c HEAD -> 〕〔g main〕〔y , 〕〔r origin/main〕〔y )〕 ${t("screen.git.subject.1")}`, t("screen.git.short.1"), "David", t("screen.git.ago.1")],
+  ["〔r *〕  ", "9a1c4e0", t("screen.git.subject.2"), t("screen.git.short.2"), "David", t("screen.git.ago.2")],
   ["〔r |〕〔g \\〕 ", "", "", "", "", ""],
-  ["〔r |〕 〔g *〕", "52d7f13", t("screen.git.subject.3"), t("screen.git.short.3"), "ana", t("screen.git.ago.3")],
-  ["〔r |〕 〔g *〕", "0be29a4", t("screen.git.subject.4"), t("screen.git.short.4"), "ana", t("screen.git.ago.4")],
-  ["〔r *〕 〔g |〕", "841e5f6", t("screen.git.subject.5"), t("screen.git.short.5"), "david", t("screen.git.ago.5")],
+  ["〔r |〕 〔g *〕", "52d7f13", t("screen.git.subject.3"), t("screen.git.short.3"), "David", t("screen.git.ago.3")],
+  ["〔r |〕 〔g *〕", "0be29a4", t("screen.git.subject.4"), t("screen.git.short.4"), "David", t("screen.git.ago.4")],
+  ["〔r *〕 〔g |〕", "841e5f6", t("screen.git.subject.5"), t("screen.git.short.5"), "David", t("screen.git.ago.5")],
   ["〔r |〕〔g /〕 ", "", "", "", "", ""],
-  ["〔r *〕  ", "2c07a1d", t("screen.git.subject.6"), t("screen.git.short.6"), "lee", t("screen.git.ago.6")],
-  ["〔r *〕  ", "b81fe02", t("screen.git.subject.7"), t("screen.git.short.7"), "lee", t("screen.git.ago.7")],
-  ["〔r *〕  ", "77f0b3e", `〔y (〕〔y tag: v0.1〕〔y )〕 ${t("screen.git.subject.8")}`, t("screen.git.short.8"), "david", t("screen.git.ago.8")],
+  ["〔r *〕  ", "2c07a1d", t("screen.git.subject.6"), t("screen.git.short.6"), "David", t("screen.git.ago.6")],
+  ["〔r *〕  ", "b81fe02", t("screen.git.subject.7"), t("screen.git.short.7"), "David", t("screen.git.ago.7")],
+  ["〔r *〕  ", "77f0b3e", `〔y (〕〔y tag: v0.1〕〔y )〕 ${t("screen.git.subject.8")}`, t("screen.git.short.8"), "David", t("screen.git.ago.8")],
 ]
 
 const git = (L: Layout, t: Translate): Screen => {
+  // The wide log: the graph, the hash and the subject at the left, and the author and the time at the right, each
+  // a column that starts on one cell, placed so that the longest time in the page's language ends on the last cell.
+  // The subject has the cells between: the command's %<(n,trunc) is that width, counted under the graph's widest
+  // rows (3 cells of graph, the hash and their spaces are 12; a space parts the subject from the author).
+  const log = history(t)
+  const author = L.w - Math.max(...log.map((row) => width(row[5] ?? "", "mono"))) - 7
   const lines = L.small
     ? [
         "〔g ❯〕 git log --graph --oneline -8",
-        ...history(t)
+        ...log
           .filter(([, hash]) => hash !== undefined)
           .slice(0, 9)
           .map(([graph, hash, , short]) => (hash ? `${graph} 〔y ${hash}〕 ${short}` : (graph ?? ""))),
@@ -523,9 +555,9 @@ const git = (L: Layout, t: Translate): Screen => {
         "",
       ]
     : [
-        "〔g ❯〕 git log --graph --format='%h %<(50,trunc)%s %<(6)%an %ar' -9",
-        ...history(t).map(([graph, hash, subject, , author, when]) =>
-          hash ? fit(`${graph} 〔y ${hash}〕 ${subject}`, 66) + `〔b ${(author ?? "").padEnd(6)}〕 〔d ${when}〕` : (graph ?? ""),
+        `〔g ❯〕 git log --graph --format='%h %<(${author - 13},trunc)%s %<(6)%an %ar' -9`,
+        ...log.map(([graph, hash, subject, , name, when]) =>
+          hash ? fit(`${graph} 〔y ${hash}〕 ${subject}`, author) + `〔b ${(name ?? "").padEnd(6)}〕 〔d ${when}〕` : (graph ?? ""),
         ),
         "",
         "〔g ❯〕 git diff --name-only",
@@ -543,6 +575,7 @@ const git = (L: Layout, t: Translate): Screen => {
     label: t("screen.git.label"),
     cells: "mono",
     cols: L.w,
+    ...(L.small ? {} : { fromRight: true as const }),
     lines,
     input: {
       line: lines.length - 1,
@@ -613,9 +646,9 @@ const sql = (L: Layout, t: Translate): Screen => {
         ...table(
           ["family", "styles", "weights", "widths", "glyphs", "size", "license"],
           [
-            ["OpenMono", "〔a 90〕", "〔a 9〕", "〔a 5〕", "〔a 3526〕", "〔a 55〕 MB", "OFL-1.1"],
-            ["OpenMonoKinky", "〔a 90〕", "〔a 9〕", "〔a 5〕", "〔a 3526〕", "〔a 55〕 MB", "OFL-1.1"],
-            ["OpenMonoNerd", "〔a 4〕", "〔a 2〕", "〔a 1〕", "〔a 14428〕", "〔a 9.6〕 MB", "OFL-1.1, MIT"],
+            ["OpenMono", "〔a 90〕", "〔a 9〕", "〔a 5〕", `〔a ${characters.openmono}〕`, "〔a 55〕 MB", "OFL-1.1"],
+            ["OpenMonoKinky", "〔a 90〕", "〔a 9〕", "〔a 5〕", `〔a ${characters.openmono}〕`, "〔a 55〕 MB", "OFL-1.1"],
+            ["OpenMonoNerd", "〔a 4〕", "〔a 2〕", "〔a 1〕", `〔a ${characters.nerd}〕`, "〔a 9.6〕 MB", "OFL-1.1, MIT"],
           ],
           [false, true, true, true, true, true, false],
         ),
@@ -663,14 +696,14 @@ const logs = (L: Layout, t: Translate): Screen => {
   const lines = L.small
     ? [
         "〔d $〕 tail -f punch/build.log",
-        leader(brief("14:02:07", "INFO", "Regular"), glyphs("3,526"), w),
-        leader(brief("14:02:07", "INFO", "Bold"), glyphs("3,526"), w),
-        leader(brief("14:02:07", "INFO", "Italic"), glyphs("3,526"), w),
+        leader(brief("14:02:07", "INFO", "Regular"), glyphs(count(characters.openmono)), w),
+        leader(brief("14:02:07", "INFO", "Bold"), glyphs(count(characters.openmono)), w),
+        leader(brief("14:02:07", "INFO", "Italic"), glyphs(count(characters.openmono)), w),
         brief("14:02:08", "WARN", t("screen.logs.kernShort")),
         leader(brief("14:02:08", "INFO", "hint 12 ppem"), "ok", w),
         brief("14:02:09", "ERR", t("screen.logs.missingShort")),
         brief("14:02:09", "WARN", t("screen.logs.fallbackShort")),
-        leader(brief("14:02:10", "INFO", "Nerd"), glyphs("14,428"), w),
+        leader(brief("14:02:10", "INFO", "Nerd"), glyphs(count(characters.nerd)), w),
         leader(brief("14:02:10", "INFO", `woff2 ${t("screen.logs.files")}`), "55.1 MB", w),
         leader(brief("14:02:11", "INFO", "test 2,180"), t("screen.logs.failed"), w),
         leader(brief("14:02:11", "INFO", "done"), "4.67s", w),
@@ -680,16 +713,16 @@ const logs = (L: Layout, t: Translate): Screen => {
       ]
     : [
         "〔d $〕 tail -f /var/log/punch/build.log",
-        leader(log("14:02:07.114", "INFO", "build", "OpenMono-Regular"), glyphs("3,526"), w),
-        leader(log("14:02:07.392", "INFO", "build", "OpenMono-Bold"), glyphs("3,526"), w),
-        leader(log("14:02:07.655", "INFO", "build", "OpenMono-Italic"), glyphs("3,526"), w),
+        leader(log("14:02:07.114", "INFO", "build", "OpenMono-Regular"), glyphs(count(characters.openmono)), w),
+        leader(log("14:02:07.392", "INFO", "build", "OpenMono-Bold"), glyphs(count(characters.openmono)), w),
+        leader(log("14:02:07.655", "INFO", "build", "OpenMono-Italic"), glyphs(count(characters.openmono)), w),
         log("14:02:08.010", "WARN", "kern", t("screen.logs.kern")),
         leader(log("14:02:08.233", "INFO", "hint", "12 ppem"), "ok", w),
         log("14:02:08.871", "DEBUG", "cache", t("screen.logs.cache")),
         log("14:02:09.140", "ERROR", "check", t("screen.logs.missing")),
         log("14:02:09.141", "WARN", "check", t("screen.logs.fallback")),
-        leader(log("14:02:09.502", "INFO", "build", "OpenMono-Condensed"), glyphs("3,526"), w),
-        leader(log("14:02:10.002", "INFO", "build", "OpenMonoNerd"), glyphs("14,428"), w),
+        leader(log("14:02:09.502", "INFO", "build", "OpenMono-Condensed"), glyphs(count(characters.openmono)), w),
+        leader(log("14:02:10.002", "INFO", "build", "OpenMonoNerd"), glyphs(count(characters.nerd)), w),
         leader(log("14:02:10.338", "INFO", "woff2", t("screen.logs.files")), "55.1 MB", w),
         leader(log("14:02:11.776", "INFO", "test", t("screen.logs.passed")), t("screen.logs.failed"), w),
         leader(log("14:02:11.780", "INFO", "done", "build"), "4.67s", w),
@@ -764,11 +797,38 @@ const quotes = [
   ["IOSV", "Iosevka Systems", "214.90", "−2.75", "−1.26%", "8.8M", "218.30", "213.95"],
 ]
 
+/**
+ * The quote table's eight columns: their widths, and the cells after each one (the last before the trend arrow)
+ * where the table is as narrow as it gets, at 88 columns. The symbol and the name start their columns; the figures
+ * end theirs.
+ */
+const quoteWidths = [6, 19, 8, 7, 7, 8, 8, 8]
+const quoteGaps = [1, 1, 2, 2, 2, 2, 2, 2]
+
+/**
+ * The gaps that put the trend arrow in cell `arrow`: the spare cells shared between the gaps, a whole number each,
+ * and any left over one each to the gaps at the right.
+ */
+const spread = (arrow: number) => {
+  const sum = (values: number[]) => values.reduce((total, value) => total + value, 0)
+  // A cell of margin, the columns, the gaps, then the arrow.
+  const spare = Math.max(0, arrow - 2 - sum(quoteWidths) - sum(quoteGaps))
+  const each = Math.floor(spare / quoteGaps.length)
+  return quoteGaps.map((gap, index) => gap + each + (index >= quoteGaps.length - (spare % quoteGaps.length) ? 1 : 0))
+}
+
+/** A row's cells, each padded to its column. */
 const quote = (row: string[]) =>
-  ` ${(row[0] ?? "").padEnd(6)} ${(row[1] ?? "").padEnd(19)} ${(row[2] ?? "").padStart(8)}  ${(row[3] ?? "").padStart(7)}  ${(row[4] ?? "").padStart(7)}  ${(row[5] ?? "").padStart(8)}  ${(row[6] ?? "").padStart(8)}  ${(row[7] ?? "").padStart(8)}`
+  quoteWidths.map((cells, index) => (index < 2 ? (row[index] ?? "").padEnd(cells) : (row[index] ?? "").padStart(cells)))
 
 const finance = (L: Layout, t: Translate): Screen => {
   const w = L.w
+  // As many sessions as the width has room for, three cells each after the price axis. The wide table ends under
+  // the chart's end: its trend arrow, two cells wide, starts in the cell of the last session, and its other columns
+  // share the cells before it.
+  const sessions = Math.floor((w - (L.small ? 10 : 7)) / 3)
+  const gaps = spread(3 * sessions + 6)
+  const row = (cells: string[]) => ` ${cells.map((cell, index) => cell + " ".repeat(gaps[index] ?? 0)).join("")}`
   const rowsOf = L.small
     ? [
         `〔a  ${"SYM".padEnd(6)}${"LAST".padStart(9)}${"CHG%".padStart(10)}${"VOL".padStart(9)}〕`,
@@ -778,12 +838,11 @@ const finance = (L: Layout, t: Translate): Screen => {
         }),
       ]
     : [
-        `〔a ${quote(["SYM", "NAME", "LAST", "CHG", "CHG%", "VOL", "HIGH", "LOW"])}〕`,
-        ...quotes.map((row) => {
-          const [line = "", rest = ""] = [quote(row).slice(0, 37), quote(row).slice(37)]
-          const up = (row[3] ?? "").startsWith("+")
-          const [change = "", after = ""] = [rest.slice(0, 18), rest.slice(18)]
-          return `${line}〔${up ? "g" : "r"} ${change}〕${after}  〔${up ? "g" : "r"} ${up ? "↑" : "↓"}〕`
+        `〔a ${row(quote(["SYM", "NAME", "LAST", "CHG", "CHG%", "VOL", "HIGH", "LOW"])).trimEnd()}〕`,
+        ...quotes.map((item) => {
+          const colour = (item[3] ?? "").startsWith("+") ? "g" : "r"
+          // The change and its percentage, and the arrow, in the colour of the day.
+          return `${row(quote(item).map((cell, index) => (index === 3 || index === 4 ? `〔${colour} ${cell}〕` : cell)))}〔${colour} ${colour === "g" ? "↑" : "↓"}〕`
         }),
       ]
   return {
@@ -808,7 +867,7 @@ const finance = (L: Layout, t: Translate): Screen => {
           ? `〔inv-a ${fit(" OPMN  182.40  ↑ +3.15  +1.76%", w)}〕`
           : `〔inv-a ${fit(" OPMN  OpenMono Holdings  US Equity", w - 49)}LAST 182.40  ↑ +3.15  +1.76%   VOL 12.4M  14:32 〕`,
         "",
-        ...chart(L.small ? 10 : 26),
+        ...chart(sessions),
         "",
         ...rowsOf,
       ],
@@ -978,14 +1037,14 @@ const nerdPrompt = (L: Layout): Screen => {
 }
 
 const commits = [
-  ["〔r ●〕   ", "3e81b21", "〔g \u{e729} main〕 Cut the Nerd icons", "Cut the icons", "david", "2h"],
-  ["〔r ●〕〔p ─╮〕 ", "9a1c4e0", "〔p \u{e727}〕 Merge branch 'widths'", "Merge widths", "david", "5h"],
-  ["〔r │〕 〔p ●〕 ", "52d7f13", "Narrow the cell to 450 units", "Narrow cell", "ana", "6h"],
-  ["〔r │〕 〔p ●〕 ", "0be29a4", "Draw the condensed a", "Condensed a", "ana", "7h"],
-  ["〔r ●〕 〔p │〕 ", "841e5f6", "Every character, one cell", "One cell", "david", "1d"],
-  ["〔r ●〕〔p ─╯〕 ", "2c07a1d", "Ten thousand signs, sewn in", "Sew signs", "lee", "2d"],
-  ["〔r ●〕   ", "b81fe02", "Kern the T and the y", "Kern T,y", "lee", "3d"],
-  ["〔r ●〕   ", "77f0b3e", "〔c \u{f02b} v0.1〕 First cut of OpenMono", "First cut", "david", "4d"],
+  ["〔r ●〕   ", "3e81b21", "〔g \u{e729} main〕 Cut the Nerd icons", "Cut the icons", "David", "2h"],
+  ["〔r ●〕〔p ─╮〕 ", "9a1c4e0", "〔p \u{e727}〕 Merge branch 'widths'", "Merge widths", "David", "5h"],
+  ["〔r │〕 〔p ●〕 ", "52d7f13", "Narrow the cell to 450 units", "Narrow cell", "David", "6h"],
+  ["〔r │〕 〔p ●〕 ", "0be29a4", "Draw the condensed a", "Condensed a", "David", "7h"],
+  ["〔r ●〕 〔p │〕 ", "841e5f6", "Every character, one cell", "One cell", "David", "1d"],
+  ["〔r ●〕〔p ─╯〕 ", "2c07a1d", "Ten thousand signs, sewn in", "Sew signs", "David", "2d"],
+  ["〔r ●〕   ", "b81fe02", "Kern the T and the y", "Kern T,y", "David", "3d"],
+  ["〔r ●〕   ", "77f0b3e", "〔c \u{f02b} v0.1〕 First cut of OpenMono", "First cut", "David", "4d"],
 ]
 
 const changes = [
@@ -1018,13 +1077,14 @@ const nerdGit = (L: Layout): Screen => {
       [
         L.small
           ? "〔g \u{e725}〕 〔s main〕 〔g \u{f062}1〕 〔d \u{f063}0〕  〔r \u{f09b}〕 〔d openmono〕"
-          : fit("〔g \u{e725}〕 〔s main〕  〔g \u{f062}1〕 〔d \u{f063}0〕   〔r \u{f09b}〕 〔d anomalyco/openmono〕", w - 18, "nerd") +
+          : fit("〔g \u{e725}〕 〔s main〕  〔g \u{f062}1〕 〔d \u{f063}0〕   〔r \u{f09b}〕 〔d anomalyco/openmono〕", w - 16, "nerd") +
             "〔d \u{f017} fetched 2m ago〕",
         `〔d ${"─".repeat(w)}〕`,
         ...commits.map(([graph, hash, message, short, author, age]) =>
           L.small
             ? fit(`${graph}〔y ${hash}〕 ${short}`, w - 3, "nerd") + `〔d ${(age ?? "").padStart(3)}〕`
-            : fit(`${graph}〔y ${hash}〕 ${message}`, w - 18, "nerd") + `〔b ${(author ?? "").padEnd(8)}〕 〔d ${(age ?? "").padStart(8)}〕`,
+            : // The author and the age at the right: the age ends on the last cell.
+              fit(`${graph}〔y ${hash}〕 ${message}`, w - 17, "nerd") + `〔b ${(author ?? "").padEnd(8)}〕 〔d ${(age ?? "").padStart(8)}〕`,
         ),
         "",
         "〔s Changes〕 〔d (4)〕",
@@ -1054,11 +1114,13 @@ const motion = (cells: Cells, L: Layout, t: Translate): Screen => ({
   cols: L.w,
   lines: [],
   motion: true,
+  small: L.small,
 })
 
-const both = (build: (L: Layout) => Screen[]) => ({ wide: build(roomy), compact: build(narrow) })
+const both = (build: (L: Layout) => Screen[]) =>
+  Object.fromEntries(layoutNames.map((name) => [name, build(layouts[name])])) as Record<LayoutName, Screen[]>
 
-/** Each page's screens, in tab order, in both layouts, in the page's language. */
+/** Each page's screens, in tab order, in every layout, in the page's language. */
 export const screensFor = (t: Translate) => ({
   openmono: both((L) => [
     files("mono", L, t),

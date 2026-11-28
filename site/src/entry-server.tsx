@@ -4,8 +4,11 @@ import { getRequestEvent } from "solid-js/web"
 import { register, translationElement, translationJson } from "~/i18n/registry"
 import { translations } from "~/i18n/server"
 import { families } from "~/lib/families"
+import { fontUrl } from "~/lib/fonts"
 import { fromPathname, LOCALES, tag } from "~/lib/language"
 import { markdownPath, pageUrl } from "~/lib/site"
+import { bootScript } from "~/lib/theme"
+import { markdownKey } from "~/lib/view"
 
 // Every language's translations, for the pages this server renders (the prerender, and the dev server). A page's
 // own go into its document; the browser's scripts carry none (i18n/registry.ts).
@@ -27,6 +30,8 @@ export default createHandler(() => (
             <meta name="color-scheme" content="light dark" />
             <meta name="theme-color" content="#fbfbfb" media="(prefers-color-scheme: light)" />
             <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
+            {/* The reader's theme, on <html> before the first paint: no flash of the other one (lib/theme.ts). */}
+            <script innerHTML={bootScript(markdownKey)} />
             {/* opencode.ai's favicons, with the same tags (packages/ui/src/components/favicon.tsx in its repo). */}
             <link rel="icon" type="image/png" href="/favicon-96x96-v3.png" sizes="96x96" />
             <link rel="shortcut icon" href="/favicon-v3.ico" />
@@ -42,15 +47,17 @@ export default createHandler(() => (
             {/* For agents: this page as Markdown, and the index of the site's Markdown (script/agents.ts). */}
             <link rel="alternate" type="text/markdown" href={markdownPath} />
             <link rel="describedby" href="/llms.txt" />
+            {/* The fonts' addresses carry a hash of their bytes (lib/fonts.ts). The preload's is the one in fonts.css,
+                so the file is fetched once. */}
             <link
               rel="preload"
-              href={`/fonts/${fonts[0]}/${fonts[0]}-Regular-latin.woff2`}
+              href={fontUrl(`${fonts[0]}/${fonts[0]}-Regular-latin.woff2`)}
               as="font"
               type="font/woff2"
               crossorigin="anonymous"
             />
             {fonts.map((font) => (
-              <link rel="stylesheet" href={`/fonts/${font}/fonts.css`} />
+              <link rel="stylesheet" href={fontUrl(`${font}/fonts.css`)} />
             ))}
             {assets}
           </head>

@@ -131,6 +131,9 @@ export default {
   "faq.made.question": "Hvem skabte OpenMono?",
   "faq.made.answer":
     "[Anomaly](https://anoma.ly), teamet bag [OpenCode](https://opencode.ai), skabte den med Punch, deres skrifttypeeditor til monospatierede skrifttyper. OpenMono er et tilpasset build af [Iosevka](https://github.com/be5invis/Iosevka), ikke en ny tegning: Bogstaverne er Iosevkas egne former. Det, der ændres, er valget af former, deres spatiering og de medfølgende filer.\n\n- **Former.** Iosevka tilbyder flere former af de fleste tegn. OpenMono fastlægger 92 af disse valg for at få ét ensartet udtryk, f.eks. et prikket nul, i og l med seriffer og et f med en flad krog.\n- **Proportioner.** Cellen er bredere: {{cell}} enheder i bredden Normal, hvor Iosevkas standard er 500. Versalhøjden er {{capHeight}}, x-højden er {{xHeight}}, og kursiven hælder {{italicAngle}}. Fem bredder går fra {{cell}} ned til {{narrowCell}}.\n- **Ligaturer.** OpenMono har sit eget sæt på {{ligatures}} i stedet for Iosevkas. Hver ligatur bevarer cellerne for de tegn, du skriver, den strenge `===` har tre linjer, og skift som `<<` og `>>` forbliver enkle.\n- **Varianter.** Fire valgfrie bogstaver, `cv01` til `cv04`, i stedet for Iosevkas mange tegnvarianter og stilistiske sæt.\n- **Accenter og prikker.** Bogstaver med to accenter, som på vietnamesisk, er tegnet om, så begge tegn kan være der. Accenter er lettere i de tunge vægte, og prikker er tungere i de lette, så de forbliver tydelige i små størrelser.\n- **Familier.** OpenMono Nerd tilføjer {{icons}} ikoner og får hvert tegn til at fylde én celle til brug i terminaler. OpenMono Kinky ændrer elleve bogstaver.\n- **Filer.** Alle {{styles}} typografier leveres klar til brug som TTF og WOFF2. For at få samme resultat fra Iosevka skulle du selv skrive byggeplanen og bygge den.\n\nHvis du foretrækker Iosevka, som den leveres, så brug Iosevka. OpenMono er én holdningspræget konfiguration af den under samme licens.",
+  "faq.what.question": "Hvad er OpenMono?",
+  "faq.what.answer":
+    "Den open source-monospatierede skrifttype: {{styles}} typografier i ni vægte og fem bredder, opret og kursiv, med {{ligatures}} kodeligaturer, der bevarer deres celler. Den er gratis for alle. Anomaly skabte den til OpenCode.",
   "faq.nerd.question": "Hvad er OpenMono Nerd?",
   "faq.nerd.answer":
     "OpenMono til terminaler: {{icons}} ikoner fra {{iconSets}} Nerd Fonts-sæt, hvert tegn fylder én celle, i {{nerdStyles}} typografier.",
@@ -301,6 +304,16 @@ export default {
   "footer.status": "Status",
   "footer.rights": "Alle rettigheder forbeholdes",
   "footer.free": "OpenMono er gratis under [SIL Open Font License 1.1]({{license}})",
+  "theme.label": "Tema og visning",
+  "theme.cycle": "Tema {{theme}}. Skift til {{next}}",
+  "theme.system": "System",
+  "theme.light": "Lyst",
+  "theme.dark": "Mørkt",
+  "view.markdown": "Vis siden som Markdown",
+  "view.person": "Vis siden som menneske",
+  "view.home": "Hjem",
+  "view.copy": "Kopier som Markdown",
+  "view.english": "Dette dokument findes kun på engelsk.",
   "notFound.title": "Siden blev ikke fundet",
   "notFound.text": "Der er ingen side på denne adresse. [OpenMono]({{home}}) er én side.",
 } satisfies Translation

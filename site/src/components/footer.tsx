@@ -2,6 +2,7 @@ import { For, Show } from "solid-js"
 import { useI18n } from "~/components/i18n"
 import { LanguagePicker } from "~/components/language-picker"
 import { Rich } from "~/components/rich"
+import { ViewControls } from "~/components/view-controls"
 import type { Translate } from "~/i18n"
 import { families, type Family } from "~/lib/families"
 import { route, type Locale } from "~/lib/language"
@@ -98,6 +99,10 @@ export function Footer(props: { family: Family }) {
                 <Show when={index() === 0}>
                   <li data-slot="language">
                     <LanguagePicker />
+                  </li>
+                  {/* Under the language: the theme, and the page as Markdown. */}
+                  <li data-slot="controls">
+                    <ViewControls />
                   </li>
                 </Show>
               </ul>

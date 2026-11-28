@@ -9,13 +9,13 @@
 // {{placeholders}}, links, `code` spans, paragraphs and lists, names or figures differ from the English. A figure
 // must come from a placeholder: one typed into a translation is an error unless the English types the same one.
 // The words of the "In use" screens (ids under `screen.`) must also fit their slots (src/content/screens.ts): a
-// string wider than its slot is an error, and so is a row of a screen, in either layout, that no longer ends on its
+// string wider than its slot is an error, and so is a row of a screen, in any layout, that no longer ends on its
 // column once the screens are built in the language.
 // Listed, not errors: strings with no translation (the page shows the English) and strings whose English changed
 // since they were translated (the page keeps the translation). A stamp is a hash of the English a string was
 // translated from; --stamp records it for every translated string, so run it when a language's list is empty.
 import path from "node:path"
-import { screensFor, width, type Screen } from "~/components/screens"
+import { layoutNames, screensFor, width, type Screen } from "~/components/screens"
 import { interpolate } from "~/content/numbers"
 import { parse } from "~/content/rich"
 import { slots, slotValues } from "~/content/screens"
@@ -92,7 +92,7 @@ export function slotErrors(id: string, value: string) {
 }
 
 /**
- * Every screen of the page built in the language, in both layouts, with each answer to Enter: no row may be wider
+ * Every screen of the page built in the language, in every layout, with each answer to Enter: no row may be wider
  * than the screen, and a row the English fills to the screen's edge (or to its 2-cell margin) may not end after it.
  */
 export function screenErrors(locale: Locale, translation: Translation) {
@@ -105,7 +105,7 @@ export function screenErrors(locale: Locale, translation: Translation) {
     ...(screen.input?.reply("hello", slotValues.font) ?? []),
     ...(screen.enter?.reply("hello", slotValues.font) ?? []),
   ]
-  for (const layout of ["wide", "compact"] as const) {
+  for (const layout of layoutNames) {
     built[layout].forEach((screen, index) => {
       const other = english[layout][index]
       if (!other) return
@@ -117,8 +117,19 @@ export function screenErrors(locale: Locale, translation: Translation) {
         const usual = width(want[at] ?? "", other.cells)
         const where = `screen ${other.name}, ${layout} layout (${cols} cells), row ${at + 1}`
         if (cells > cols) errors.push(`${where}: ${cells} cells wide: ${JSON.stringify(row.replace(/〔[\w-]+ |〕/g, ""))}`)
-        else if (usual >= cols - 2 && cells > usual) errors.push(`${where}: ends at cell ${cells}, the English ends at ${usual}: ${JSON.stringify(row.replace(/〔[\w-]+ |〕/g, ""))}`)
+        else if (!screen.fromRight && usual >= cols - 2 && cells > usual) errors.push(`${where}: ends at cell ${cells}, the English ends at ${usual}: ${JSON.stringify(row.replace(/〔[\w-]+ |〕/g, ""))}`)
       })
+      if (!screen.fromRight) return
+      // The author and the time are placed from the right: the authors start on one cell, a space after the
+      // subject, so no subject runs into them.
+      const starts = screen.lines.flatMap((row) => {
+        const match = /〔b [^〕]*〕 〔d [^〕]*〕$/.exec(row)
+        return match ? [{ at: width(row.slice(0, match.index), screen.cells), row, parted: row.slice(0, match.index).endsWith(" ") }] : []
+      })
+      const column = Math.min(...starts.map((start) => start.at))
+      for (const start of starts)
+        if (start.at !== column || !start.parted)
+          errors.push(`screen ${other.name}, ${layout} layout (${cols} cells): the subject runs into the author's column (cell ${column + 1}): ${JSON.stringify(start.row.replace(/〔[\w-]+ |〕/g, ""))}`)
     })
   }
   // The Motion screen's foot is one row: the angles (or the answer to Enter), then the key hints.
@@ -126,8 +137,9 @@ export function screenErrors(locale: Locale, translation: Translation) {
   const hints = cells("screen.motion.drag") + cells("screen.motion.spin") + cells("screen.motion.turn") + cells("screen.motion.axes") + cells("screen.motion.mode") + cells("screen.motion.reset") + 20
   const short = cells("screen.motion.dragShort") + cells("screen.motion.spinShort") + cells("screen.motion.axesShort") + cells("screen.motion.resetShort") + 9
   const note = cells("screen.motion.free") + 3 + cells("screen.motion.download")
-  if (27 + 2 + hints > 88) errors.push(`screen Motion, wide layout: the key hints (screen.motion.drag to .reset) take ${hints} cells, 59 fit beside the angles`)
-  if (note + 2 + hints > 88) errors.push(`screen Motion, wide layout: the answer to Enter (screen.motion.free, .download) and the key hints take ${note + 2 + hints} cells of 88`)
+  // The long hints must fit the narrowest layout that shows them, 88 cells, and the short ones 40.
+  if (27 + 2 + hints > 88) errors.push(`screen Motion, medium layout: the key hints (screen.motion.drag to .reset) take ${hints} cells, 59 fit beside the angles`)
+  if (note + 2 + hints > 88) errors.push(`screen Motion, medium layout: the answer to Enter (screen.motion.free, .download) and the key hints take ${note + 2 + hints} cells of 88`)
   if (11 + 2 + short > 40) errors.push(`screen Motion, compact layout: the key hints (screen.motion.dragShort to .resetShort) take ${short} cells, 27 fit beside the angles`)
   if (note > 40) errors.push(`screen Motion, compact layout: the answer to Enter (screen.motion.free, .download) takes ${note} cells of 40`)
   return errors

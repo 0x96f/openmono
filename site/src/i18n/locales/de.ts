@@ -263,6 +263,9 @@ export default {
 - **Dateien.** Alle {{styles}} Schnitte sind fertig zum Einsatz, als TTF und WOFF2. Für dasselbe Ergebnis mit Iosevka müsstest du den Build-Plan schreiben und selbst bauen.
 
 Wenn dir Iosevka gefällt, wie sie ist, nimm Iosevka. OpenMono ist eine Konfiguration davon mit eigener Haltung, unter derselben Lizenz.`,
+  "faq.what.question": "Was ist OpenMono?",
+  "faq.what.answer":
+    "Die Open-Source-Monoschrift: {{styles}} Schnitte in neun Strichstärken und fünf Breiten, aufrecht und kursiv, mit {{ligatures}} Code-Ligaturen, die ihre Zellen behalten. Sie ist kostenlos für alle. Anomaly hat sie für OpenCode gemacht.",
   "faq.nerd.question": "Was ist OpenMono Nerd?",
   "faq.nerd.answer":
     "OpenMono für Terminals: {{icons}} Icons aus {{iconSets}} Sets von Nerd Fonts, jedes Zeichen eine Zelle breit, in {{nerdStyles}} Schnitten.",
@@ -305,6 +308,16 @@ Wenn dir Iosevka gefällt, wie sie ist, nimm Iosevka. OpenMono ist eine Konfigur
   "footer.status": "Status",
   "footer.rights": "Alle Rechte vorbehalten",
   "footer.free": "OpenMono ist kostenlos unter der [SIL Open Font License 1.1]({{license}})",
+  "theme.label": "Design und Ansicht",
+  "theme.cycle": "Design {{theme}}. Zu {{next}} wechseln",
+  "theme.system": "System",
+  "theme.light": "Hell",
+  "theme.dark": "Dunkel",
+  "view.markdown": "Diese Seite als Markdown ansehen",
+  "view.person": "Diese Seite als Mensch ansehen",
+  "view.home": "Start",
+  "view.copy": "Als Markdown kopieren",
+  "view.english": "Dieses Dokument ist nur auf Englisch verfügbar.",
   "notFound.title": "Seite nicht gefunden",
   "notFound.text": "Unter dieser Adresse gibt es keine Seite. [OpenMono]({{home}}) ist eine einzige Seite.",
 } satisfies Translation

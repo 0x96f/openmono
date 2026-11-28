@@ -71,6 +71,11 @@ const openmonoQuestions = {
     If you like Iosevka as it comes, use Iosevka. OpenMono is one opinionated configuration of it, under the same
     license.`,
   },
+  what: {
+    question: "What is OpenMono?",
+    answer: `The open source mono font: ${n.styles} styles in nine weights and five widths, upright and italic, with
+    ${n.ligatures} code ligatures that keep their cells. It is free for anyone. Anomaly made it for OpenCode.`,
+  },
   nerd: whatIsNerd,
   kinky: whatIsKinky,
   where: {

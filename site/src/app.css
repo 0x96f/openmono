@@ -31,8 +31,8 @@
   --logo-code: light-dark(#1f1f1f, #eeeeee);
 
   --accent: light-dark(#3b5cf6, #6b8fff);
-  /* The accent on the dark panels, which invert the page. */
-  --accent-inverted: light-dark(#6b8fff, #3b5cf6);
+  /* The accent on the dark panels: the dark theme's. */
+  --accent-panel: #6b8fff;
   --font: "OpenMono";
   --mono: var(--font), ui-monospace, monospace;
 
@@ -53,16 +53,62 @@
   --nav-menu-mono: var(--mono);
 }
 
+/* The theme chosen with the footer's switch (lib/theme.ts, on <html> before the first paint). With none, the
+   system's: every colour here is a light-dark() pair, so it follows color-scheme. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* The page's ground and its line as colours of the page's own scheme. They are registered, so they are resolved on
+   <html> and inherited as colours, where --bg and --border are light-dark() pairs resolved again wherever they are
+   used. The top bar's keyframes need that: Chromium keeps a keyframe's light-dark() colour when the scheme
+   changes while the page is open, and follows a registered colour. */
+@property --page-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fbfbfb;
+}
+
+@property --page-line {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e0e0e0;
+}
+
+:root {
+  --page-bg: var(--bg);
+  --page-line: var(--border);
+}
+
+/* The page gives way to the Markdown view (lib/view.ts, components/page.tsx). A page whose reader had the view on
+   stays hidden until the view has loaded (data-markdown-boot, set before the first paint by lib/theme.ts's
+   script), so the page is never drawn first. */
+main > [data-slot="page"] {
+  display: contents;
+}
+
+:root:is([data-markdown], [data-markdown-boot]) main > [data-slot="page"] {
+  display: none;
+}
+
+:root[data-markdown-boot] main {
+  min-height: 100vh;
+}
+
 :root[data-family="nerd"] {
   --font: "OpenMono Nerd";
   --accent: light-dark(#2f8a4b, #7fd88f);
-  --accent-inverted: light-dark(#7fd88f, #2f8a4b);
+  --accent-panel: #7fd88f;
 }
 
 :root[data-family="kinky"] {
   --font: "OpenMono Kinky";
   --accent: light-dark(#c83d8b, #f64aab);
-  --accent-inverted: light-dark(#f64aab, #c83d8b);
+  --accent-panel: #f64aab;
 }
 
 @media (max-width: 60rem) {
@@ -314,15 +360,176 @@ body {
   }
 }
 
+/* In the page's registered colours, so the bar follows a theme chosen while the page is scrolled. */
 @keyframes top-solid {
   to {
-    border-bottom-color: var(--border);
-    background: var(--bg);
+    border-bottom-color: var(--page-line);
+    background: var(--page-bg);
   }
 }
 
 /* On a phone the bar is 56px, as on opencode.ai. */
+/* The Markdown view (lib/view.ts, and while it loads on a page that had it on): a proper bar at every width, the
+   page's ground with the line under it, no blend, so the Markdown scrolls behind it and never shows through. Its
+   items take their own colours, as they do under 90rem. */
+:root:is([data-markdown], [data-markdown-boot]) .top {
+  border-bottom: 1px solid var(--page-line);
+  background: var(--page-bg);
+  mix-blend-mode: normal;
+  animation: none;
+  pointer-events: auto;
+}
+
+/* Over 90rem the page's bar has no border, and a border here would move its items by half a pixel when the view
+   opens: the line is drawn inside the bar's last pixel instead. */
+@media (min-width: 90.0625rem) {
+  :root:is([data-markdown], [data-markdown-boot]) .top {
+    border-bottom: 0;
+    box-shadow: inset 0 -1px 0 var(--page-line);
+  }
+}
+
+:root:is([data-markdown], [data-markdown-boot]) .logo [data-slot="inner"] {
+  fill: var(--logo-inner);
+}
+
+:root:is([data-markdown], [data-markdown-boot]) .logo [data-slot="code"] {
+  fill: var(--logo-code);
+}
+
+:root:is([data-markdown], [data-markdown-boot]) .github {
+  color: var(--text-strong);
+}
+
+:root:is([data-markdown], [data-markdown-boot]) .top .button {
+  background: var(--bg-strong);
+  color: var(--text-inverted);
+}
+
+:root:is([data-markdown], [data-markdown-boot]) .top .button:focus-visible {
+  outline-color: var(--text-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root:is([data-markdown], [data-markdown-boot]) .top .button:hover {
+    background: var(--grey-10);
+  }
+}
+
+/* The view's controls, on the bar's one row (top.tsx): after the logo the way back and the file, and before the
+   repository the button that copies the Markdown. They are the footer's quiet links: weak, strong on hover. */
+.view-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  color: var(--text-faint);
+  font-size: var(--fs-small);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.view-crumbs a,
+.view-copy {
+  display: inline-flex;
+  align-items: center;
+  height: 2.25rem;
+  color: var(--text-weak);
+  cursor: default;
+  transition: color 150ms ease;
+}
+
+/* The way back gives way last: on a window too narrow for the row, its label is cut short, never the bar widened. */
+.view-crumbs a:first-child {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 2.25rem;
+  text-overflow: ellipsis;
+}
+
+.view-crumbs [data-slot="file"] {
+  gap: 0.375rem;
+  color: var(--text-strong);
+}
+
+.view-copy {
+  flex: none;
+  margin-inline-end: 0.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-small);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.view-copy [data-slot="short"] {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .view-crumbs a:hover,
+  .view-copy:hover {
+    color: var(--text-strong);
+  }
+}
+
+.view-crumbs a:active,
+.view-copy:active {
+  color: var(--text-strong);
+}
+
+.actions {
+  flex: none;
+}
+
+/* Where the row gets short, "Copy as Markdown" is "Copy". */
+@media (max-width: 48rem) {
+  .view-copy [data-slot="long"] {
+    display: none;
+  }
+
+  .view-copy [data-slot="short"] {
+    display: inline;
+  }
+}
+
 @media (max-width: 40rem) {
+  /* On a phone the file's link goes next, then the repository's mark (both are in the footer, and the file is what
+     the view shows), so the way back, Copy and Download fit in every language. The targets are 44px. */
+  .view-crumbs [data-slot="bar"],
+  .view-crumbs [data-slot="file"],
+  :root[data-markdown] .github {
+    display: none;
+  }
+
+  .view-crumbs a,
+  .view-copy {
+    min-width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .view-crumbs a:first-child {
+    line-height: 2.75rem;
+  }
+
+  .view-copy {
+    justify-content: center;
+    margin-inline-end: 0;
+  }
+}
+
+/* On the narrowest phones Copy goes too, so the way back keeps its whole label in every language. */
+@media (max-width: 21.5rem) {
+  .view-copy {
+    display: none;
+  }
+}
+
+@media (max-width: 40rem) {
+
   .top {
     gap: 1rem;
     height: calc(3.5rem + env(safe-area-inset-top, 0px));
@@ -699,10 +906,15 @@ section {
 
 /* Rows of samples: weights, widths, styles. A name column, then the line. */
 
-/* The panel inverts the page: dark on a light page, light on a dark one. Everything in it reads the inverted
-   greys, so the controls inside follow. */
+/* The panel is dark in both themes: opencode.ai's raised dark (#161616) with light text, the opposite of the light
+   page and a step up from the dark one (#0c0c0c). Its colour scheme is light, so every light-dark() colour used in
+   it (its ground, its text, the hover tints) is the light theme's in both themes, and the controls inside follow.
+   The 1px lines between its cells are the page's ground, so --bg is the page's real colour here (--page-bg,
+   resolved on <html> in the page's scheme), not the light theme's. */
 .panel {
-  --accent: var(--accent-inverted);
+  color-scheme: light;
+  --bg: var(--page-bg);
+  --accent: var(--accent-panel);
   --text-strong: var(--text-inverted);
   --text-weak: color-mix(in srgb, var(--text-inverted) 55%, var(--bg-strong));
   --text-faint: color-mix(in srgb, var(--text-inverted) 40%, var(--bg-strong));
@@ -815,7 +1027,7 @@ section {
 
 /* Cell grids (ligatures, letters, symbols, icons): one style. The grid runs to the inner edges of its panel, past
    the panel's padding; its cells show the panel through, with 1px lines in the page's colour between them and none
-   around the outside (each cell's ring is clipped at the grid's edge). The cell under the pointer lights up. */
+   around the outside (each cell's ring is clipped at the grid's edge). */
 
 .cells {
   display: grid;
@@ -843,9 +1055,9 @@ section {
   transition: background-color 150ms ease;
 }
 
-/* Not the ligatures or the Nerd icons: nothing happens there, so nothing lights. */
+/* Only the letter grid, where a click pins the letter. Nothing happens in the other grids, so nothing lights. */
 @media (hover: hover) and (pointer: fine) {
-  .cells:not(.ligatures, .icons, .kinky-letters) > span:hover {
+  .cells.letter-grid > span:hover {
     background: color-mix(in srgb, var(--text-inverted) 12%, var(--bg-strong));
   }
 }
@@ -990,6 +1202,7 @@ section {
 }
 
 
+/* Code is in the page's greys: strings strong, keywords and literals weak, comments faint. */
 .code .c {
   color: var(--text-faint);
 }
@@ -999,7 +1212,7 @@ section {
 }
 
 .code .s {
-  color: var(--accent);
+  color: var(--text-strong);
 }
 
 @media (max-width: 40rem) {
@@ -1010,7 +1223,8 @@ section {
   }
 }
 
-/* Alternates: four dark tiles, each letter with its alternate on, its default small and faded beside it. */
+/* Alternates: four dark tiles, each letter with its alternate on, its default small and faded beside it. The tiles
+   are dark in both themes, as the panels are (.panel): the light theme's colours. */
 
 .alternates {
   display: grid;
@@ -1019,6 +1233,7 @@ section {
 }
 
 .alternates > div {
+  color-scheme: light;
   --text-strong: var(--text-inverted);
   --text-weak: color-mix(in srgb, var(--text-inverted) 55%, var(--bg-strong));
   --text-faint: color-mix(in srgb, var(--text-inverted) 32%, var(--bg-strong));
@@ -1159,9 +1374,9 @@ section {
   transition: none;
 }
 
-/* The panel inverts the page, so the drawing and its combs take the other scheme's blue. */
+/* The panel is dark in both themes, so the drawing and its combs take the dark theme's blue. */
 .preview .pinned-view {
-  --blue: light-dark(#5b9dff, #1f6feb);
+  --blue: #5b9dff;
   --comb: var(--blue);
 }
 
@@ -1212,11 +1427,8 @@ section {
   outline-offset: -2px;
 }
 
-.letter-grid > span[aria-current] {
-  background: color-mix(in srgb, var(--text-inverted) 12%, var(--bg-strong));
-}
-
-/* The pinned letter: a stronger fill. */
+/* The letter in the preview has no fill of its own: a cell is tinted only under the pointer (the cells' shared
+   hover) and, stronger, when it is pinned. */
 .letter-grid > span {
   position: relative;
   cursor: pointer;
@@ -1276,13 +1488,6 @@ section {
 
 .symbols > span {
   height: 4.5rem;
-}
-
-/* The logo, as tall as a capital (690 units of the em) and 4:5, so it stands on the baseline like one. */
-.symbols svg {
-  width: 0.552em;
-  height: 0.69em;
-  fill: currentColor;
 }
 
 @media (max-width: 75rem) {
@@ -1534,7 +1739,8 @@ section.try {
 }
 
 /* The FAQ, as on opencode.ai (services/site/src/component/site/site.css): the title in the first of four columns,
-   the questions in the other three, each with a plus that turns into a minus. */
+   the questions in the next two, each with a plus that turns into a minus. The rows end on a grid line, the end of
+   the third column, so the plus lines up with the page's columns and stays near its question. */
 
 .faq {
   display: grid;
@@ -1550,8 +1756,7 @@ section.try {
 }
 
 .faq ul {
-  grid-column: 2 / -1;
-  max-width: 52rem;
+  grid-column: 2 / 4;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1698,6 +1903,14 @@ section.try {
   to {
     height: 0;
     opacity: 0;
+  }
+}
+
+/* Where two columns are too narrow, the rows take the three, to the page's edge. Above 70rem every question is one
+   line in every language and an answer's line has 54 characters or more; under it a question would soon wrap. */
+@media (max-width: 70rem) {
+  .faq ul {
+    grid-column: 2 / -1;
   }
 }
 
@@ -2022,9 +2235,9 @@ footer [data-slot="sentence"] a {
 }
 
 /* ── In use (examples.tsx, screens.tsx) ──────────────────────────────────────────────────────────────────────────
-   Quiet tabs, as the family nav, over one terminal pane. The pane is a strict grid of 60 cells by 24 rows, with a row
-   and two cells of margin, in its scheme's own colours in either theme. The cell is a whole number of pixels, up to
-   15 (25px text); the row is 1.25em rounded down to a pixel, so box drawing (−285 to 965 units, 1.25em) overlaps by a
+   Quiet tabs, as the family nav, over one terminal pane. The pane is a strict grid of cells, its layout's columns by
+   24 rows, with a row and two cells of margin, in its scheme's own colours in either theme. The cell is a whole
+   number of pixels, up to 12 (20px text); the row is 1.25em rounded down to a pixel, so box drawing (−285 to 965 units, 1.25em) overlaps by a
    hair rather than leaving a gap. Every span with a background is one row tall, so stacked rows meet. */
 
 .examples {
@@ -2033,16 +2246,45 @@ footer [data-slot="sentence"] a {
   container-type: inline-size;
 }
 
-/* The two layouts (examples.tsx): 88 columns with two cells of margin, or, where that would make a cell smaller
-   than 8px (a pane under 736px), 40 columns with one. Every screen in a layout has its layout's columns, so the
-   text is one size across the tabs. Both are in the HTML; the query shows one before the first paint. */
-.examples-layout[data-layout="compact"] {
-  --pad-cells: 1;
+/* The four layouts (examples.tsx; screens.tsx, `layouts`): 112 columns with two cells of margin, and, where that
+   would make a cell smaller than 8px (text under about 13px), the next: 88 columns under a 928px pane (116 cells of
+   8px), the phone's content on 60 columns with one cell of margin under 736px (92 cells), and on 40 columns under
+   496px (62 cells). Every screen in a layout has its layout's columns, so the text is one size across the tabs.
+   All four are in the HTML; the queries show one before the first paint. */
+.examples-layout {
   display: none;
 }
 
-@container (width < 736px) {
+.examples-layout:is([data-layout="narrow"], [data-layout="compact"]) {
+  --pad-cells: 1;
+}
+
+.examples-layout[data-layout="wide"] {
+  display: block;
+}
+
+@container (width < 928px) {
   .examples-layout[data-layout="wide"] {
+    display: none;
+  }
+
+  .examples-layout[data-layout="medium"] {
+    display: block;
+  }
+}
+
+@container (width < 736px) {
+  .examples-layout[data-layout="medium"] {
+    display: none;
+  }
+
+  .examples-layout[data-layout="narrow"] {
+    display: block;
+  }
+}
+
+@container (width < 496px) {
+  .examples-layout[data-layout="narrow"] {
     display: none;
   }
 
@@ -2097,9 +2339,9 @@ footer [data-slot="sentence"] a {
 }
 
 .screen {
-  --cell: clamp(4px, round(down, (100cqi + 2 * var(--bleed)) / (var(--cols) + 2 * var(--pad-cells)), 1px), 15px);
+  --cell: clamp(4px, round(down, (100cqi + 2 * var(--bleed)) / (var(--cols) + 2 * var(--pad-cells)), 1px), 12px);
   position: relative;
-  /* The pane spans the container; the grid of cells sits at its start, at most 15px a cell. */
+  /* The pane spans the container; the grid of cells sits at its start, at most 12px a cell. */
   width: calc(100% + 2 * var(--bleed));
   height: calc((var(--rows) + 2) * 1lh);
   margin-inline: calc(var(--bleed) * -1);
@@ -2399,14 +2641,14 @@ footer [data-slot="sentence"] a {
    never stands in for the full family on that family's page. */
 @font-face {
   font-family: "OpenMono Nerd Sample";
-  /* The query changes with the set of icons, so a browser never keeps an older cut of the file. */
-  src: url("/fonts/OpenMonoNerd/OpenMonoNerd-Regular-icons.woff2?v=3") format("woff2");
+  /* The query is a hash of the file's bytes, written here by script/fonts.py: a browser never keeps an older cut. */
+  src: url("/fonts/OpenMonoNerd/OpenMonoNerd-Regular-icons.woff2?v=4ecd695b") format("woff2");
   font-display: swap;
 }
 
 @font-face {
   font-family: "OpenMono Kinky Sample";
-  src: url("/fonts/OpenMonoKinky/OpenMonoKinky-Regular-latin.woff2") format("woff2");
+  src: url("/fonts/OpenMonoKinky/OpenMonoKinky-Regular-latin.woff2?v=90681e97") format("woff2");
   font-display: swap;
 }
 

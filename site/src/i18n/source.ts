@@ -76,6 +76,8 @@ const tree = {
   copy: ui.copy,
   faq: { title: ui.title.faq, ...questions.openmono },
   footer: ui.footer,
+  theme: ui.theme,
+  view: ui.view,
   notFound: ui.notFound,
 }
 

@@ -131,6 +131,9 @@ export default {
   "faq.made.question": "OpenMono'yu kim geliştirdi?",
   "faq.made.answer":
     "[OpenCode](https://opencode.ai) ekibi [Anomaly](https://anoma.ly), eş aralıklı yazı tipi editörü Punch ile geliştirdi. OpenMono, [Iosevka](https://github.com/be5invis/Iosevka) için özel bir derlemedir, yeni bir çizim değildir: harfleri Iosevka'nın kendi şekilleridir. Kullanılan şekiller, aralıkları ve birlikte sunulanlar değişir.\n\n- **Şekiller.** Iosevka, çoğu karakter için çeşitli biçimler sunar. OpenMono; noktalı sıfır, serifli i ve l ve düz kancalı f gibi tutarlı bir görünüm için bu seçeneklerin 92 tanesini sabitler.\n- **Oranlar.** Hücre daha geniştir: Iosevka'nın varsayılanının 500 olduğu Normal genişlikte {{cell}} birimdir. Büyük harf yüksekliği {{capHeight}}, x yüksekliği {{xHeight}}, italik eğimi {{italicAngle}} değerindedir. Beş genişlik {{cell}} ile {{narrowCell}} arasındadır.\n- **Ligatürler.** OpenMono, Iosevka'nın ligatürleri yerine kendi {{ligatures}} ligatürünü içerir. Her biri yazılan karakterlerin hücrelerini korur, katı `===` üç çizgilidir ve `<<` ile `>>` gibi kaydırmalar sade kalır.\n- **Alternatifler.** Iosevka'nın çok sayıdaki karakter çeşidi ve stil seti yerine `cv01` ile `cv04` arasında dört isteğe bağlı harf vardır.\n- **Aksanlar ve noktalar.** Vietnamcadaki gibi iki aksanlı harfler, iki işaret de sığacak şekilde yeniden çizilmiştir. Küçük boyutlarda net kalmaları için aksanlar ağır ağırlıklarda daha hafif, noktalar ise hafif ağırlıklarda daha ağırdır.\n- **Aileler.** OpenMono Nerd, terminaller için {{icons}} simge ekler ve her karakteri bir hücre genişliğine getirir. OpenMono Kinky on bir harfi değiştirir.\n- **Dosyalar.** {{styles}} stilin tümü TTF ve WOFF2 olarak kullanıma hazırdır. Iosevka ile aynı sonucu almak için derleme planını yazıp kendiniz derlemeniz gerekir.\n\nIosevka'yı sunulduğu biçimiyle beğeniyorsanız Iosevka kullanın. OpenMono, aynı lisans kapsamında onun belirli tercihlere dayanan bir yapılandırmasıdır.",
+  "faq.what.question": "OpenMono nedir?",
+  "faq.what.answer":
+    "Açık kaynaklı eş aralıklı yazı tipi: dokuz ağırlık ve beş genişlikte, düz ve italik {{styles}} stil, hücrelerini koruyan {{ligatures}} kod ligatürü. Herkes için ücretsizdir. Anomaly onu OpenCode için geliştirdi.",
   "faq.nerd.question": "OpenMono Nerd nedir?",
   "faq.nerd.answer":
     "Terminaller için OpenMono: {{iconSets}} Nerd Fonts setinden {{icons}} simge, her karakter tek hücre genişliğinde ve {{nerdStyles}} stilde.",
@@ -174,6 +177,16 @@ export default {
   "footer.status": "Durum",
   "footer.rights": "Tüm hakları saklıdır",
   "footer.free": "OpenMono, [SIL Open Font License 1.1]({{license}}) kapsamında ücretsizdir",
+  "theme.label": "Tema ve görünüm",
+  "theme.cycle": "{{theme}} tema. {{next}} temaya geç",
+  "theme.system": "Sistem",
+  "theme.light": "Açık",
+  "theme.dark": "Koyu",
+  "view.markdown": "Bu sayfayı Markdown olarak görüntüle",
+  "view.person": "Bu sayfayı insan olarak görüntüle",
+  "view.home": "Ana sayfa",
+  "view.copy": "Markdown olarak kopyala",
+  "view.english": "Bu belge yalnızca İngilizce olarak mevcuttur.",
   "notFound.title": "Sayfa bulunamadı",
   "notFound.text": "Bu adreste sayfa yok. [OpenMono]({{home}}) tek sayfadır.",
   "weights.sample.1": "Kutuda dur. Kıpırdama.",

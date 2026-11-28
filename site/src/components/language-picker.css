@@ -41,10 +41,30 @@
 }
 
 /* The arrow takes the name's colour, so it follows its hover, pressed and open states, and turns over at once
-   when the list opens. It always shows: with no label before it, the arrow is what says this row is a select. */
+   when the list opens. As on opencode.ai, it shows only on hover, on keyboard focus or while the list is open, and
+   always on touch screens, which have no hover. */
 [data-component="language-picker"] [data-slot="chevron"] {
   flex: none;
   color: inherit;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-component="language-picker"] [data-slot="trigger"]:hover [data-slot="chevron"] {
+    opacity: 1;
+  }
+}
+
+[data-component="language-picker"] [data-slot="trigger"]:focus-visible [data-slot="chevron"],
+[data-component="language-picker"] [aria-expanded="true"] [data-slot="chevron"] {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse) {
+  [data-component="language-picker"] [data-slot="chevron"] {
+    opacity: 1;
+  }
 }
 
 [data-component="language-picker"] [aria-expanded="true"] [data-slot="chevron"] {

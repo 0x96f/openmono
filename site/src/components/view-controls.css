@@ -1,0 +1,99 @@
+/* The footer's two switches (view-controls.tsx), as opencode.ai's "cycle" theme controls (its site.css,
+   theme-toggle): the theme and the Markdown view, two icons side by side in one bordered group, in the footer's own
+   greys. The border is the one exception to the page's rule of no divider lines. The group's left border is on the
+   edge of the links above it. */
+
+/* One empty row between the language and the group: the group sits where the link after the next would be. */
+footer li[data-slot="controls"] {
+  margin-top: calc(1lh + 0.875rem);
+}
+
+[data-component="view-controls"] {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  /* The group is taller than a line of the list; it is centred on its row, which keeps a line's height. */
+  margin-block: calc((1lh - 1.75rem - 2px) / 2);
+  vertical-align: top;
+}
+
+[data-component="view-controls"] :is(button, a) {
+  display: grid;
+  place-items: center;
+  gap: 0;
+  width: 2rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-weak);
+  cursor: default;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+/* The line between the two takes 1px of the second one's width; the matching padding keeps its 14px icon centred
+   on whole pixels. */
+[data-component="view-controls"] :is(button, a) + :is(button, a) {
+  border-inline-start: 1px solid var(--border);
+  padding-inline-end: 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-component="view-controls"] :is(button, a):hover {
+    color: var(--text-strong);
+  }
+}
+
+[data-component="view-controls"] :is(button, a):active {
+  color: var(--text-strong);
+}
+
+/* The view's switch while the page shows as Markdown. */
+[data-component="view-controls"] :is(button, a):is([aria-pressed="true"], [data-active]) {
+  background: var(--bg-weak);
+  color: var(--text-strong);
+}
+
+/* The focus ring over the group's border and the line between the two. */
+[data-component="view-controls"] :is(button, a):focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+/* The theme's three icons lie on one another; the one for the theme on <html> shows (with no data-theme, the
+   system's), so the right icon is there from the first paint, and a change cross-fades. */
+[data-component="view-controls"] [data-slot="icon"] {
+  grid-area: 1 / 1;
+  display: grid;
+  opacity: 0;
+}
+
+:root:not([data-theme]) [data-component="view-controls"] [data-icon="system"],
+:root[data-theme="light"] [data-component="view-controls"] [data-icon="light"],
+:root[data-theme="dark"] [data-component="view-controls"] [data-icon="dark"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-component="view-controls"] [data-slot="icon"] {
+    transition: opacity 150ms ease;
+  }
+}
+
+/* Phones: 44px targets, as opencode.ai's, on the column's 44px rows, with one empty row above. */
+@media (max-width: 40rem) {
+  footer li[data-slot="controls"] {
+    margin-top: 2.75rem;
+  }
+
+  [data-component="view-controls"] {
+    margin-block: -1px;
+  }
+
+  [data-component="view-controls"] :is(button, a) {
+    width: 2.75rem;
+    height: 2.75rem;
+    min-height: 0;
+  }
+}

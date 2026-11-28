@@ -32,7 +32,13 @@ export const styles = weights.length * widths.length * 2
 export const metrics = { capHeight: 690, xHeight: 520, descender: -220, italicAngle: "11.8°" }
 
 /** Characters in every style of OpenMono and OpenMono Kinky, and of OpenMono Nerd with its icons. */
-export const characters = { openmono: 3526, nerd: 14428 }
+export const characters = { openmono: 3527, nerd: 14429 }
+
+/**
+ * The OpenCode logo, a character of every style of the three families since 1.001: one colour, the text's, one cell
+ * wide and as tall as a capital. It is in a private-use plane, so it has no name of its own.
+ */
+export const logo = "\u{10C0DE}"
 
 /** The 55 ligatures as typed, in the README's groups. All are in `calt`. */
 export const ligatureGroups = [
@@ -130,5 +136,5 @@ export const names = {
   kinky: ["OpenMono Kinky", ...widths.slice(1).map(([width]) => `OpenMono Kinky ${width}`)],
 }
 
-/** A count as the pages write it: 3,526. */
+/** A count as the pages write it: 3,527. */
 export const count = (value: number) => value.toLocaleString("en-US")

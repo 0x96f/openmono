@@ -259,6 +259,9 @@ export default {
   "faq.made.question": "Qui a créé OpenMono ?",
   "faq.made.answer":
     "[Anomaly](https://anoma.ly), l'équipe derrière [OpenCode](https://opencode.ai), avec Punch, son éditeur de caractères pour polices monospace. OpenMono est une version personnalisée d'[Iosevka](https://github.com/be5invis/Iosevka), pas un nouveau dessin : ses lettres reprennent les formes d'Iosevka. Ce qui change, ce sont les formes utilisées, leur espacement et les éléments livrés avec elles.\n\n- **Formes.** Iosevka propose plusieurs formes pour la plupart des caractères. OpenMono fixe 92 de ces choix pour une apparence cohérente, comme un zéro pointé, des i et l avec empattements et un f au crochet plat.\n- **Proportions.** La cellule est plus large : {{cell}} unités en largeur Normal, contre 500 par défaut dans Iosevka. La hauteur de capitale est de {{capHeight}}, la hauteur d'x de {{xHeight}} et l'italique s'incline de {{italicAngle}}. Cinq largeurs vont de {{cell}} à {{narrowCell}}.\n- **Ligatures.** OpenMono possède son propre jeu de {{ligatures}}, à la place de celui d'Iosevka. Chacune conserve les cellules des caractères saisis, le strict `===` comporte trois lignes et les décalages comme `<<` et `>>` restent simples.\n- **Variantes.** Quatre lettres facultatives, de `cv01` à `cv04`, remplacent les nombreuses variantes de caractères et jeux stylistiques d'Iosevka.\n- **Accents et points.** Les lettres avec deux accents, comme en vietnamien, sont redessinées pour que les deux signes tiennent. Les accents sont plus légers dans les graisses fortes et les points plus épais dans les graisses légères, pour rester nets en petite taille.\n- **Familles.** OpenMono Nerd ajoute {{icons}} icônes et donne une cellule de large à chaque caractère, pour les terminaux. OpenMono Kinky modifie onze lettres.\n- **Fichiers.** Les {{styles}} styles sont prêts à l'emploi, aux formats TTF et WOFF2. Pour obtenir le même résultat avec Iosevka, il faudrait écrire le plan de compilation et la compiler soi-même.\n\nSi Iosevka vous convient telle quelle, utilisez Iosevka. OpenMono en est une configuration aux choix affirmés, sous la même licence.",
+  "faq.what.question": "Qu'est-ce qu'OpenMono ?",
+  "faq.what.answer":
+    "La police mono open source : {{styles}} styles en neuf graisses et cinq largeurs, romain et italique, avec {{ligatures}} ligatures de code qui conservent leurs cellules. Elle est gratuite pour tous. Anomaly l'a créée pour OpenCode.",
   "faq.nerd.question": "Qu'est-ce qu'OpenMono Nerd ?",
   "faq.nerd.answer":
     "OpenMono pour les terminaux : {{icons}} icônes issues de {{iconSets}} jeux Nerd Fonts, chaque caractère sur une cellule, dans {{nerdStyles}} styles.",
@@ -302,6 +305,16 @@ export default {
   "footer.status": "Statut",
   "footer.rights": "Tous droits réservés",
   "footer.free": "OpenMono est gratuite sous la [SIL Open Font License 1.1]({{license}})",
+  "theme.label": "Thème et affichage",
+  "theme.cycle": "Thème {{theme}}. Passer au thème {{next}}",
+  "theme.system": "Système",
+  "theme.light": "Clair",
+  "theme.dark": "Sombre",
+  "view.markdown": "Voir cette page en Markdown",
+  "view.person": "Voir cette page en tant que personne",
+  "view.home": "Accueil",
+  "view.copy": "Copier en Markdown",
+  "view.english": "Ce document n’est disponible qu’en anglais.",
   "notFound.title": "Page introuvable",
   "notFound.text": "Aucune page à cette adresse. [OpenMono]({{home}}) tient sur une page.",
 } satisfies Translation

@@ -78,6 +78,24 @@ export const ui = {
     rights: "All rights reserved",
     free: "OpenMono is free under the [SIL Open Font License 1.1]({{license}})",
   },
+  // The footer's two switches (components/view-controls.tsx), named for a screen reader as opencode.ai names its
+  // own, so the translations are its translations.
+  theme: {
+    label: "Theme and view",
+    cycle: "{{theme}} theme. Switch to {{next}}",
+    system: "System",
+    light: "Light",
+    dark: "Dark",
+  },
+  view: {
+    markdown: "View this page as Markdown",
+    person: "View this page as a person",
+    // The Markdown view's bar: the way back, the button that copies the text, and the note on a page that is not
+    // in English (the Markdown is).
+    home: "Home",
+    copy: "Copy as Markdown",
+    english: "This document is available in English only.",
+  },
   notFound: {
     title: "Page not found",
     text: "This address has no page. [OpenMono]({{home}}) is one page.",

@@ -9,7 +9,7 @@ import { screensFor } from "~/components/screens"
 import { Install } from "~/components/install"
 import { WeightRows, WidthRows } from "~/components/rows"
 import { Rich } from "~/components/rich"
-import { alternates, kinky, ligatureGrid, scripts, symbols, weights, widths } from "~/content/facts"
+import { alternates, kinky, ligatureGrid, logo, scripts, symbols, weights, widths } from "~/content/facts"
 import { questions } from "~/content/faq"
 import { platforms, type Platform } from "~/content/install"
 import { copy, samples } from "~/content/pages"
@@ -242,12 +242,10 @@ function Characters() {
           <For each={symbols.flatMap(([, glyphs]) => [...glyphs]).slice(0, -1)}>
             {(glyph) => <span title={codePoint(glyph)}>{glyph}</span>}
           </For>
-          {/* The last cell is OpenCode's logo, drawn as tall as a capital, until the fonts carry it. */}
-          <span role="img" aria-label={t("characters.logo")} title={t("characters.logo")}>
-            <svg viewBox="0 0 240 300" aria-hidden="true">
-              <path d="M180 240H60V120H180V240Z" fill-opacity="0.24" />
-              <path d="M180 60H60V240H180V60ZM240 300H0V0H240V300Z" />
-            </svg>
+          {/* The last cell is OpenCode's logo, a character of the fonts since 1.001: set in the font like the
+              others, with its code point as the title. A private-use character has no name, so the cell has one. */}
+          <span role="img" aria-label={t("characters.logo")} title={codePoint(logo)}>
+            {logo}
           </span>
         </div>
       </div>

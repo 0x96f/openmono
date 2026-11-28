@@ -2,7 +2,7 @@ import { createSignal, For, Index, type JSX, onCleanup, onMount, Show } from "so
 import { useI18n } from "~/components/i18n"
 import { Motion } from "~/components/motion"
 import { downloadUrl, fontName } from "~/lib/download"
-import { cols, fit, type Input, type Node, parse, plain, rows, type Screen, width } from "~/components/screens"
+import { cols, fit, type Input, type LayoutName, layoutNames, type Node, parse, plain, rows, type Screen, width } from "~/components/screens"
 
 /**
  * "In use": a row of tabs over one terminal pane, each tab a screen drawn in text (screens.tsx). The tabs follow the
@@ -10,23 +10,23 @@ import { cols, fit, type Input, type Node, parse, plain, rows, type Screen, widt
  * in from the left, one after the other, unless the reader asks for reduced motion. A screen with an input can be
  * typed into (Pane).
  *
- * Every screen comes in two layouts with one column count each, so the text is one size across the tabs: 88 columns,
- * and 40 for phones. Both are in the page's HTML and a container query shows one (app.css), so the right one is
- * there before the first paint; each keeps its own state.
+ * Every screen comes in four layouts with one column count each (screens.tsx, `layouts`), so the text is one size
+ * across the tabs: 112 columns, 88, and the phone's content on 60 and on 40. All are in the page's HTML and a
+ * container query shows one (app.css), so the right one is there before the first paint; each keeps its own state.
  */
-export function Examples(props: { id: string; title: string; screens: { wide: Screen[]; compact: Screen[] } }) {
+export function Examples(props: { id: string; title: string; screens: Record<LayoutName, Screen[]> }) {
   const { t } = useI18n()
   const [selected, setSelected] = createSignal(0)
   const [opened, setOpened] = createSignal(false)
   const tabs: HTMLButtonElement[] = []
-  const focus: Record<"wide" | "compact", (() => void) | undefined> = { wide: undefined, compact: undefined }
-  const layouts: Record<"wide" | "compact", HTMLDivElement | undefined> = { wide: undefined, compact: undefined }
+  const focus: Partial<Record<LayoutName, () => void>> = {}
+  const layouts: Partial<Record<LayoutName, HTMLDivElement>> = {}
   let list: HTMLDivElement | undefined
   const count = () => props.screens.wide.length
   // Into the layout on show.
   const focusPane = () => {
-    const shown = layouts.compact && getComputedStyle(layouts.compact).display !== "none" ? "compact" : "wide"
-    focus[shown]?.()
+    const shown = layoutNames.find((name) => layouts[name] && getComputedStyle(layouts[name]).display !== "none")
+    if (shown) focus[shown]?.()
   }
   const open = (index: number, focusTab = true) => {
     const next = (index + count()) % count()
@@ -81,7 +81,7 @@ export function Examples(props: { id: string; title: string; screens: { wide: Sc
     onCleanup(() => observer.disconnect())
   })
 
-  const panes = (layout: "wide" | "compact") => {
+  const panes = (layout: LayoutName) => {
     const id = `${props.id}-pane-${layout}`
     return (
       <div ref={(element) => (layouts[layout] = element)} class="examples-layout" data-layout={layout}>
@@ -132,7 +132,7 @@ export function Examples(props: { id: string; title: string; screens: { wide: Sc
                 type="button"
                 role="tab"
                 aria-selected={selected() === index() ? "true" : "false"}
-                aria-controls={`${props.id}-pane-wide ${props.id}-pane-compact`}
+                aria-controls={layoutNames.map((name) => `${props.id}-pane-${name}`).join(" ")}
                 tabindex={selected() === index() ? 0 : -1}
                 onClick={() => {
                   // A click, or Enter or Space on the tab, opens it and puts the caret in its screen. The arrow keys
@@ -146,8 +146,7 @@ export function Examples(props: { id: string; title: string; screens: { wide: Sc
             )}
           </For>
         </div>
-        {panes("wide")}
-        {panes("compact")}
+        <For each={layoutNames}>{(name) => panes(name)}</For>
       </div>
     </section>
   )

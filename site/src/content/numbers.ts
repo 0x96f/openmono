@@ -2,7 +2,7 @@ import { alternates, characters, kinky, ligatures, metrics, nerd, styles, weight
 
 /**
  * The numbers the copy names. A number in the copy is never typed: `${n.styles} styles` writes "{{styles}} styles",
- * and each language fills the placeholder from the facts, in its own number format (3,526 in English, 3.526 in
+ * and each language fills the placeholder from the facts, in its own number format (3,527 in English, 3.527 in
  * German). The translations (src/i18n/locales) use the same placeholders.
  */
 const facts = {

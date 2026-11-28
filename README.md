@@ -191,7 +191,7 @@ font-feature = cv04
 
 Each style is one file. There are 90 in each family: 9 weights × 5 widths
 × upright and italic. The italic has an angle of 11.8°. Each style has
-3,526 characters: Latin (with Vietnamese and IPA), Greek, Cyrillic, Armenian,
+3,527 characters: Latin (with Vietnamese and IPA), Greek, Cyrillic, Armenian,
 punctuation, currency, letterlike symbols, number forms, arrows, math
 operators, technical and keyboard symbols, box drawing, blocks and geometric
 shapes. U+10C0DE draws the OpenCode logo: a one-colour mark, one cell wide,

@@ -167,17 +167,9 @@
 :root[data-d-palette="black and green"] { --ground: #000; --ink: #33e07a; color-scheme: dark; }
 :root[data-d-palette="paper"] { --ground: #f3eee2; --ink: #1c1a17; color-scheme: light; }
 
-:root[data-d-theme="light"] {
-  color-scheme: light;
-}
-
-:root[data-d-theme="dark"] {
-  color-scheme: dark;
-}
-
 :root[data-d-accent="grey"] {
   --accent: var(--text-strong);
-  --accent-inverted: var(--text-inverted);
+  --accent-panel: var(--text-inverted);
 }
 
 [data-d-hero-notes="values"] .hero .notes [data-slot="name"],
