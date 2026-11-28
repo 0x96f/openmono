@@ -20,7 +20,7 @@ Bun.serve({
       const type = types[path.extname(candidate)]
       return new Response(file, type ? { headers: { "Content-Type": type } } : undefined)
     }
-    // As the Worker's "404-page" handling (../../specimen/cloudflare.config.ts): the nearest 404.html above the
+    // As a Worker's "404-page" handling for its assets: the nearest 404.html above the
     // address, with the status 404, so an address under a language gets that language's.
     for (let folder = pathname; folder; ) {
       folder = folder.slice(0, folder.lastIndexOf("/"))

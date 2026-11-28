@@ -111,8 +111,10 @@ describe("the page for an address the site does not have", () => {
     expect(read("vite.config.ts")).toContain("routes: [...LOCALES.map(route), ...LOCALES.map(missing)]")
     // The build's own requests are answered 200, so the files are written; every other request 404.
     expect(read("src/components/not-found.tsx")).toContain('if (event && !event.request.headers.has("x-nitro-prerender")) event.response.status = 404')
-    // The host serves the nearest 404.html above an unknown address.
-    expect(read("../specimen/cloudflare.config.ts")).toContain('assets: { notFoundHandling: "404-page" }')
+    // The host serves the nearest 404.html above an unknown address once the Worker's assets have the "404-page"
+    // handling. That setting changes the deploy target, which is pinned in .github/release/targets, so it is added
+    // there and in specimen/cloudflare.config.ts together; until then an unknown address gets an empty 404.
+    expect(read("../specimen/cloudflare.config.ts")).not.toContain("notFoundHandling")
     const written = files()
     expect(Object.keys(written).some((name) => name.includes("404"))).toBe(false)
     expect(written["sitemap.xml"]).not.toContain("404")
