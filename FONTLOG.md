@@ -85,7 +85,7 @@ OpenMono has 90 styles.
   (with Vietnamese and IPA), Greek (monotonic and polytonic), Cyrillic,
   Armenian, punctuation, currency, letterlike symbols, number forms, arrows,
   math operators, technical and keyboard symbols, box drawing, blocks and
-  geometric shapes.
+  geometric shapes. Punch adds one more: the OpenCode logo (see below).
 
 ### Letters with two accents above
 
@@ -114,6 +114,19 @@ Iosevka's own accents.
 - At the font's own line height (1,250 units), these letters clear the
   descenders of `g j p q y` on the line above. A ring below or a comma below
   on the line above, as in `Ḁ` or `Ș`, can overlap them by up to 15 units.
+
+### The OpenCode logo
+
+U+10C0DE, a private-use character, draws the OpenCode logo in every style of
+OpenMono, OpenMono Kinky and OpenMono Nerd.
+
+- The logo is a 4:5 rectangle with a frame a quarter of its width on every
+  side. At the Normal width it stands on the baseline and is as tall as a
+  capital (552 × 690 units). In the narrower widths it is 92% of the cell
+  wide and centred on half the cap height.
+- It is one cell wide. The drawing is the same in every weight, and it stays
+  upright in the italic styles.
+- It is a one-colour mark, like a letter: it takes the text colour.
 
 ### Known limits
 
@@ -208,6 +221,20 @@ These eleven alternates are its default shapes:
 OpenMono Kinky has the same features as OpenMono, without `cv01` to `cv04`.
 
 ## Version history
+
+### 1.001 (2026-11)
+
+- The OpenCode logo at U+10C0DE, in every style of OpenMono, OpenMono Nerd
+  and OpenMono Kinky: a one-colour mark that takes the text colour, one cell
+  wide and as tall as a capital.
+- In OpenMono Nerd, `✗` (U+2717) is drawn again: two unequal strokes in the
+  weight of `✓`, so that it no longer looks like the letter `X`.
+- In OpenMono Nerd, `⚠` (U+26A0) is as tall as a capital, so that it is the
+  same size as `✓` and the other status marks.
+- U+055F (Armenian abbreviation mark) is one cell wide in every family. In
+  1.000 it was a zero-width mark over the letter before it, so in a terminal
+  the next character overlapped it.
+- Every other character draws as in 1.000.
 
 ### 1.000 (2026-11)
 
