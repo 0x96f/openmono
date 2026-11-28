@@ -4,7 +4,7 @@ import path from "node:path"
 import { defineConfig, type PluginOption } from "vite"
 import { solidStart } from "@solidjs/start/config"
 import { nitro } from "nitro/vite"
-import { LOCALES, route } from "./src/lib/language"
+import { LOCALES, missing, route } from "./src/lib/language"
 
 /**
  * The Markdown pages, llms.txt and robots.txt that script/agents.ts writes into public/, in dev: written again when
@@ -42,8 +42,12 @@ export default defineConfig({
       // One page for each language: `/` in English, `/de` and the others each in their own (src/lib/language.ts).
       // A language's page is written as `de.html`, not `de/index.html`, so it is served at `/de`, its canonical
       // address, without a redirect to `/de/`.
+      // Then the page for an address the site does not have (src/routes/[...404].tsx), once in each language:
+      // 404.html in English, and de/404.html and the others each in their own. The host serves the nearest 404.html
+      // above an unknown address, with the status 404 (../specimen/cloudflare.config.ts), so an address under a
+      // language gets that language's.
       prerender: {
-        routes: LOCALES.map(route),
+        routes: [...LOCALES.map(route), ...LOCALES.map(missing)],
         autoSubfolderIndex: false,
       },
     }),

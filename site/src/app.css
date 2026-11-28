@@ -814,6 +814,170 @@ section {
   stroke: var(--border-strong);
 }
 
+/* The page for an address the site does not have (not-found.tsx): one line of text, then 404 as three missing
+   characters, the empty box a font draws for a character it does not have, on the hero's metric lines with the
+   hero's notes. The line starts a little under the top bar, and the boxes follow it; the section is as tall as the
+   first screen, the window under the top bar, so the footer follows that, as on the page. */
+
+.hero.missing {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 75px);
+  padding-block: clamp(2.5rem, 6vw, 5rem) clamp(1.5rem, 5vw, 4rem);
+}
+
+/* What happened and the way home, on one line in the page's centre, above the boxes and clear of the cap line and
+   its note: two short sentences in one size, the second a link, a space apart. Where the two do not fit on one
+   line, the second goes under the first. */
+.missing-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1ch;
+  margin-bottom: clamp(1rem, 3vw, 2rem);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  text-align: center;
+}
+
+.missing-line a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+/* The band is the page's whole column, so the three boxes stand in the page's centre and the notes end where the
+   hero's do. --room is the room the notes need, as the hero's name leaves it: the longest note beside a box in the
+   page's language (--note-cells, not-found.tsx; 11px cells) and a gap, less the window's margin where the notes sit
+   out in it. The drawing leaves it on both sides, so the last box never runs into a note. */
+:root[data-family="openmono"] .hero.missing .name {
+  --room: max(0px, var(--note-cells, 14) * 0.6 * 11px + 1.25rem - max(0px, (100vw - var(--page-max)) / 2));
+  --notes: 0px;
+  width: 100%;
+}
+
+/* The values alone, as on the hero (its --note). */
+@container (max-width: 900px) {
+  :root[data-family="openmono"] .hero.missing .name {
+    --room: max(0px, var(--note) - max(0px, (100vw - var(--page-max)) / 2));
+  }
+}
+
+@container (max-width: 560px) {
+  :root[data-family="openmono"] .hero.missing .name {
+    --room: 0px;
+  }
+}
+
+.hero.missing svg {
+  width: min(100% - 2 * var(--room), 56rem);
+  margin-inline: auto;
+}
+
+/* The box stays, in the text's colour. No ring round a focused box: its digit draws. */
+.missing .tofu {
+  outline: none;
+}
+
+.missing [data-slot="box"] {
+  fill: none;
+  stroke: var(--text-strong);
+  stroke-width: 22;
+}
+
+.missing [data-slot="hit"] {
+  fill: transparent;
+}
+
+/* The digit behind the box, in the hero's type-design view (the .glyph-view styles): its outline, its fill and its
+   points. Here it is a group inside the drawing, hidden part by part until its box is pointed at. */
+.missing .glyph-view {
+  opacity: 1;
+  transition: none;
+}
+
+.missing .glyph-view [data-slot="fill"] {
+  fill: color-mix(in srgb, var(--blue) 7%, transparent);
+  fill-rule: evenodd;
+  opacity: 0;
+}
+
+/* The outline draws along its length, so its stroke is in the drawing's units: --px is one screen pixel in them
+   (not-found.tsx; 2 at the drawing's full size, before the script has run). Each contour is 1 long to its dashes. */
+.missing .glyph-view [data-layer="outline"] path {
+  vector-effect: none;
+  stroke-width: calc(1.25 * var(--px, 2));
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.missing .glyph-view [data-layer="points"] {
+  opacity: 0;
+}
+
+/* Pointing at a box, moving to it with the keyboard or touching it draws its digit: each contour's outline runs
+   round from its start, then the fill and the points come in. A digit that is drawn stays (data-on, not-found.tsx),
+   so pointing at it again changes nothing. The pointer and the focus draw it too before the page's script has
+   loaded; there it lasts while they are on the box. */
+.missing .tofu:is(:focus-visible, [data-on]) [data-layer="outline"] path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 900ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.missing .tofu:is(:focus-visible, [data-on]) [data-slot="fill"] {
+  opacity: 1;
+  transition: opacity 250ms ease 750ms;
+}
+
+.missing .tofu:is(:focus-visible, [data-on]) [data-layer="points"] {
+  opacity: 1;
+  transition: opacity 200ms ease 850ms;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .missing .tofu:hover [data-layer="outline"] path {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 900ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .missing .tofu:hover [data-slot="fill"] {
+    opacity: 1;
+    transition: opacity 250ms ease 750ms;
+  }
+
+  .missing .tofu:hover [data-layer="points"] {
+    opacity: 1;
+    transition: opacity 200ms ease 850ms;
+  }
+}
+
+/* With reduced motion the digit is there at once. */
+@media (prefers-reduced-motion: reduce) {
+  .missing .tofu :is([data-layer="outline"] path, [data-slot="fill"], [data-layer="points"]) {
+    transition: none !important;
+  }
+}
+
+@media (max-width: 40rem) {
+  /* The top bar is 56px on a phone, under the notch. */
+  .hero.missing {
+    min-height: calc(100dvh - 3.5rem - env(safe-area-inset-top, 0px));
+  }
+
+  /* The boxes are small here: smaller points, as the Letters panel draws a small letter's. */
+  .missing .glyph-view [data-slot="on"] {
+    stroke-width: 3.5;
+  }
+
+  .missing .glyph-view [data-slot="off"] {
+    stroke-width: 4.5;
+  }
+
+  .missing .glyph-view [data-slot="off-hole"] {
+    stroke-width: 2.5;
+  }
+}
+
 .lead {
   display: flex;
   flex-wrap: wrap;
@@ -1374,9 +1538,14 @@ section {
   transition: none;
 }
 
-/* The panel is dark in both themes, so the drawing and its combs take the dark theme's blue. */
-.preview .pinned-view {
+/* The panel is dark in both themes, so the drawing and its combs take the dark theme's blue, and so does the
+   pinned letter's cell in the grid. */
+.preview .pinned-view,
+.letter-grid {
   --blue: #5b9dff;
+}
+
+.preview .pinned-view {
   --comb: var(--blue);
 }
 
@@ -1427,15 +1596,17 @@ section {
   outline-offset: -2px;
 }
 
-/* The letter in the preview has no fill of its own: a cell is tinted only under the pointer (the cells' shared
-   hover) and, stronger, when it is pinned. */
+/* The letter in the preview has no fill of its own: a cell is tinted only under the pointer and when it is pinned.
+   The pinned cell matches the drawing beside it: the cell's faint blue fill, and the letter in the outline's blue.
+   It keeps that under the pointer. */
 .letter-grid > span {
   position: relative;
   cursor: pointer;
 }
 
-.letter-grid > span[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--text-inverted) 20%, var(--bg-strong));
+.cells.letter-grid > span[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--blue) 7%, transparent);
+  color: var(--blue);
 }
 
 @media (max-width: 60rem) {
@@ -2352,8 +2523,9 @@ footer [data-slot="sentence"] a {
   background: var(--s-bg);
   color: var(--s-fg);
   color-scheme: dark;
+  --line: round(down, var(--cell) / 0.6 * 1.25, 1px);
   font-size: calc(var(--cell) / 0.6);
-  line-height: round(down, var(--cell) / 0.6 * 1.25, 1px);
+  line-height: var(--line);
   scrollbar-width: none;
 }
 
@@ -2377,7 +2549,9 @@ footer [data-slot="sentence"] a {
   white-space: pre;
 }
 
-/* The field the visitor types into: on the pane, out of sight. 16px so a phone doesn't zoom in on focus. */
+/* The field the visitor types into: on the pane, out of sight, at the start of the row it writes (examples.tsx).
+   A browser scrolls a focused field into view at each key, so a field left at the top would pull a pane that has
+   scrolled down back up. 16px so a phone doesn't zoom in on focus. */
 .screen-field {
   position: absolute;
   top: 0;

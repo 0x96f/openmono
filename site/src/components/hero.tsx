@@ -4,12 +4,34 @@ import { Copy } from "~/design/copy"
 import { Glyphs } from "./glyphs"
 
 // The metric lines, in font units (y down), and their notes.
-const metrics = [
+export const metrics = [
   ["cap", -690, "metric.capHeight", "690"],
   ["x", -520, "metric.xHeight", "520"],
   ["base", 0, "metric.baseline", "0"],
   ["desc", 220, "metric.descender", "−220"],
 ] as const
+
+/** The metric lines, across the window: inside an SVG whose units are the font's, y down. */
+export function MetricLines() {
+  return <For each={metrics}>{([key, y]) => <line class={key} x1="-20000" x2="40000" y1={y} y2={y} />}</For>
+}
+
+/** Each line's note, its name and its value in units, on its line at the end of the page (app.css, `.hero .notes`). */
+export function MetricNotes() {
+  const { t } = useI18n()
+  return (
+    <span class="notes" aria-hidden="true">
+      <For each={metrics}>
+        {([key, y, name, value]) => (
+          <span data-line={key} style={{ top: `${((y + 760) / 1000) * 100}%` }}>
+            <span data-slot="name">{t(name)} </span>
+            {value}
+          </span>
+        )}
+      </For>
+    </span>
+  )
+}
 
 /**
  * The family's name on its metric lines (cap height, x-height, baseline, descender), each line's note just after the
@@ -48,24 +70,13 @@ export function Hero(props: { name: string; label?: string; about?: [JSX.Element
       >
         <h1 id="name" class="name" data-hover={hover() ? "" : undefined} ref={name}>
           <svg viewBox={`0 -760 ${props.width} 1000`} role="img" aria-label={props.label ?? props.name}>
-            <For each={metrics}>
-              {([key, y]) => <line class={key} x1="-20000" x2="40000" y1={y} y2={y} />}
-            </For>
+            <MetricLines />
             <text x="-77" y="0" font-size="1000">
               {props.name}
             </text>
           </svg>
           <Glyphs family="openmono" width={props.width} load={load()} active={active()} />
-          <span class="notes" aria-hidden="true">
-            <For each={metrics}>
-              {([key, y, name, value]) => (
-                <span data-line={key} style={{ top: `${((y + 760) / 1000) * 100}%` }}>
-                  <span data-slot="name">{t(name)} </span>
-                  {value}
-                </span>
-              )}
-            </For>
-          </span>
+          <MetricNotes />
         </h1>
       </div>
       <Show

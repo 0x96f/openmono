@@ -67,8 +67,18 @@ export function parseLocale(value: unknown): Locale | undefined {
 /** The language of an address: `/de` and `/de/` are German, anything else English. */
 export const fromPathname = (pathname: string) => parseLocale(pathname.split("/")[1]) ?? "en"
 
+/** The language of a document's `lang`: its tag's, or English. */
+export const fromTag = (value: string): Locale => LOCALES.find((locale) => TAG[locale] === value) ?? "en"
+
 /** The page's address in a language, from the root. */
 export const route = (locale: Locale) => (locale === "en" ? "/" : `/${locale}`)
+
+/**
+ * Where the build writes a language's page for an address the site does not have: `/404` (404.html) in English,
+ * `/de/404` (de/404.html) in German. A host that serves the nearest 404.html answers every unknown address under
+ * `/de/` with the German one.
+ */
+export const missing = (locale: Locale) => (locale === "en" ? "/404" : `/${locale}/404`)
 
 export const label = (locale: Locale) => LABEL[locale]
 

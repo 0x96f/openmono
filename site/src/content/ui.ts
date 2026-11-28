@@ -96,9 +96,11 @@ export const ui = {
     copy: "Copy as Markdown",
     english: "This document is available in English only.",
   },
+  // The page for an address the site does not have (components/not-found.tsx): what happened, and the link to the
+  // page in the reader's language.
   notFound: {
     title: "Page not found",
-    text: "This address has no page. [OpenMono]({{home}}) is one page.",
+    home: "Go home",
   },
   // What the Letters grid calls each character: under the preview, and for a screen reader.
   glyph: {

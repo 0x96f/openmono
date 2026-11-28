@@ -9,7 +9,7 @@ export const site = {
   origin: "https://openmono.com",
   repo: "https://github.com/anomalyco/openmono",
   release: "https://github.com/anomalyco/openmono/releases/latest",
-  license: "https://github.com/anomalyco/openmono/blob/main/OFL.txt",
+  license: "https://github.com/anomalyco/openmono/blob/HEAD/OFL.txt",
 }
 
 /**

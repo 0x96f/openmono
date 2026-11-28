@@ -8,7 +8,8 @@ import { inks, nerdShapes, shapes } from "~/components/motion-glyphs"
 /**
  * "Motion": OpenCode's mark as a solid, drawn in OpenMono on the cell grid, that the visitor turns by dragging it or
  * with the arrow keys. Nothing moves without input: it rests, still, in a near-front three-quarter view; a drag turns
- * it and lets it coast to a stop where it is; R or a double-click eases it back.
+ * it and lets it coast to a stop where it is; a pinch on a trackpad makes it larger or smaller; R or a double-click
+ * eases it back.
  *
  * The mark (services/site/src/asset/brand/opencode-logo-light.svg, 240 by 300) is five boxes: the frame's four bars,
  * 70 deep, and the lower inner square, a thinner slab set back from both faces. Each cell is sampled 2 by 3, each
@@ -34,6 +35,8 @@ export function Motion(props: { screen: Screen; id: string; tab: string; ready?:
     spin: [0, 0],
     from: [...rest],
     easing: -1,
+    zoom: 1,
+    zoomFrom: 1,
     axes: true,
     mode: 0,
     dragging: false,
@@ -66,7 +69,7 @@ export function Motion(props: { screen: Screen; id: string; tab: string; ready?:
   const draw = () => {
     setStyle(styles[state.mode] ?? "shades")
     const out = palette.map(() => Array.from({ length: height }, () => Array<string>(width).fill(" ")))
-    render(width, height, matrix(state.turn), state.axes, styles[state.mode] ?? "shades", nerd, out)
+    render(width, height, matrix(state.turn), state.zoom, state.axes, styles[state.mode] ?? "shades", nerd, out)
     out.forEach((layer, index) =>
       layer.forEach((row, y) => {
         const text = layers[index]?.[y]
@@ -112,6 +115,7 @@ export function Motion(props: { screen: Screen; id: string; tab: string; ready?:
         state.easing = Math.min(1, state.easing + step / 0.45)
         const k = 1 - (1 - state.easing) ** 3
         state.turn = slerp(state.from, rest, k)
+        state.zoom = state.zoomFrom + (1 - state.zoomFrom) * k
         if (state.easing >= 1) state.easing = -1
       }
       if (state.easing < 0 && !state.dragging) {
@@ -157,10 +161,12 @@ export function Motion(props: { screen: Screen; id: string; tab: string; ready?:
     state.spin = [0, 0]
     if (reducedMotion()) {
       state.turn = [...rest]
+      state.zoom = 1
       state.easing = -1
       return wake()
     }
     state.from = [...state.turn]
+    state.zoomFrom = state.zoom
     state.easing = 0
     wake()
   }
@@ -201,6 +207,36 @@ export function Motion(props: { screen: Screen; id: string; tab: string; ready?:
     pane?.toggleAttribute("data-dragging", false)
     wake()
   }
+  // A pinch on a trackpad: Chrome and Firefox send it as a wheel with the Control key set, Safari as its own gesture
+  // events with the scale since the pinch began. Both are stopped here, or the browser would zoom the whole page.
+  // A wheel without it scrolls the page, as before. The size is drawn once a frame.
+  let pinch = 1
+  let zooming = 0
+  const zoomTo = (value: number) => {
+    state.zoom = Math.max(0.4, Math.min(3, value))
+    state.easing = -1
+    if (zooming) return
+    zooming = requestAnimationFrame(() => {
+      zooming = 0
+      wake()
+    })
+  }
+  const wheel = (event: WheelEvent) => {
+    if (!event.ctrlKey) return
+    event.preventDefault()
+    zoomTo(state.zoom * Math.exp(-event.deltaY * 0.01))
+  }
+  const gesture = (event: Event) => {
+    event.preventDefault()
+    if (event.type === "gesturestart") pinch = state.zoom
+    if ("scale" in event && typeof event.scale === "number") zoomTo(pinch * event.scale)
+  }
+  onMount(() => {
+    pane?.addEventListener("gesturestart", gesture)
+    pane?.addEventListener("gesturechange", gesture)
+    onCleanup(() => cancelAnimationFrame(zooming))
+  })
+
   const key = (event: KeyboardEvent) => {
     event.stopPropagation()
     if (event.metaKey || event.ctrlKey || event.altKey) return
@@ -242,6 +278,7 @@ export function Motion(props: { screen: Screen; id: string; tab: string; ready?:
       onPointerUp={up}
       onPointerCancel={up}
       onDblClick={reset}
+      on:wheel={wheel}
       on:keydown={key}
     >
       <span class="visually-hidden">
@@ -358,12 +395,14 @@ function render(
   width: number,
   height: number,
   m: number[],
+  zoom: number,
   showAxes: boolean,
   mode: Mode,
   nerd: boolean,
   out: string[][][],
 ) {
-  const unit = fit.unit
+  // The mark's units to an em: fewer when it is drawn larger.
+  const unit = fit.unit / zoom
   // The sideways offset that puts the front's outer edge on a cell edge at rest.
   const column = fit.outer / (0.6 * unit) + width / 2
   const nudge = (Math.round(column) - column) * 0.6 * unit

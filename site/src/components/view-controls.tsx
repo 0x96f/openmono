@@ -8,9 +8,10 @@ import { loadMarkdown, markdown, toggleMarkdown } from "~/lib/view"
  * The footer's two switches, after opencode.ai's "cycle" controls (its component/site/site-controls.tsx): the theme,
  * one button that goes from the system's to light to dark, and the view, a robot that shows the page as its
  * Markdown and, in that view, a person that leads back. The view's switch is a real link to the page's Markdown, so
- * a middle click or "Open in new tab" opens the file.
+ * a middle click or "Open in new tab" opens the file. Without `markdown` there is only the theme: the page for an
+ * address the site does not have has no Markdown.
  */
-export function ViewControls() {
+export function ViewControls(props: { markdown?: boolean }) {
   const { t } = useI18n()
   // The server knows no choice, so the label starts as the system's and takes the saved one in the browser. The
   // icon on show follows <html data-theme> (view-controls.css), which is set before the first paint.
@@ -39,24 +40,26 @@ export function ViewControls() {
           )}
         </For>
       </button>
-      <a
-        href={markdownPath}
-        data-slot="view"
-        aria-label={markdown() ? t("view.person") : t("view.markdown")}
-        data-active={markdown() ? "" : undefined}
-        onPointerEnter={prefetch}
-        onFocus={prefetch}
-        onClick={(event) => {
-          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-          event.preventDefault()
-          toggleMarkdown(true)
-        }}
-      >
-        {/* In the Markdown view the switch offers the way back: a person instead of the robot. */}
-        <Show when={markdown()} fallback={<AgentIcon />}>
-          <PersonIcon />
-        </Show>
-      </a>
+      <Show when={props.markdown !== false}>
+        <a
+          href={markdownPath}
+          data-slot="view"
+          aria-label={markdown() ? t("view.person") : t("view.markdown")}
+          data-active={markdown() ? "" : undefined}
+          onPointerEnter={prefetch}
+          onFocus={prefetch}
+          onClick={(event) => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+            event.preventDefault()
+            toggleMarkdown(true)
+          }}
+        >
+          {/* In the Markdown view the switch offers the way back: a person instead of the robot. */}
+          <Show when={markdown()} fallback={<AgentIcon />}>
+            <PersonIcon />
+          </Show>
+        </a>
+      </Show>
     </div>
   )
 }

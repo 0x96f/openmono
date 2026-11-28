@@ -18,7 +18,7 @@ export const copy = {
       the terminal and the editor to apps, the web and graphics. One family covers it all, in a prompt, a product or a
       poster.`,
       `[Anomaly](https://anoma.ly) made OpenMono for [OpenCode](https://opencode.ai), the open source coding agent
-      for the terminal, desktop, phones and web. It is built on [Iosevka](https://github.com/be5invis/Iosevka), with
+      for the terminal, desktop, phone and web. It is built on [Iosevka](https://github.com/be5invis/Iosevka), with
       ${n.styles} styles, ${n.ligatures} code ligatures and a terminal family where every character is one cell
       wide.`,
     ],
@@ -59,7 +59,7 @@ export const copy = {
     },
   },
   kinky: {
-    lead: "OpenMono with a little kink. Eleven letters get curves, tails and loops.",
+    lead: "OpenMono with a little kink, curves, tails and loops.",
     counts: {
       letters: ["letters with a kink", n.kinkyLetters],
       styles: ["styles", n.styles],

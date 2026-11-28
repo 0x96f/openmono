@@ -8,7 +8,7 @@ import { families, type Family } from "~/lib/families"
 import { route, type Locale } from "~/lib/language"
 
 const site = "https://opencode.ai"
-const license = "https://github.com/anomalyco/openmono/blob/main/OFL.txt"
+const license = "https://github.com/anomalyco/openmono/blob/HEAD/OFL.txt"
 const github = "https://github.com/anomalyco/opencode"
 
 type Link = { label: string; href: string; external?: boolean; current?: boolean }
@@ -16,11 +16,12 @@ type Link = { label: string; href: string; external?: boolean; current?: boolean
 // opencode.ai's footer columns (services/site/src/component/site/links.ts), after an OpenMono column of our own.
 // Names (OpenMono, GitHub, Desktop, Console, Discord) are the same in every language; the other labels are
 // translated (src/content/ui.ts).
-const columns = (t: Translate, locale: Locale): { title: string; links: Link[] }[] => [
+// `current`: the footer is on the page itself, so its OpenMono link is the page it is on.
+const columns = (t: Translate, locale: Locale, current: boolean): { title: string; links: Link[] }[] => [
   {
     title: "OpenMono",
     links: [
-      { label: families.openmono.name, href: route(locale), current: true },
+      { label: families.openmono.name, href: route(locale), current },
       { label: "GitHub", href: "https://github.com/anomalyco/openmono", external: true },
       { label: t("footer.license"), href: license, external: true },
     ],
@@ -83,13 +84,17 @@ const secondary = (t: Translate): Link[] => [
  * an OpenMono column first, then Anomaly's copyright over its signature and one sentence, the family's licence. Design mode's "Footer" setting switches to
  * opencode.ai's list layout with a wordmark in the family's font, or the sentence alone (design.css). Every layout
  * is in the HTML; the setting shows one.
+ *
+ * The page for an address the site does not have (not-found.tsx) has the same footer, `missing`: there the OpenMono
+ * link is not the page it is on, and there is no Markdown of the page to switch to. Its list of languages goes to
+ * each language's page, as everywhere: an unknown address has no twin in another language.
  */
-export function Footer(props: { family: Family }) {
+export function Footer(props: { family: Family; missing?: boolean }) {
   const { t, locale } = useI18n()
   return (
     <footer data-design="footer">
       <nav data-slot="columns" aria-label={t("footer.label")}>
-        <For each={columns(t, locale)}>
+        <For each={columns(t, locale, !props.missing)}>
           {(column, index) => (
             <div data-slot="column">
               <h2>{column.title}</h2>
@@ -102,7 +107,7 @@ export function Footer(props: { family: Family }) {
                   </li>
                   {/* Under the language: the theme, and the page as Markdown. */}
                   <li data-slot="controls">
-                    <ViewControls />
+                    <ViewControls markdown={!props.missing} />
                   </li>
                 </Show>
               </ul>

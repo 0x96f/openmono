@@ -40,8 +40,9 @@ export function chooseTheme(theme: Theme) {
 
 /**
  * Runs in the head, before the first paint (entry-server.tsx), on every language's static page: the saved theme is
- * on <html> before anything is drawn, so a reload never flashes the other theme. It also marks a page whose reader
- * had the Markdown view on (lib/view.ts), so the page stays hidden until the view has loaded.
+ * on <html> before anything is drawn, so a reload never flashes the other theme. With `markdownKey` it also marks
+ * a page whose reader had the Markdown view on (lib/view.ts), so the page stays hidden until the view has loaded;
+ * the page for an unknown address has no Markdown view, and passes none.
  */
-export const bootScript = (markdownKey: string) =>
-  `(()=>{try{const r=document.documentElement,t=localStorage.getItem("${themeKey}");if(t==="light"||t==="dark"){r.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach((m)=>{m.content=t==="dark"?"${ground.dark}":"${ground.light}"});const c=document.querySelector('meta[name="color-scheme"]');if(c)c.content=t}if(sessionStorage.getItem("${markdownKey}")==="1")r.dataset.markdownBoot=""}catch{}})()`
+export const bootScript = (markdownKey?: string) =>
+  `(()=>{try{const r=document.documentElement,t=localStorage.getItem("${themeKey}");if(t==="light"||t==="dark"){r.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach((m)=>{m.content=t==="dark"?"${ground.dark}":"${ground.light}"});const c=document.querySelector('meta[name="color-scheme"]');if(c)c.content=t}${markdownKey ? `if(sessionStorage.getItem("${markdownKey}")==="1")r.dataset.markdownBoot=""` : ""}}catch{}})()`

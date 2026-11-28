@@ -9,7 +9,7 @@ export default {
   "hero.about1":
     "**OpenMono to font open source o stałej szerokości, bezpłatny dla każdego w 100%.** Jest przeznaczony dla wszystkich, którzy składają tekst fontem o stałej szerokości: od terminala i edytora po aplikacje, internet i grafikę. Jedna rodzina wystarcza do promptu, produktu i plakatu.",
   "hero.about2":
-    "[Anomaly](https://anoma.ly) stworzyło OpenMono dla [OpenCode](https://opencode.ai), open source'owego agenta do programowania na terminal, komputery, telefony i internet. Powstał na bazie [Iosevka](https://github.com/be5invis/Iosevka), ma {{styles}} odmian, {{ligatures}} ligatur programistycznych i rodzinę terminalową, w której każdy znak zajmuje jedną komórkę.",
+    "[Anomaly](https://anoma.ly) stworzyło OpenMono dla [OpenCode](https://opencode.ai), open source'owego agenta do programowania na terminal, komputery, telefon i internet. Powstał na bazie [Iosevka](https://github.com/be5invis/Iosevka), ma {{styles}} odmian, {{ligatures}} ligatur programistycznych i rodzinę terminalową, w której każdy znak zajmuje jedną komórkę.",
   "metric.capHeight": "wysokość wersalików",
   "metric.xHeight": "wysokość x",
   "metric.baseline": "linia bazowa",
@@ -98,7 +98,7 @@ export default {
   "inUse.tabs": "Przykłady",
   "inUse.type": "Wpisz tekst w przykładzie {{name}}",
   "nerd.text": "OpenMono do terminala. {{icons}} ikon, każda w jednej komórce.",
-  "kinky.text": "OpenMono z lekkim skrętem. Jedenaście liter zyskuje krzywe, ogonki i pętle.",
+  "kinky.text": "OpenMono z lekkim skrętem, krzywymi, ogonkami i pętlami.",
   "try.title": "Wypróbuj",
   "try.weight": "Grubość",
   "try.width": "Szerokość",
@@ -127,7 +127,7 @@ export default {
   "faq.title": "FAQ",
   "faq.free.question": "Czy mogę bezpłatnie używać OpenMono?",
   "faq.free.answer":
-    "Tak. Jest bezpłatny na licencji SIL Open Font License 1.1, zarówno do użytku osobistego i open source, jak i komercyjnego. Można ustawić go jako font edytora lub terminala, dołączyć do aplikacji, udostępnić w witrynie albo używać w druku i grafice. Można go dołączać do pakietów i modyfikować. Nie wolno jedynie sprzedawać samych fontów.",
+    "Tak. Jest bezpłatny na licencji [SIL Open Font License 1.1](https://github.com/anomalyco/openmono/blob/HEAD/OFL.txt), zarówno do użytku osobistego i open source, jak i komercyjnego. Można ustawić go jako font edytora lub terminala, dołączyć do aplikacji, udostępnić w witrynie albo używać w druku i grafice. Można go dołączać do pakietów i modyfikować. Nie wolno jedynie sprzedawać samych fontów.",
   "faq.made.question": "Kto stworzył OpenMono?",
   "faq.made.answer":
     "[Anomaly](https://anoma.ly), zespół stojący za [OpenCode](https://opencode.ai), wraz z Punch, swoim edytorem fontów o stałej szerokości. OpenMono to niestandardowa kompilacja [Iosevka](https://github.com/be5invis/Iosevka), a nie nowy projekt liter: używa kształtów pochodzących z Iosevka. Zmienia się wybór kształtów, ich odstępy oraz dołączone elementy.\n\n- **Kształty.** Iosevka oferuje kilka form większości znaków. OpenMono ustala 92 z tych wyborów, aby uzyskać spójny wygląd, na przykład zero z kropką, litery i oraz l z szeryfami i f z płaskim haczykiem.\n- **Proporcje.** Komórka jest szersza: {{cell}} jednostek przy szerokości Normal, gdy domyślna wartość Iosevka to 500. Wysokość wersalików wynosi {{capHeight}}, wysokość x to {{xHeight}}, a kursywa jest nachylona o {{italicAngle}}. Pięć szerokości obejmuje zakres od {{cell}} do {{narrowCell}}.\n- **Ligatury.** OpenMono ma własny zestaw {{ligatures}} zamiast ligatur Iosevka. Każda zachowuje komórki wpisywanych znaków, ścisłe `===` ma trzy linie, a przesunięcia takie jak `<<` i `>>` pozostają zwykłe.\n- **Warianty.** Cztery opcjonalne litery, od `cv01` do `cv04`, zamiast wielu wariantów znaków i zestawów stylistycznych Iosevka.\n- **Akcenty i kropki.** Litery z dwoma akcentami, jak w języku wietnamskim, są przerysowane, aby oba znaki się mieściły. Akcenty są lżejsze w grubych odmianach, a kropki cięższe w cienkich, dzięki czemu pozostają wyraźne w małych rozmiarach.\n- **Rodziny.** OpenMono Nerd dodaje {{icons}} ikon i sprawia, że każdy znak zajmuje jedną komórkę, co jest przeznaczone dla terminali. OpenMono Kinky zmienia jedenaście liter.\n- **Pliki.** Wszystkie {{styles}} odmiany są gotowe do użycia jako TTF i WOFF2. Aby uzyskać taki sam rezultat z Iosevka, trzeba samodzielnie napisać plan kompilacji i ją wykonać.\n\nJeśli odpowiada Ci standardowa Iosevka, użyj Iosevka. OpenMono jest jedną celowo wybraną konfiguracją na tej samej licencji.",
@@ -188,7 +188,7 @@ export default {
   "view.copy": "Kopiuj jako Markdown",
   "view.english": "Ten dokument jest dostępny tylko w języku angielskim.",
   "notFound.title": "Nie znaleziono strony",
-  "notFound.text": "Pod tym adresem nie ma strony. [OpenMono]({{home}}) ma jedną stronę.",
+  "notFound.home": "Do strony głównej",
   "weights.sample.1": "Stań w kratce. Ani drgnij.",
   "weights.sample.2": "Pokaż mi każdy znak.",
   "weights.sample.3": "Cienki na wejściu.",

@@ -287,6 +287,7 @@ function Pane(props: {
           autocapitalize="off"
           spellcheck={false}
           enterkeyhint={input?.kind === "editor" ? "enter" : "send"}
+          style={{ top: `calc(${at() + 1} * var(--line))` }}
           aria-label={t("inUse.type", { name: props.screen.name })}
           onInput={sync}
           onSelect={sync}

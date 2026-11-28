@@ -9,7 +9,8 @@ import { translator } from "~/i18n"
 import { slots } from "~/content/screens"
 import { checkLocale, mismatches, screenErrors, slotErrors } from "~/i18n/check"
 import { source } from "~/i18n/source"
-import { LOCALES, TRANSLATED, english, label, route, tag } from "~/lib/language"
+import { files } from "~/content/markdown"
+import { LOCALES, TRANSLATED, english, fromTag, label, missing, route, tag } from "~/lib/language"
 
 const root = path.join(import.meta.dir, "..")
 
@@ -42,8 +43,9 @@ describe("the pages", () => {
   const read = (file: string) => readFileSync(path.join(root, file), "utf8")
 
   test("one is prerendered for each language, at its own address", () => {
-    expect(read("vite.config.ts")).toContain("routes: LOCALES.map(route)")
-    expect(read("src/routes/[locale].tsx")).toContain("TRANSLATED.find")
+    expect(read("vite.config.ts")).toContain("routes: [...LOCALES.map(route), ...LOCALES.map(missing)]")
+    // A language's route takes only the languages' own addresses: any other address is the 404's route.
+    expect(read("src/routes/[locale].tsx")).toContain("export const route = { matchFilters: { locale: [...TRANSLATED] } }")
     expect(read("src/i18n/server.ts")).toContain('import.meta.glob<{ default: Translation }>("./locales/*.ts", { eager: true })')
   })
 
@@ -61,6 +63,91 @@ describe("the pages", () => {
       const text = read(file)
       expect([file, /(from|import\(|glob[^(]*\()\s*["'`][^"'`]*locales\//.test(text)]).toEqual([file, false])
       expect([file, text.includes("~/i18n/server") && !loaders.includes(file)]).toEqual([file, false])
+    }
+  })
+})
+
+describe("the page for an address the site does not have", () => {
+  const read = (file: string) => readFileSync(path.join(root, file), "utf8")
+
+  test("its line is translated in every language, and each language has a file of its own", async () => {
+    expect(source["notFound.title"]).toBe("Page not found")
+    expect(source["notFound.home"]).toBe("Go home")
+    expect(missing("en")).toBe("/404")
+    for (const locale of TRANSLATED) {
+      const translation = (await import(`../src/i18n/locales/${locale}.ts`)).default
+      // Translated.
+      expect(translation["notFound.title"]).toBeTruthy()
+      expect(translation["notFound.title"]).not.toBe(source["notFound.title"])
+      expect(translation["notFound.home"]).not.toBe(source["notFound.home"])
+      expect(missing(locale)).toBe(`/${locale}/404`)
+      // In the browser the page's language is the document's.
+      expect(fromTag(tag(locale))).toBe(locale)
+    }
+    expect(fromTag("en")).toBe("en")
+    expect(fromTag("zz")).toBe("en")
+  })
+
+  test("the page: the line, three boxes with the fonts' own 4 and 0, and the site's footer", () => {
+    const component = read("src/components/not-found.tsx")
+    expect(component).toContain('const digits = ["4", "0", "4"] as const')
+    expect(component).toContain('<rect data-slot="box" x="77" y="-690" width="446" height="690" />')
+    expect(component).toContain('<h1 id="not-found">{t("notFound.title")}.</h1>')
+    expect(component).toContain('<a href={route(locale)}>{t("notFound.home")}</a>.')
+    // The line is above the boxes, and nothing is under them but the footer, the home page's own.
+    expect(component.indexOf('class="missing-line"')).toBeLessThan(component.indexOf("<svg"))
+    expect(component).toContain('<Footer family="openmono" missing />')
+    // A digit that is drawn stays: each box is a button, pressed once its digit shows.
+    expect(component).toContain('aria-pressed={drawn[index()] ? "true" : "false"}')
+    // The digits are script/outlines.py's, the same drawings as the Letters grid's.
+    const outlines = JSON.parse(read("src/lib/outlines/missing.json"))
+    const letters = JSON.parse(read("src/lib/outlines/letters.json"))
+    expect(Object.keys(outlines).sort()).toEqual(["0", "4"])
+    for (const digit of ["4", "0"]) for (const key of ["contours", "on", "off"]) expect(outlines[digit][key]).toEqual(letters[digit][key])
+  })
+
+  test("it is a static file for each language, not indexed, not in the sitemap, with no Markdown, served with the status 404", () => {
+    expect(read("src/entry-server.tsx")).toContain('<meta name="robots" content="noindex" />')
+    expect(read("vite.config.ts")).toContain("routes: [...LOCALES.map(route), ...LOCALES.map(missing)]")
+    // The build's own requests are answered 200, so the files are written; every other request 404.
+    expect(read("src/components/not-found.tsx")).toContain('if (event && !event.request.headers.has("x-nitro-prerender")) event.response.status = 404')
+    // The host serves the nearest 404.html above an unknown address.
+    expect(read("../specimen/cloudflare.config.ts")).toContain('assets: { notFoundHandling: "404-page" }')
+    const written = files()
+    expect(Object.keys(written).some((name) => name.includes("404"))).toBe(false)
+    expect(written["sitemap.xml"]).not.toContain("404")
+    expect(written["llms.txt"]).not.toContain("404")
+  })
+
+  test("the built files, where the site is built: each language's line, the boxes, the footer, noindex", async () => {
+    const folder = path.join(root, ".output", "public")
+    if (!existsSync(path.join(folder, "404.html"))) return
+    for (const locale of LOCALES) {
+      const html = readFileSync(path.join(folder, `${missing(locale).slice(1)}.html`), "utf8")
+      const translation = locale === "en" ? {} : (await import(`../src/i18n/locales/${locale}.ts`)).default
+      const t = translator(locale, translation)
+      const text = (value: string) => value.replace(/&/g, "&amp;").replace(/'/g, "&#39;")
+      const loose = (value: string) => value.replace(/&#39;|&#x27;/g, "'")
+      expect(html).toContain(`<html lang="${tag(locale)}"`)
+      expect(html.match(/class="tofu"/g)).toHaveLength(3)
+      expect(html.match(/data-slot="box"/g)).toHaveLength(3)
+      expect(html.match(/aria-pressed="false"/g)).toHaveLength(3)
+      expect(loose(html)).toContain(`<h1 id="not-found">${loose(text(t("notFound.title")))}.</h1>`)
+      expect(loose(html)).toMatch(new RegExp(`<a href="${route(locale)}"[^>]*>${loose(text(t("notFound.home"))).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</a>\\.`))
+      expect(loose(html)).toContain(`${loose(text(t("notFound.title")))} · OpenMono</title>`)
+      expect(html).toContain('<meta name="robots" content="noindex">')
+      expect(html).not.toContain('rel="canonical"')
+      expect(html).not.toContain("hreflang=\"x-default\"")
+      expect(html).not.toContain('type="text/markdown"')
+      // The home page's footer: its columns, the list of languages and the theme, without the Markdown switch.
+      expect(html.match(/data-slot="column"/g)).toHaveLength(5)
+      expect(html).toContain('data-component="language-picker"')
+      expect(html).toContain('data-slot="theme"')
+      expect(html).not.toContain('data-slot="view"')
+      expect(html).toContain('data-slot="bottom"')
+      expect(loose(html)).toContain(loose(text(t("footer.rights"))))
+      // The OpenMono link is not the page it is on.
+      expect(html).not.toContain('aria-current="page"')
     }
   })
 })

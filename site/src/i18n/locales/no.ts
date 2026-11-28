@@ -9,7 +9,7 @@ export default {
   "hero.about1":
     "**OpenMono er fastbreddeskriften med åpen kildekode, 100% gratis for alle.** Den er for alle som setter tekst med fast bredde, fra terminalen og editoren til apper, nettet og grafikk. Én familie dekker alt, i en ledetekst, et produkt eller en plakat.",
   "hero.about2":
-    "[Anomaly](https://anoma.ly) laget OpenMono for [OpenCode](https://opencode.ai), kodeagenten med åpen kildekode for terminalen, skrivebordet, telefoner og nettet. Den bygger på [Iosevka](https://github.com/be5invis/Iosevka), med {{styles}} stiler, {{ligatures}} kodeligaturer og en terminalfamilie der hvert tegn er én celle bredt.",
+    "[Anomaly](https://anoma.ly) laget OpenMono for [OpenCode](https://opencode.ai), kodeagenten med åpen kildekode for terminalen, skrivebordet, telefonen og nettet. Den bygger på [Iosevka](https://github.com/be5invis/Iosevka), med {{styles}} stiler, {{ligatures}} kodeligaturer og en terminalfamilie der hvert tegn er én celle bredt.",
   "metric.capHeight": "versalhøyde",
   "metric.xHeight": "x-høyde",
   "metric.baseline": "grunnlinje",
@@ -98,7 +98,7 @@ export default {
   "inUse.tabs": "Eksempler",
   "inUse.type": "Skriv i {{name}}-eksempelet",
   "nerd.text": "OpenMono for terminalen. {{icons}} ikoner, én celle hver.",
-  "kinky.text": "OpenMono med en liten knekk. Elleve bokstaver får buer, haler og løkker.",
+  "kinky.text": "OpenMono med en liten knekk, buer, haler og løkker.",
   "try.title": "Prøv den",
   "try.weight": "Vekt",
   "try.width": "Bredde",
@@ -127,7 +127,7 @@ export default {
   "faq.title": "FAQ",
   "faq.free.question": "Kan jeg bruke OpenMono gratis?",
   "faq.free.answer":
-    "Ja. Den er gratis under SIL Open Font License 1.1, både for personlig arbeid, åpen kildekode og kommersielt arbeid. Bruk den som editor- eller terminalskrift, lever den med en app, bruk den på et nettsted eller i trykksaker og grafikk. Du kan pakke den med noe annet og endre den. Det eneste du ikke kan gjøre, er å selge skriftene alene.",
+    "Ja. Den er gratis under [SIL Open Font License 1.1](https://github.com/anomalyco/openmono/blob/HEAD/OFL.txt), både for personlig arbeid, åpen kildekode og kommersielt arbeid. Bruk den som editor- eller terminalskrift, lever den med en app, bruk den på et nettsted eller i trykksaker og grafikk. Du kan pakke den med noe annet og endre den. Det eneste du ikke kan gjøre, er å selge skriftene alene.",
   "faq.made.question": "Hvem laget OpenMono?",
   "faq.made.answer":
     "[Anomaly](https://anoma.ly), teamet bak [OpenCode](https://opencode.ai), med Punch, deres typografieditor for fastbreddeskrifter. OpenMono er et tilpasset bygg av [Iosevka](https://github.com/be5invis/Iosevka), ikke en ny tegning: bokstavene er Iosevkas egne former. Forskjellene er hvilke former som brukes, hvordan de plasseres, og hva som følger med.\n\n- **Former.** Iosevka tilbyr flere former av de fleste tegn. OpenMono fastsetter 92 av disse valgene for et helhetlig uttrykk, blant annet en prikket null, i og l med seriffer og en f med flat krok.\n- **Proporsjoner.** Cellen er bredere: {{cell}} enheter i Normal, mens Iosevkas standard er 500. Versalhøyden er {{capHeight}}, x-høyden er {{xHeight}}, og kursiven heller {{italicAngle}}. Fem bredder går fra {{cell}} ned til {{narrowCell}}.\n- **Ligaturer.** OpenMono har sitt eget sett med {{ligatures}} i stedet for Iosevkas. Hver av dem beholder cellene til tegnene du skriver, den strenge `===` har tre streker, og skift som `<<` og `>>` forblir enkle.\n- **Varianter.** Fire valgfrie bokstaver, `cv01` til `cv04`, i stedet for Iosevkas mange tegnvarianter og stilsett.\n- **Aksenter og prikker.** Bokstaver med to aksenter, som i vietnamesisk, tegnes på nytt så begge tegnene får plass. Aksentene er lettere i de tunge vektene, og prikkene er tyngre i de lette, så de forblir tydelige i små størrelser.\n- **Familier.** OpenMono Nerd legger til {{icons}} ikoner og gjør hvert tegn én celle bredt, for terminaler. OpenMono Kinky endrer elleve bokstaver.\n- **Filer.** Alle {{styles}} stilene leveres klare til bruk som TTF og WOFF2. For å få samme resultat fra Iosevka måtte du skrevet byggeplanen og bygget den selv.\n\nHvis du liker Iosevka som den er, kan du bruke Iosevka. OpenMono er én tydelig definert konfigurasjon av den, under samme lisens.",
@@ -188,7 +188,7 @@ export default {
   "view.copy": "Kopier som Markdown",
   "view.english": "Dette dokumentet er bare tilgjengelig på engelsk.",
   "notFound.title": "Fant ikke siden",
-  "notFound.text": "Denne adressen har ingen side. [OpenMono]({{home}}) er én side.",
+  "notFound.home": "Til forsiden",
   "weights.sample.1": "Stå i ruten. Stå stille.",
   "weights.sample.2": "Vis meg hvert eneste tegn.",
   "weights.sample.3": "Tynn når jeg kommer inn.",

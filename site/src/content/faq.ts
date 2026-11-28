@@ -1,6 +1,7 @@
 import { alternates, kinky, widths } from "~/content/facts"
 import { englishCopy, n } from "~/content/numbers"
 import type { Family } from "~/lib/families"
+import { site } from "~/lib/site"
 
 /**
  * The questions and answers: the FAQ at the foot of the page (components/faq.tsx) and the FAQ of its Markdown
@@ -17,8 +18,9 @@ type Entry = { question: string; answer: string }
 
 const iosevka = "[Iosevka](https://github.com/be5invis/Iosevka)"
 const team = "[Anomaly](https://anoma.ly), the team behind [OpenCode](https://opencode.ai)"
+const license = `[SIL Open Font License 1.1](${site.license})`
 
-const free = `Yes. It is free under the SIL Open Font License 1.1, for personal, open source and commercial work alike.
+const free = `Yes. It is free under the ${license}, for personal, open source and commercial work alike.
   Set it as your editor or terminal font, ship it in an app, serve it on a website, or use it in print and graphics.
   You can bundle it and change it. The one thing you can't do is sell the fonts on their own.`
 

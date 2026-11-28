@@ -1,6 +1,7 @@
 """Writes the outlines of each family's name, in Regular, for the hero's type-design view on hover
 (src/lib/outlines/<family>.json, loaded on the first hover), and of the Letters grid's glyphs in OpenMono Regular,
-for its pinned preview (src/lib/outlines/letters.json, loaded on the first pin).
+for its pinned preview (src/lib/outlines/letters.json, loaded on the first pin), and of the digits 4 and 0 for the
+page of an address the site does not have (src/lib/outlines/missing.json, drawn into that page's HTML).
 
 For each family: the advance of each cell and SVG path data, in the hero's font units (the name set from x = -77,
 y down): the outline, the on-curve points, the off-curve points and the handles. The points are zero-length
@@ -397,4 +398,8 @@ if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     for key, (folder, text) in NAMES.items():
         (OUT / f"{key}.json").write_text(json.dumps(family(folder, text), separators=(",", ":")) + "\n")
-    (OUT / "letters.json").write_text(json.dumps(letters("OpenMono", BASIC), separators=(",", ":"), ensure_ascii=False) + "\n")
+    drawn = letters("OpenMono", BASIC)
+    (OUT / "letters.json").write_text(json.dumps(drawn, separators=(",", ":"), ensure_ascii=False) + "\n")
+    # The 404's digits: their contours and their points, without the combs.
+    missing = {ch: {key: drawn[ch][key] for key in ("contours", "on", "off")} for ch in "40"}
+    (OUT / "missing.json").write_text(json.dumps(missing, separators=(",", ":")) + "\n")

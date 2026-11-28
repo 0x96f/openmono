@@ -222,7 +222,7 @@ export default {
   "screen.motion.free": "kostenlos",
   "screen.motion.download": "{{font}} laden",
   "nerd.text": "OpenMono für das Terminal. {{icons}} Icons, jedes eine Zelle breit.",
-  "kinky.text": "OpenMono mit einem kleinen Kink. Elf Buchstaben bekommen Bögen, Schweife und Schleifen.",
+  "kinky.text": "OpenMono mit einem kleinen Kink, Bögen, Schweifen und Schleifen.",
   "try.title": "Ausprobieren",
   "try.weight": "Strichstärke",
   "try.width": "Breite",
@@ -250,7 +250,7 @@ export default {
   "faq.title": "FAQ",
   "faq.free.question": "Kann ich OpenMono kostenlos nutzen?",
   "faq.free.answer":
-    "Ja. Sie ist unter der SIL Open Font License 1.1 kostenlos, für private, Open-Source- und kommerzielle Arbeit gleichermaßen. Nutze sie als Editor- oder Terminal-Schrift, liefere sie mit einer App aus, binde sie auf einer Website ein oder verwende sie in Druck und Grafik. Du darfst sie bündeln und verändern. Nur eines geht nicht: die Schriften einzeln verkaufen.",
+    "Ja. Sie ist unter der [SIL Open Font License 1.1](https://github.com/anomalyco/openmono/blob/HEAD/OFL.txt) kostenlos, für private, Open-Source- und kommerzielle Arbeit gleichermaßen. Nutze sie als Editor- oder Terminal-Schrift, liefere sie mit einer App aus, binde sie auf einer Website ein oder verwende sie in Druck und Grafik. Du darfst sie bündeln und verändern. Nur eines geht nicht: die Schriften einzeln verkaufen.",
   "faq.made.question": "Wer hat OpenMono gemacht?",
   "faq.made.answer": `[Anomaly](https://anoma.ly), das Team hinter [OpenCode](https://opencode.ai), mit Punch, seinem Schrifteditor für Monospace-Schriften. OpenMono ist ein eigener Build von [Iosevka](https://github.com/be5invis/Iosevka), keine neue Zeichnung: Die Buchstaben sind Iosevkas eigene Formen. Anders ist, welche Formen sie nutzt, wie sie gesetzt sind und was mitgeliefert wird.
 
@@ -319,5 +319,5 @@ Wenn dir Iosevka gefällt, wie sie ist, nimm Iosevka. OpenMono ist eine Konfigur
   "view.copy": "Als Markdown kopieren",
   "view.english": "Dieses Dokument ist nur auf Englisch verfügbar.",
   "notFound.title": "Seite nicht gefunden",
-  "notFound.text": "Unter dieser Adresse gibt es keine Seite. [OpenMono]({{home}}) ist eine einzige Seite.",
+  "notFound.home": "Zur Startseite",
 } satisfies Translation
