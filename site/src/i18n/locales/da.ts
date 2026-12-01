@@ -8,7 +8,6 @@ export default {
   skip: "Spring til indhold",
   "top.github": "OpenMono på GitHub",
   "top.download": "Download",
-  "top.size": "ZIP, {{zipSize}} MB",
   "hero.about1":
     "**OpenMono er den open source-monospatierede skrifttype, 100% gratis for alle.** Den er til alle, der sætter tekst monospatieret, fra terminaler og editorer til apps, web og grafik.",
   "hero.about2":

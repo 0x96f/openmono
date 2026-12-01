@@ -8,7 +8,6 @@ export default {
   "skip": "Aller au contenu",
   "top.github": "OpenMono sur GitHub",
   "top.download": "Télécharger",
-  "top.size": "ZIP, {{zipSize}} Mo",
   "hero.about1":
     "**OpenMono est la police mono open source, gratuite à 100% pour tous.** Elle s'adresse à tous ceux qui composent en mono, du terminal et de l'éditeur aux apps, au web et au graphisme.",
   "hero.about2":

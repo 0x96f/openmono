@@ -384,13 +384,13 @@ describe("llms.txt and the other files", () => {
     expect(text).toContain(`${site.repo}/tree/HEAD/fonts/OpenMonoNerd/licenses`)
   })
 
-  test("the release: the zip's size is set, in the Markdown and beside the Download button", () => {
+  test("the release: the zip's size is set, in the Markdown", () => {
     expect(release.version).toMatch(/^\d+\.\d{3}$/)
     expect(release.date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     expect(release.zipBytes).toBeGreaterThan(10_000_000)
     expect(zipMegabytes).toBe(113)
     expect(page()).toContain("`OpenMonoAll-<version>.zip` (ZIP, 113 MB)")
-    expect(englishText(source["top.size"])).toBe("ZIP, 113 MB")
+    expect(source).not.toHaveProperty("top.size")
   })
 
   test("the origin is one constant, and the links are the footer's and the Download button's", () => {

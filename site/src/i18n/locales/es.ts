@@ -7,7 +7,6 @@ export default {
   "skip": "Saltar al contenido",
   "top.github": "OpenMono en GitHub",
   "top.download": "Descargar",
-  "top.size": "ZIP, {{zipSize}} MB",
   "hero.about1": "**OpenMono es la fuente monoespaciada de código abierto, 100% gratis para todos.** Sirve para cualquier uso de tipografía monoespaciada, desde la terminal y el editor hasta apps, la web y gráficos.",
   "hero.about2": "[Anomaly](https://anoma.ly) creó OpenMono para [OpenCode](https://opencode.ai), el agente de programación de código abierto para terminal, escritorio, móvil y web. Se basa en [Iosevka](https://github.com/be5invis/Iosevka).",
   "metric.capHeight": "altura de mayúsculas",

@@ -8,7 +8,6 @@ export default {
   skip: "İçeriğe geç",
   "top.github": "GitHub'da OpenMono",
   "top.download": "İndir",
-  "top.size": "ZIP, {{zipSize}} MB",
   "hero.about1":
     "**OpenMono, herkes için 100% ücretsiz, açık kaynaklı eş aralıklı yazı tipidir.** Terminal ve editörden uygulamalara, web'e ve grafiklere kadar eş aralıklı yazı kullanan herkes içindir.",
   "hero.about2":

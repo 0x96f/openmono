@@ -8,7 +8,6 @@ export default {
   skip: "Przejdź do treści",
   "top.github": "OpenMono w serwisie GitHub",
   "top.download": "Pobierz",
-  "top.size": "ZIP, {{zipSize}} MB",
   "hero.about1":
     "**OpenMono to font open source o stałej szerokości, bezpłatny dla każdego w 100%.** Jest przeznaczony dla wszystkich, którzy składają tekst fontem o stałej szerokości: od terminala i edytora po aplikacje, internet i grafikę.",
   "hero.about2":

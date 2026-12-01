@@ -7,7 +7,6 @@ export default {
   "skip": "Pular para o conteúdo",
   "top.github": "OpenMono no GitHub",
   "top.download": "Baixar",
-  "top.size": "ZIP, {{zipSize}} MB",
   "hero.about1": "**OpenMono é a fonte monoespaçada de código aberto, 100% grátis para todos.** Ela serve para qualquer composição monoespaçada, do terminal e editor a apps, web e peças gráficas.",
   "hero.about2": "A [Anomaly](https://anoma.ly) criou OpenMono para [OpenCode](https://opencode.ai), o agente de programação de código aberto para terminal, desktop, celular e web. Ela se baseia em [Iosevka](https://github.com/be5invis/Iosevka).",
   "metric.capHeight": "altura das maiúsculas",

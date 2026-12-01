@@ -8,7 +8,6 @@ export default {
   skip: "Vai al contenuto",
   "top.github": "OpenMono su GitHub",
   "top.download": "Scarica",
-  "top.size": "ZIP, {{zipSize}} MB",
   "hero.about1":
     "**OpenMono è il font monospaziato open source, gratuito al 100% per tutti.** È pensato per ogni uso dei caratteri monospaziati, dal terminale e dall'editor alle app, al web e alla grafica.",
   "hero.about2":

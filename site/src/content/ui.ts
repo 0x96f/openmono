@@ -11,8 +11,6 @@ export const ui = {
   top: {
     github: "OpenMono on GitHub",
     download: "Download",
-    // Beside the Download button: the zip's format and size, in megabytes.
-    size: "ZIP, {{zipSize}} MB",
   },
   // The hero's and the Letters preview's lines.
   metric: {

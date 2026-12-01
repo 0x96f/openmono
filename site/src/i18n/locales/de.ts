@@ -8,7 +8,6 @@ export default {
   skip: "Zum Inhalt springen",
   "top.github": "OpenMono auf GitHub",
   "top.download": "Download",
-  "top.size": "ZIP, {{zipSize}} MB",
   "hero.about1":
     "**OpenMono ist die Open-Source-Monoschrift, zu 100 % kostenlos für alle.** Sie ist für alle, die in Mono setzen, vom Terminal und Editor bis zu Apps, Web und Grafik.",
   "hero.about2":

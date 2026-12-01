@@ -8,7 +8,6 @@ export default {
   skip: "Hopp til innholdet",
   "top.github": "OpenMono på GitHub",
   "top.download": "Last ned",
-  "top.size": "ZIP, {{zipSize}} MB",
   "hero.about1":
     "**OpenMono er fastbreddeskriften med åpen kildekode, 100% gratis for alle.** Den er for alle som setter tekst med fast bredde, fra terminalen og editoren til apper, nettet og grafikk.",
   "hero.about2":
