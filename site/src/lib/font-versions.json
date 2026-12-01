@@ -1,12 +1,14 @@
 {
-  "OpenMono/OpenMono-Regular-latin.woff2": "1f1b3309",
-  "OpenMono/OpenMono-Regular-rest.woff2": "551b8e36",
-  "OpenMono/fonts.css": "bd201d36",
-  "OpenMonoKinky/OpenMonoKinky-Regular-latin.woff2": "90681e97",
+  "OpenMono/OpenMono-Medium-cyrillic.woff2": "7ea8b5ea",
+  "OpenMono/OpenMono-Regular-cyrillic.woff2": "9d41020f",
+  "OpenMono/OpenMono-Regular-latin.woff2": "924cef9c",
+  "OpenMono/OpenMono-Regular-rest.woff2": "29f6a1f8",
+  "OpenMono/fonts.css": "3ea61436",
+  "OpenMonoKinky/OpenMonoKinky-Regular-latin.woff2": "7dbda618",
   "OpenMonoKinky/OpenMonoKinky-Regular-rest.woff2": "16ed31e1",
-  "OpenMonoKinky/fonts.css": "05360bdc",
+  "OpenMonoKinky/fonts.css": "e274923c",
   "OpenMonoNerd/OpenMonoNerd-Regular-icons.woff2": "4ecd695b",
-  "OpenMonoNerd/OpenMonoNerd-Regular-latin.woff2": "9f97f1d4",
+  "OpenMonoNerd/OpenMonoNerd-Regular-latin.woff2": "0659afea",
   "OpenMonoNerd/OpenMonoNerd-Regular-rest.woff2": "846cb27c",
-  "OpenMonoNerd/fonts.css": "8ebd20a0"
+  "OpenMonoNerd/fonts.css": "f7d3755c"
 }

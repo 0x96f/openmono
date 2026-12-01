@@ -1,15 +1,18 @@
 import type { Translation } from "~/i18n"
 
 export default {
+  "meta.title": "Die Open-Source-Monoschrift",
   "meta.description":
-    "OpenMono ist eine kostenlose Monospace-Familie für Code und Terminals: {{weights}} Strichstärken, {{widths}} Breiten, aufrecht und kursiv, mit {{ligatures}} Code-Ligaturen.",
+    "OpenMono ist eine freie Open-Source-Monoschrift: {{styles}} Schnitte, {{weights}} Strichstärken, {{widths}} Breiten, {{ligatures}} Ligaturen, dazu OpenMono Nerd fürs Terminal und OpenMono Kinky.",
+  "meta.imageAlt": "OpenMono, groß über seinen Hilfslinien gesetzt, darunter „{{title}}“.",
   skip: "Zum Inhalt springen",
   "top.github": "OpenMono auf GitHub",
   "top.download": "Download",
+  "top.size": "ZIP, {{zipSize}} MB",
   "hero.about1":
-    "**OpenMono ist die Open-Source-Monoschrift, zu 100 % kostenlos für alle.** Sie ist für alle, die in Mono setzen, vom Terminal und Editor bis zu Apps, Web und Grafik. Eine Familie deckt alles ab, im Prompt, im Produkt oder auf dem Plakat.",
+    "**OpenMono ist die Open-Source-Monoschrift, zu 100 % kostenlos für alle.** Sie ist für alle, die in Mono setzen, vom Terminal und Editor bis zu Apps, Web und Grafik.",
   "hero.about2":
-    "[Anomaly](https://anoma.ly) hat OpenMono für [OpenCode](https://opencode.ai) gemacht, den Open-Source-Coding-Agent für Terminal, Desktop, Smartphone und Web. Sie baut auf [Iosevka](https://github.com/be5invis/Iosevka) auf, mit {{styles}} Schnitten, {{ligatures}} Code-Ligaturen und einer Terminal-Familie, in der jedes Zeichen eine Zelle breit ist.",
+    "[Anomaly](https://anoma.ly) hat OpenMono für [OpenCode](https://opencode.ai) gemacht, den Open-Source-Coding-Agent für Terminal, Desktop, Smartphone und Web. Sie baut auf [Iosevka](https://github.com/be5invis/Iosevka) auf.",
   "metric.capHeight": "Versalhöhe",
   "metric.xHeight": "x-Höhe",
   "metric.baseline": "Grundlinie",
@@ -222,7 +225,7 @@ export default {
   "screen.motion.free": "kostenlos",
   "screen.motion.download": "{{font}} laden",
   "nerd.text": "OpenMono für das Terminal. {{icons}} Icons, jedes eine Zelle breit.",
-  "kinky.text": "OpenMono mit einem kleinen Kink, Bögen, Schweifen und Schleifen.",
+  "kinky.text": "OpenMono mit einem kleinen Kink: Bögen, Schweife und Schleifen.",
   "try.title": "Ausprobieren",
   "try.weight": "Strichstärke",
   "try.width": "Breite",
@@ -271,7 +274,7 @@ Wenn dir Iosevka gefällt, wie sie ist, nimm Iosevka. OpenMono ist eine Konfigur
     "OpenMono für Terminals: {{icons}} Icons aus {{iconSets}} Sets von Nerd Fonts, jedes Zeichen eine Zelle breit, in {{nerdStyles}} Schnitten.",
   "faq.kinky.question": "Was ist OpenMono Kinky?",
   "faq.kinky.answer":
-    "OpenMono mit einem kleinen Kink. Elf Buchstaben bekommen Bögen, Schweife und Schleifen als Standardformen. Die {{styles}} Schnitte, die Zellen und die Ligaturen sind dieselben, und sie lässt sich neben OpenMono installieren.",
+    "OpenMono mit einem kleinen Kink: Bögen, Schweife und Schleifen. Elf Buchstaben haben alternative Formen als Standard. Die {{styles}} Schnitte, die Zellen und die Ligaturen sind dieselben, und sie lässt sich neben OpenMono installieren.",
   "faq.where.question": "Welche Familie nutze ich wo?",
   "faq.where.answer": "OpenMono im Editor und OpenMono Nerd im Terminal. Der Download-Button lädt alle drei Familien in einem Zip.",
   "faq.ligatures.question": "Wie schalte ich die Ligaturen aus?",

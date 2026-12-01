@@ -26,12 +26,13 @@
   color: var(--text-weak);
   font: inherit;
   cursor: default;
-  transition: color 150ms ease;
+  transition: color 100ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   [data-component="language-picker"] [data-slot="trigger"]:hover {
     color: var(--text-strong);
+    transition-duration: 0ms;
   }
 }
 
@@ -47,12 +48,13 @@
   flex: none;
   color: inherit;
   opacity: 0;
-  transition: opacity 150ms ease;
+  transition: opacity 100ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   [data-component="language-picker"] [data-slot="trigger"]:hover [data-slot="chevron"] {
     opacity: 1;
+    transition-duration: 0ms;
   }
 }
 
@@ -105,7 +107,10 @@
   position-try-order: most-height;
 }
 
+/* It grows from the select: from the list's foot where it opens above (the footer), or its head where it opens
+   below (language-picker.tsx sets the origin where it places the list itself). */
 [data-component="language-picker"] [data-slot="menu"]:popover-open {
+  transform-origin: bottom left;
   animation: language-in 160ms var(--ease-out);
 }
 
@@ -172,7 +177,9 @@
   background: var(--menu-hover);
 }
 
+/* With the bar in the strong text colour, so focus shows on the current row too. */
 [data-component="language-picker"] [data-slot="menu"] a:focus-visible::before {
+  background: var(--text-strong);
   opacity: 1;
 }
 
@@ -192,8 +199,8 @@
   }
 }
 
-/* Phones: one column, where each link is a 44px row, and so is the select. */
-@media (max-width: 40rem) {
+/* Phones and other touch screens: each link is a 44px row, and so is the select. */
+@media (max-width: 40rem), (pointer: coarse) {
   [data-component="language-picker"] {
     min-height: 2.75rem;
   }
@@ -206,14 +213,16 @@
 }
 
 /* Touch screens: the list is a sheet at the foot of the window, as on opencode.ai (its site/sheet.css), over a
-   dimmed page: taller rows, a grabber's mark at its head, the bar on the page's language, and the page behind stays
-   put. A tap outside closes it. */
+   dimmed page: taller rows and the bar on the page's language, and the page behind stays put. A tap outside closes
+   it. It slides up as the page dims, and back down as it clears, both as transitions, so a quick tap reverses. */
 @media (hover: none) and (pointer: coarse) {
   [data-component="language-picker"] [data-slot="menu"] {
     inset: auto 0 0;
     width: 100%;
     max-width: 36rem;
-    max-height: 70dvh;
+    /* At most 70% of the window, ending halfway down a row (3.25rem each, under 0.5rem of padding), so it is plain
+       the list goes on and scrolls. Its foot fades while there is more below (a scroll-driven animation). */
+    max-height: calc(0.5rem + round(down, 70dvh - 0.5rem, 3.25rem) - 1.625rem);
     margin: 0 auto;
     padding: 0 0 calc(0.5rem + env(safe-area-inset-bottom, 0px));
     translate: none;
@@ -223,24 +232,42 @@
       0 -6px 24px -12px light-dark(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.6));
     position-area: none;
     position-try-fallbacks: none;
-  }
-
-  [data-component="language-picker"] [data-slot="menu"]::backdrop {
-    background: light-dark(rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.6));
+    padding-top: 0.5rem;
+    translate: 0 100%;
+    transition:
+      translate 200ms var(--ease-out),
+      display 200ms allow-discrete,
+      overlay 200ms allow-discrete;
   }
 
   [data-component="language-picker"] [data-slot="menu"]:popover-open {
-    animation: language-sheet-in 320ms var(--ease-out);
+    translate: none;
+    transition-duration: 320ms;
+    animation: none;
   }
 
-  [data-component="language-picker"] [data-slot="menu"]::before {
-    content: "";
-    display: block;
-    width: 2.25rem;
-    height: 5px;
-    margin: 1.1875rem auto;
-    border-radius: 3px;
-    background: var(--border-strong);
+  @starting-style {
+    [data-component="language-picker"] [data-slot="menu"]:popover-open {
+      translate: 0 100%;
+    }
+  }
+
+  [data-component="language-picker"] [data-slot="menu"]::backdrop {
+    background: transparent;
+    transition:
+      background-color 200ms ease,
+      display 200ms allow-discrete,
+      overlay 200ms allow-discrete;
+  }
+
+  [data-component="language-picker"] [data-slot="menu"]:popover-open::backdrop {
+    background: light-dark(rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.6));
+  }
+
+  @starting-style {
+    [data-component="language-picker"] [data-slot="menu"]:popover-open::backdrop {
+      background: transparent;
+    }
   }
 
   [data-component="language-picker"] [data-slot="menu"] a {
@@ -259,9 +286,43 @@
   }
 }
 
-@keyframes language-sheet-in {
-  from {
-    translate: 0 100%;
+/* The sheet's foot: a fade into its ground, kept at the foot as the list scrolls, gone once the last row is in. */
+@property --sheet-fade {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  [data-component="language-picker"] [data-slot="menu"]::after {
+    content: "";
+    position: sticky;
+    bottom: 0;
+    display: block;
+    height: 2.5rem;
+    margin-top: -2.5rem;
+    background: linear-gradient(transparent, var(--popover-bg));
+    opacity: var(--sheet-fade);
+    pointer-events: none;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (hover: none) and (pointer: coarse) {
+    [data-component="language-picker"] [data-slot="menu"]:popover-open {
+      animation: language-sheet-fade linear both;
+      animation-timeline: scroll(self block);
+    }
+  }
+}
+
+@keyframes language-sheet-fade {
+  0%,
+  90% {
+    --sheet-fade: 1;
+  }
+  100% {
+    --sheet-fade: 0;
   }
 }
 

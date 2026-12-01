@@ -33,6 +33,7 @@ export function LanguagePicker() {
       menu.style.left = `${Math.max(8, Math.min(box.left, window.innerWidth - menu.offsetWidth - 8))}px`
       menu.style.top = above ? "auto" : `${box.bottom}px`
       menu.style.bottom = above ? `${window.innerHeight - box.top}px` : "auto"
+      menu.style.transformOrigin = above ? "bottom left" : "top left"
     }
     const toggle = (event: Event) => {
       const opened = (event as ToggleEvent).newState === "open"

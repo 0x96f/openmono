@@ -1,4 +1,35 @@
-# The Markdown pages and the text files that script/agents.ts writes, as UTF-8 text on Cloudflare's static assets.
+# Cloudflare's static assets apply every rule whose path matches, in file order. Where two rules set the same header,
+# the values are joined, so each header below is set by one rule only, and `! <header>` removes the default first.
+
+# Every response: HTTPS only for a year (this host alone: dev.openmono.com is a zone of its own), no sniffing of
+# content types, no full addresses sent to other sites, no camera, microphone or location, and no framing of the
+# site or plugins. Scripts are not restricted yet: the page has inline scripts.
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'
+
+# The build's scripts and styles have a hash of their content in their names, and every address of a font file and a
+# fonts.css carries a hash of its bytes (`?v=`, script/fonts.py), so a new version is a new address. The pages keep
+# the host's default, which makes a browser check them again on each visit.
+/_build/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# The link preview's cards, /og/<code>.png and .mp4 (lib/site.ts): their names carry no hash, so a day.
+/og/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+/og/*.mp4
+  ! Content-Type
+  Content-Type: video/mp4
+
+# The Markdown pages and the text files that script/agents.ts writes, as UTF-8 text.
 # Each rule removes the default Content-Type first, so the two values are not joined.
 /*.md
   ! Content-Type
@@ -13,6 +44,9 @@
   ! Content-Type
   Content-Type: text/plain; charset=utf-8
 /humans.txt
+  ! Content-Type
+  Content-Type: text/plain; charset=utf-8
+/licenses.txt
   ! Content-Type
   Content-Type: text/plain; charset=utf-8
 /.well-known/security.txt

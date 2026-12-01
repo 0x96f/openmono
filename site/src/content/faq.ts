@@ -32,7 +32,7 @@ const whatIsNerd: Entry = {
 
 const whatIsKinky: Entry = {
   question: "What is OpenMono Kinky?",
-  answer: `OpenMono with a little kink. Eleven letters get curves, tails and loops as their default shapes. The
+  answer: `OpenMono with a little kink: curves, tails and loops. Eleven letters have alternate shapes as their defaults. The
   ${n.styles} styles, the cells and the ligatures are the same, and it installs beside OpenMono.`,
 }
 

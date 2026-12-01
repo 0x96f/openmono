@@ -1,15 +1,18 @@
 import type { Translation } from "~/i18n"
 
 export default {
+  "meta.title": "Il font monospaziato open source",
   "meta.description":
-    "OpenMono è una famiglia monospaziata gratuita per codice e terminali: {{weights}} pesi, {{widths}} larghezze, tondo e corsivo, con {{ligatures}} legature per codice.",
+    "OpenMono è un font monospaziato gratuito e open source: {{styles}} stili, {{weights}} pesi, {{widths}} larghezze, {{ligatures}} legature, più OpenMono Nerd per il terminale e OpenMono Kinky.",
+  "meta.imageAlt": "OpenMono in grande sulle sue linee metriche, con «{{title}}» sotto.",
   skip: "Vai al contenuto",
   "top.github": "OpenMono su GitHub",
   "top.download": "Scarica",
+  "top.size": "ZIP, {{zipSize}} MB",
   "hero.about1":
-    "**OpenMono è il font monospaziato open source, gratuito al 100% per tutti.** È pensato per ogni uso dei caratteri monospaziati, dal terminale e dall'editor alle app, al web e alla grafica. Un'unica famiglia copre tutto, in un prompt, un prodotto o un poster.",
+    "**OpenMono è il font monospaziato open source, gratuito al 100% per tutti.** È pensato per ogni uso dei caratteri monospaziati, dal terminale e dall'editor alle app, al web e alla grafica.",
   "hero.about2":
-    "[Anomaly](https://anoma.ly) ha creato OpenMono per [OpenCode](https://opencode.ai), l'agente di coding open source per terminale, desktop, telefono e web. È basato su [Iosevka](https://github.com/be5invis/Iosevka), con {{styles}} stili, {{ligatures}} legature per codice e una famiglia per terminale in cui ogni carattere occupa una cella.",
+    "[Anomaly](https://anoma.ly) ha creato OpenMono per [OpenCode](https://opencode.ai), l'agente di coding open source per terminale, desktop, telefono e web. È basato su [Iosevka](https://github.com/be5invis/Iosevka).",
   "metric.capHeight": "altezza maiuscole",
   "metric.xHeight": "altezza della x",
   "metric.baseline": "linea di base",
@@ -98,7 +101,7 @@ export default {
   "inUse.tabs": "Esempi",
   "inUse.type": "Scrivi nell'esempio {{name}}",
   "nerd.text": "OpenMono per il terminale. {{icons}} icone, una per cella.",
-  "kinky.text": "OpenMono con un tocco insolito, curve, code e occhielli.",
+  "kinky.text": "OpenMono con un tocco insolito: curve, code e occhielli.",
   "try.title": "Provalo",
   "try.weight": "Peso",
   "try.width": "Larghezza",
@@ -139,7 +142,7 @@ export default {
     "OpenMono per terminali: {{icons}} icone da {{iconSets}} raccolte Nerd Fonts, ogni carattere largo una cella, in {{nerdStyles}} stili.",
   "faq.kinky.question": "Che cos'è OpenMono Kinky?",
   "faq.kinky.answer":
-    "OpenMono con un tocco insolito. Undici lettere usano per impostazione predefinita forme con curve, code e occhielli. I {{styles}} stili, le celle e le legature sono uguali e viene installato accanto a OpenMono.",
+    "OpenMono con un tocco insolito: curve, code e occhielli. Undici lettere usano per impostazione predefinita forme alternative. I {{styles}} stili, le celle e le legature sono uguali e viene installato accanto a OpenMono.",
   "faq.where.question": "Quale famiglia devo usare e dove?",
   "faq.where.answer":
     "OpenMono nell'editor e OpenMono Nerd nel terminale. Il pulsante Scarica offre tutte e tre le famiglie in un unico file zip.",

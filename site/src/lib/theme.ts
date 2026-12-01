@@ -28,8 +28,12 @@ export function chooseTheme(theme: Theme) {
   } catch {
     // A browser that keeps nothing still shows the theme until the page is left.
   }
-  if (theme === "system") delete document.documentElement.dataset.theme
-  else document.documentElement.dataset.theme = theme
+  // Every colour changes at once: no transitions for two frames (app.css), but the switch's own icons cross-fade.
+  const root = document.documentElement
+  root.dataset.themeSwitching = ""
+  requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.themeSwitching))
+  if (theme === "system") delete root.dataset.theme
+  else root.dataset.theme = theme
   // The browser's bar: the chosen theme's ground, or with "system" each tag's own, by its media query.
   document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
     meta.content = theme === "dark" || (theme === "system" && meta.media.includes("dark")) ? ground.dark : ground.light

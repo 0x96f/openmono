@@ -28,7 +28,7 @@ const second = <T extends Record<string, readonly [string, string]>>(entries: T,
   Object.fromEntries(Object.entries(entries).map(([name, entry]) => [name, entry[at]])) as { [K in keyof T]: string }
 
 const tree = {
-  meta: { description: page.description },
+  meta: { title: page.title, description: page.description, imageAlt: page.imageAlt },
   skip: ui.skip,
   top: ui.top,
   hero: { about1: page.about[0], about2: page.about[1] },

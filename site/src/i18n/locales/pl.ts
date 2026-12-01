@@ -1,15 +1,18 @@
 import type { Translation } from "~/i18n"
 
 export default {
+  "meta.title": "Font open source o stałej szerokości",
   "meta.description":
-    "OpenMono to bezpłatna rodzina o stałej szerokości do kodu i terminali: {{weights}} grubości, {{widths}} szerokości, odmiany proste i kursywa oraz {{ligatures}} ligatur programistycznych.",
+    "OpenMono to bezpłatny font open source o stałej szerokości: {{styles}} odmian, {{weights}} grubości, {{widths}} szerokości, {{ligatures}} ligatur oraz OpenMono Nerd do terminala i OpenMono Kinky.",
+  "meta.imageAlt": "OpenMono złożony dużym stopniem na liniach metrycznych, a pod spodem „{{title}}”.",
   skip: "Przejdź do treści",
   "top.github": "OpenMono w serwisie GitHub",
   "top.download": "Pobierz",
+  "top.size": "ZIP, {{zipSize}} MB",
   "hero.about1":
-    "**OpenMono to font open source o stałej szerokości, bezpłatny dla każdego w 100%.** Jest przeznaczony dla wszystkich, którzy składają tekst fontem o stałej szerokości: od terminala i edytora po aplikacje, internet i grafikę. Jedna rodzina wystarcza do promptu, produktu i plakatu.",
+    "**OpenMono to font open source o stałej szerokości, bezpłatny dla każdego w 100%.** Jest przeznaczony dla wszystkich, którzy składają tekst fontem o stałej szerokości: od terminala i edytora po aplikacje, internet i grafikę.",
   "hero.about2":
-    "[Anomaly](https://anoma.ly) stworzyło OpenMono dla [OpenCode](https://opencode.ai), open source'owego agenta do programowania na terminal, komputery, telefon i internet. Powstał na bazie [Iosevka](https://github.com/be5invis/Iosevka), ma {{styles}} odmian, {{ligatures}} ligatur programistycznych i rodzinę terminalową, w której każdy znak zajmuje jedną komórkę.",
+    "[Anomaly](https://anoma.ly) stworzyło OpenMono dla [OpenCode](https://opencode.ai), open source'owego agenta do programowania na terminal, komputery, telefon i internet. Powstał na bazie [Iosevka](https://github.com/be5invis/Iosevka).",
   "metric.capHeight": "wysokość wersalików",
   "metric.xHeight": "wysokość x",
   "metric.baseline": "linia bazowa",
@@ -98,7 +101,7 @@ export default {
   "inUse.tabs": "Przykłady",
   "inUse.type": "Wpisz tekst w przykładzie {{name}}",
   "nerd.text": "OpenMono do terminala. {{icons}} ikon, każda w jednej komórce.",
-  "kinky.text": "OpenMono z lekkim skrętem, krzywymi, ogonkami i pętlami.",
+  "kinky.text": "OpenMono z lekkim skrętem: krzywe, ogonki i pętle.",
   "try.title": "Wypróbuj",
   "try.weight": "Grubość",
   "try.width": "Szerokość",
@@ -139,7 +142,7 @@ export default {
     "OpenMono do terminali: {{icons}} ikon z {{iconSets}} zestawów Nerd Fonts, każdy znak w jednej komórce, w {{nerdStyles}} odmianach.",
   "faq.kinky.question": "Czym jest OpenMono Kinky?",
   "faq.kinky.answer":
-    "OpenMono z lekkim skrętem. Jedenaście liter otrzymuje domyślnie krzywe, ogonki i pętle. {{styles}} odmian, komórki i ligatury pozostają takie same, a font instaluje się obok OpenMono.",
+    "OpenMono z lekkim skrętem: krzywe, ogonki i pętle. Jedenaście liter ma domyślnie alternatywne kształty. {{styles}} odmian, komórki i ligatury pozostają takie same, a font instaluje się obok OpenMono.",
   "faq.where.question": "Gdzie używać której rodziny?",
   "faq.where.answer":
     "OpenMono w edytorze, a OpenMono Nerd w terminalu. Przycisk Pobierz zawiera wszystkie trzy rodziny w jednym pliku zip.",

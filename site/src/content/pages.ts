@@ -11,16 +11,17 @@ import { englishCopy, n } from "~/content/numbers"
  */
 export const copy = {
   openmono: {
-    description: `OpenMono is a free monospace family for code and terminals: ${n.weights} weights, ${n.widths} widths, upright and italic, with ${n.ligatures} code ligatures.`,
+    // The page's title after "OpenMono · ", and its description: the head, the link previews and the Markdown.
+    title: "The open source mono font",
+    description: `OpenMono is a free, open source mono font: ${n.styles} styles in ${n.weights} weights and ${n.widths} widths, ${n.ligatures} code ligatures, plus OpenMono Nerd for terminals and OpenMono Kinky.`,
+    // The link preview's card, for a reader who can't see it: {{title}} is the page's title after "OpenMono · ".
+    imageAlt: "OpenMono, set large over its metric lines, with “{{title}}” below.",
     lead: "The open source mono font. Free for anything.",
     about: [
       `**OpenMono is the open source mono font, 100% free for anyone.** It's for everyone who sets type in mono, from
-      the terminal and the editor to apps, the web and graphics. One family covers it all, in a prompt, a product or a
-      poster.`,
+      the terminal and the editor to apps, the web and graphics.`,
       `[Anomaly](https://anoma.ly) made OpenMono for [OpenCode](https://opencode.ai), the open source coding agent
-      for the terminal, desktop, phone and web. It is built on [Iosevka](https://github.com/be5invis/Iosevka), with
-      ${n.styles} styles, ${n.ligatures} code ligatures and a terminal family where every character is one cell
-      wide.`,
+      for the terminal, desktop, phone and web. It is built on [Iosevka](https://github.com/be5invis/Iosevka).`,
     ],
     // Each label reads on after its number, "90 styles", so it is typed in lower case (a language that capitalises
     // its nouns types them so). The Markdown capitalises it at the start of its line.
@@ -59,7 +60,7 @@ export const copy = {
     },
   },
   kinky: {
-    lead: "OpenMono with a little kink, curves, tails and loops.",
+    lead: "OpenMono with a little kink: curves, tails and loops.",
     counts: {
       letters: ["letters with a kink", n.kinkyLetters],
       styles: ["styles", n.styles],
@@ -76,7 +77,7 @@ export const copy = {
       code: `The same cells and the same ${n.ligatures} ligatures as OpenMono, so it drops into any editor.`,
     },
   },
-} satisfies Record<string, { description?: string; lead: string; about?: [string, string]; counts: Record<string, [string, string]>; sections: Record<string, string> }>
+} satisfies Record<string, { title?: string; description?: string; imageAlt?: string; lead: string; about?: [string, string]; counts: Record<string, [string, string]>; sections: Record<string, string> }>
 
 /**
  * The specimen's sample lines, set large in the font: one for each weight, in the weights' order (Thin is 1, Black

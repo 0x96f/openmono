@@ -19,7 +19,11 @@ const agents = (): PluginOption => ({
     })
     server.middlewares.use((request, response, next) => {
       const pathname = (request.url ?? "").split("?")[0] ?? ""
-      const type = /^\/[\w-]+\.md$/.test(pathname) ? "text/markdown" : /^\/[\w-]+\.txt$/.test(pathname) ? "text/plain" : undefined
+      const type = /^\/[\w-]+\.md$/.test(pathname)
+        ? "text/markdown"
+        : /^\/(\.well-known\/)?[\w-]+\.txt$/.test(pathname)
+          ? "text/plain"
+          : undefined
       if (!type) return next()
       const file = path.join(server.config.publicDir, pathname)
       response.setHeader("Content-Type", `${existsSync(file) ? type : "text/plain"}; charset=utf-8`)

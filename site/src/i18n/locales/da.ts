@@ -1,15 +1,18 @@
 import type { Translation } from "~/i18n"
 
 export default {
+  "meta.title": "Den open source-monospatierede skrifttype",
   "meta.description":
-    "OpenMono er en gratis monospatieret skriftfamilie til kode og terminaler: {{weights}} vægte, {{widths}} bredder, opret og kursiv samt {{ligatures}} kodeligaturer.",
+    "OpenMono er en gratis open source-monospatieret skrifttype: {{styles}} typografier, {{weights}} vægte, {{widths}} bredder, {{ligatures}} ligaturer, plus OpenMono Nerd til terminal og OpenMono Kinky.",
+  "meta.imageAlt": "OpenMono sat stort over sine hjælpelinjer med »{{title}}« nedenunder.",
   skip: "Spring til indhold",
   "top.github": "OpenMono på GitHub",
   "top.download": "Download",
+  "top.size": "ZIP, {{zipSize}} MB",
   "hero.about1":
-    "**OpenMono er den open source-monospatierede skrifttype, 100% gratis for alle.** Den er til alle, der sætter tekst monospatieret, fra terminaler og editorer til apps, web og grafik. Én familie dækker det hele, i en prompt, et produkt eller på en plakat.",
+    "**OpenMono er den open source-monospatierede skrifttype, 100% gratis for alle.** Den er til alle, der sætter tekst monospatieret, fra terminaler og editorer til apps, web og grafik.",
   "hero.about2":
-    "[Anomaly](https://anoma.ly) skabte OpenMono til [OpenCode](https://opencode.ai), open source-kodningsagenten til terminaler, desktop, telefon og web. Den bygger på [Iosevka](https://github.com/be5invis/Iosevka) med {{styles}} typografier, {{ligatures}} kodeligaturer og en terminalfamilie, hvor hvert tegn fylder én celle.",
+    "[Anomaly](https://anoma.ly) skabte OpenMono til [OpenCode](https://opencode.ai), open source-kodningsagenten til terminaler, desktop, telefon og web. Den bygger på [Iosevka](https://github.com/be5invis/Iosevka).",
   "metric.capHeight": "versalhøjde",
   "metric.xHeight": "x-højde",
   "metric.baseline": "grundlinje",
@@ -98,7 +101,7 @@ export default {
   "inUse.tabs": "Eksempler",
   "inUse.type": "Skriv i eksemplet {{name}}",
   "nerd.text": "OpenMono til terminalen. {{icons}} ikoner, ét pr. celle.",
-  "kinky.text": "OpenMono med et lille knæk, buer, haler og løkker.",
+  "kinky.text": "OpenMono med et lille knæk: buer, haler og løkker.",
   "try.title": "Prøv den",
   "try.weight": "Vægt",
   "try.width": "Bredde",
@@ -139,7 +142,7 @@ export default {
     "OpenMono til terminaler: {{icons}} ikoner fra {{iconSets}} Nerd Fonts-sæt, hvert tegn fylder én celle, i {{nerdStyles}} typografier.",
   "faq.kinky.question": "Hvad er OpenMono Kinky?",
   "faq.kinky.answer":
-    "OpenMono med et lille knæk. Elleve bogstaver får som standard buer, haler og løkker. De {{styles}} typografier, cellerne og ligaturerne er de samme, og den installeres ved siden af OpenMono.",
+    "OpenMono med et lille knæk: buer, haler og løkker. Elleve bogstaver har alternative former som standard. De {{styles}} typografier, cellerne og ligaturerne er de samme, og den installeres ved siden af OpenMono.",
   "faq.where.question": "Hvilken familie skal jeg bruge hvor?",
   "faq.where.answer":
     "OpenMono i din editor og OpenMono Nerd i din terminal. Knappen Download henter alle tre familier i én zip.",

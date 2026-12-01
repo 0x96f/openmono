@@ -29,8 +29,8 @@ export function Faq(props: { questions: Question[] }) {
 
 /**
  * A row that opens its panel, after opencode.ai's FAQ question (services/site/src/component/faq.tsx). A closed panel
- * is `hidden="until-found"`, so it is in the HTML and find-in-page opens it. The panel animates its height (faq-open
- * and faq-close in app.css) and stays shown until the closing animation ends. `open` sets the state when it changes;
+ * is `hidden="until-found"`, so it is in the HTML and find-in-page opens it. The panel's height is a transition
+ * (app.css), so a second click turns it back from where it is; it stays shown until the closing transition ends. `open` sets the state when it changes;
  * a click toggles it.
  */
 export function Item(props: { title: string; open?: boolean; children: JSX.Element }) {
@@ -47,10 +47,10 @@ export function Item(props: { title: string; open?: boolean; children: JSX.Eleme
       open,
       (isOpen) => {
         if (!panel) return
-        panel.style.setProperty("--faq-height", `${panel.scrollHeight}px`)
         if (isOpen) return setClosing(false)
         setClosing(true)
-        if (getComputedStyle(panel).animationName === "none") setClosing(false)
+        // With reduced motion there is no transition, and so no end to wait for.
+        if (getComputedStyle(panel).transitionDuration.split(",").every((value) => parseFloat(value) === 0)) setClosing(false)
       },
       { defer: true },
     ),
@@ -79,7 +79,9 @@ export function Item(props: { title: string; open?: boolean; children: JSX.Eleme
         // An attribute, so the server writes "until-found" (the hidden property would make it plain hidden).
         {...({ "attr:hidden": open() || closing() ? undefined : "until-found" } as object)}
         on:beforematch={() => setOpen(true)}
-        onAnimationEnd={() => !open() && setClosing(false)}
+        onTransitionEnd={(event) =>
+          event.target === panel && event.propertyName === "grid-template-rows" && !open() && setClosing(false)
+        }
         {...state()}
       >
         <div data-slot="faq-answer-inner">{props.children}</div>

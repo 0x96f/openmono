@@ -34,10 +34,12 @@ export function Examples(props: { id: string; title: string; screens: Record<Lay
     setSelected(next)
     const tab = tabs[next]
     if (focusTab) tab?.focus({ preventScroll: true })
-    // The row of tabs scrolls sideways on a phone: bring the chosen one into view there, and only there.
+    // The row of tabs scrolls sideways on a phone: bring the chosen one into view there, and only there, clear of
+    // the row's faded ends (3rem, app.css). At the row's ends the scroll stops short, where that end has no fade.
     if (tab && list) {
-      const start = tab.offsetLeft - list.offsetLeft
-      const end = start + tab.offsetWidth
+      const fade = 3 * parseFloat(getComputedStyle(document.documentElement).fontSize)
+      const start = tab.offsetLeft - list.offsetLeft - fade
+      const end = tab.offsetLeft - list.offsetLeft + tab.offsetWidth + fade
       if (start < list.scrollLeft) list.scrollLeft = start
       if (end > list.scrollLeft + list.clientWidth) list.scrollLeft = end - list.clientWidth
     }
@@ -55,31 +57,38 @@ export function Examples(props: { id: string; title: string; screens: Record<Lay
     open(target)
   }
 
-  // The first time most of the pane comes into view, with nothing else focused, the screen takes the typing, so a
-  // visitor can try the font without a click. Once per page load, and only with a mouse or trackpad: on a phone it
-  // would raise the keyboard.
+  // Type to start: with the pane mostly on screen and nothing that takes text focused (the page itself, or a tab), a
+  // printable key focuses the screen and the key lands there, as if the pane had been clicked first. Focus never
+  // moves on scroll, so Space, the arrows and the page keys still scroll past the section. "m" and the "d" after it
+  // are the Markdown view's keys (lib/view.ts), so they are left to it.
   let section: HTMLElement | undefined
   onMount(() => {
-    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return
-    const area = section?.querySelector(".examples")
-    if (!area) return
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.intersectionRatio >= 0.6)) return
-        observer.disconnect()
-        const active = document.activeElement
-        if (active && active !== document.body) return
-        const current = [...(section?.querySelectorAll<HTMLElement>(".screen") ?? [])].find((pane) => pane.offsetParent)
-        if (!current) return
-        current.dataset.auto = ""
-        focusPane()
-        current.addEventListener("focusout", () => delete current.dataset.auto, { once: true })
-      },
-      { threshold: 0.6 },
-    )
-    observer.observe(area)
-    onCleanup(() => observer.disconnect())
+    let last = { key: "", time: 0 }
+    const type = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase()
+      const after = last.key === "m" && event.timeStamp - last.time < 600
+      last = { key, time: event.timeStamp }
+      if (event.defaultPrevented || event.isComposing || event.metaKey || event.ctrlKey || event.altKey) return
+      if ([...event.key].length !== 1 || event.key === " " || key === "m" || (key === "d" && after)) return
+      const active = document.activeElement
+      const free = !active || active === document.body || active === document.documentElement
+      const tab = active instanceof HTMLElement && active.closest('[role="tablist"]') && section?.contains(active)
+      if (!free && !tab) return
+      const pane = [...(section?.querySelectorAll<HTMLElement>(".screen") ?? [])].find((item) => item.offsetParent)
+      if (!pane?.matches("[data-typable], [data-editable]")) return
+      const box = pane.getBoundingClientRect()
+      const seen = Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0)
+      if (seen < 0.6 * Math.min(box.height, window.innerHeight)) return
+      // Not prevented: focus moves before the key is typed, so the character goes into the screen.
+      focusPane()
+    }
+    document.addEventListener("keydown", type)
+    onCleanup(() => document.removeEventListener("keydown", type))
   })
+
+  // A tap on a tab opens it and leaves focus there, so a phone doesn't raise its keyboard; a click with a mouse, or
+  // Enter or Space, puts the caret in the screen.
+  let pointer = ""
 
   const panes = (layout: LayoutName) => {
     const id = `${props.id}-pane-${layout}`
@@ -134,11 +143,14 @@ export function Examples(props: { id: string; title: string; screens: Record<Lay
                 aria-selected={selected() === index() ? "true" : "false"}
                 aria-controls={layoutNames.map((name) => `${props.id}-pane-${name}`).join(" ")}
                 tabindex={selected() === index() ? 0 : -1}
+                onPointerDown={(event) => (pointer = event.pointerType)}
                 onClick={() => {
-                  // A click, or Enter or Space on the tab, opens it and puts the caret in its screen. The arrow keys
-                  // only move between the tabs.
-                  open(index(), false)
-                  requestAnimationFrame(focusPane)
+                  // A click, or Enter or Space on the tab, opens it and puts the caret in its screen; a tap opens it
+                  // only. The arrow keys only move between the tabs.
+                  const touch = pointer === "touch" || pointer === "pen"
+                  pointer = ""
+                  open(index(), touch)
+                  if (!touch) requestAnimationFrame(focusPane)
                 }}
               >
                 {screen.name}
@@ -176,14 +188,27 @@ function Pane(props: {
   const [value, setValue] = createSignal(input?.value ?? "")
   const [caret, setCaret] = createSignal((input?.value ?? "").length)
   const [focused, setFocused] = createSignal(false)
+  // A screen without an input is typed over directly, except on a touch screen: there a text under 16px would make
+  // the browser zoom in on it, so it is not editable.
+  const [editable, setEditable] = createSignal(!input)
+  const [away, setAway] = createSignal(false)
   let field: HTMLInputElement | undefined
   let pane: HTMLDivElement | undefined
   let text: HTMLPreElement | undefined
 
+  onMount(() => {
+    if (matchMedia("(pointer: coarse)").matches) setEditable(false)
+    // The cursor stops blinking while the screen is out of sight.
+    if (!pane) return
+    const observer = new IntersectionObserver((entries) => setAway(!entries.some((entry) => entry.isIntersecting)))
+    observer.observe(pane)
+    onCleanup(() => observer.disconnect())
+  })
+
   // A tab click puts the caret in the screen: on its input, or at the end of its last line with text.
   props.ready?.(() => {
     if (field) return field.focus({ preventScroll: true })
-    if (!text) return
+    if (!text || !editable()) return
     text.focus({ preventScroll: true })
     const last = [...text.querySelectorAll(".line")].reverse().find((line) => line.textContent?.trim())
     if (!last) return
@@ -269,7 +294,9 @@ function Pane(props: {
       data-scheme={props.screen.scheme}
       data-opened={props.opened ? "" : undefined}
       data-focused={focused() ? "" : undefined}
+      data-away={away() ? "" : undefined}
       data-typable={input ? "" : undefined}
+      data-editable={editable() ? "" : undefined}
       style={{ "--cols": span, "--rows": rows }}
       onClick={() => {
         if (window.getSelection()?.toString()) return
@@ -301,10 +328,10 @@ function Pane(props: {
       </Show>
       <pre
         ref={text}
-        contenteditable={input ? undefined : "plaintext-only"}
-        role={input ? undefined : "textbox"}
-        aria-multiline={input ? undefined : "true"}
-        aria-label={input ? undefined : t("inUse.type", { name: props.screen.name })}
+        contenteditable={editable() ? "plaintext-only" : undefined}
+        role={editable() ? "textbox" : undefined}
+        aria-multiline={editable() ? "true" : undefined}
+        aria-label={editable() ? t("inUse.type", { name: props.screen.name }) : undefined}
         spellcheck={false}
         autocorrect="off"
         autocapitalize="off"

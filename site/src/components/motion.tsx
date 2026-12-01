@@ -40,6 +40,8 @@ export function Motion(props: { screen: Screen; id: string; tab: string; ready?:
     axes: true,
     mode: 0,
     dragging: false,
+    // A touch that has not yet shown which way it goes: sideways turns the mark, up or down scrolls the page.
+    pending: false,
     x: 0,
     y: 0,
     time: 0,
@@ -173,6 +175,16 @@ export function Motion(props: { screen: Screen; id: string; tab: string; ready?:
 
   const down = (event: PointerEvent) => {
     if (event.button !== 0) return
+    if (event.pointerType === "touch") {
+      state.pending = true
+      state.x = event.clientX
+      state.y = event.clientY
+      return
+    }
+    grab(event)
+  }
+  const grab = (event: PointerEvent) => {
+    state.pending = false
     state.dragging = true
     state.easing = -1
     state.spin = [0, 0]
@@ -184,6 +196,15 @@ export function Motion(props: { screen: Screen; id: string; tab: string; ready?:
     wake()
   }
   const move = (event: PointerEvent) => {
+    if (state.pending) {
+      const dx = Math.abs(event.clientX - state.x)
+      const dy = Math.abs(event.clientY - state.y)
+      if (Math.max(dx, dy) < 8) return
+      // Clearly sideways: the drag starts here. Otherwise the page scrolls (touch-action: pan-y, app.css).
+      if (dx > dy * 1.5) return grab(event)
+      state.pending = false
+      return
+    }
     if (!state.dragging || !stage) return
     // A drag across the pane turns the mark about one and a half times.
     const scale = 9.5 / stage.clientWidth
@@ -197,6 +218,7 @@ export function Motion(props: { screen: Screen; id: string; tab: string; ready?:
     state.time = event.timeStamp
   }
   const up = (event: PointerEvent) => {
+    state.pending = false
     if (!state.dragging) return
     state.dragging = false
     // A drag that stopped before the release, or reduced motion, leaves no coasting.
@@ -284,15 +306,19 @@ export function Motion(props: { screen: Screen; id: string; tab: string; ready?:
       <span class="visually-hidden">
         {props.screen.label}. {t("screen.motion.how")}
       </span>
-      <div class="motion-grid" aria-hidden="true">
-        <div ref={stage} class="motion-stage" />
-        <span class="line" />
+      {/* The drawing and the footer's angles and keys are for the eye; the download in the footer is a real link. */}
+      <div class="motion-grid">
+        <div ref={stage} class="motion-stage" aria-hidden="true" />
+        <span class="line" aria-hidden="true" />
         <span class="line motion-status">
-          <span class="t-d" ref={statusLine} hidden={Boolean(note())}>
+          <span class="t-d" ref={statusLine} hidden={Boolean(note())} aria-hidden="true">
             {small ? "020° · 012°" : "yaw 020°  pitch 012°  shades"}
           </span>
           <span hidden={!note()}>
-            <span class="t-d">{t("screen.motion.free")} · </span>
+            <span class="t-d">{t("screen.motion.free")} </span>
+            <span class="t-d" aria-hidden="true">
+              ·{" "}
+            </span>
             <a class="t-link" href={downloadUrl()} onPointerDown={(event) => event.stopPropagation()}>
               {t("screen.motion.download", { font: note() })}
             </a>
@@ -300,20 +326,27 @@ export function Motion(props: { screen: Screen; id: string; tab: string; ready?:
           <Show
             when={small}
             fallback={
-              <span>
-                <span class="t-key">{t("screen.motion.drag")}</span> {t("screen.motion.spin")}{" "}
-                <span class="t-key">←↑→↓</span> {t("screen.motion.turn")}{" "}
-                <span class="t-key">a</span> {t("screen.motion.axes")}{" "}
-                <span class="t-key">m</span> {t("screen.motion.mode")}{" "}
-                <span class="t-key">r</span> {t("screen.motion.reset")}
+              <span aria-hidden="true">
+                <span class="t-key">{t("screen.motion.drag")}</span> {t("screen.motion.spin")}
+                {/* The keys' hints: not on a touch screen, which has no keys (app.css). */}
+                <span data-hint="key">
+                  {" "}
+                  <span class="t-key">←↑→↓</span> {t("screen.motion.turn")}{" "}
+                  <span class="t-key">a</span> {t("screen.motion.axes")}{" "}
+                  <span class="t-key">m</span> {t("screen.motion.mode")}{" "}
+                  <span class="t-key">r</span> {t("screen.motion.reset")}
+                </span>
               </span>
             }
           >
             {/* On a phone the note takes the whole footer. */}
-            <span hidden={Boolean(note())}>
-              <span class="t-key">{t("screen.motion.dragShort")}</span> {t("screen.motion.spinShort")}{" "}
-              <span class="t-key">a</span> {t("screen.motion.axesShort")}{" "}
-              <span class="t-key">r</span> {t("screen.motion.resetShort")}
+            <span hidden={Boolean(note())} aria-hidden="true">
+              <span class="t-key">{t("screen.motion.dragShort")}</span> {t("screen.motion.spinShort")}
+              <span data-hint="key">
+                {" "}
+                <span class="t-key">a</span> {t("screen.motion.axesShort")}{" "}
+                <span class="t-key">r</span> {t("screen.motion.resetShort")}
+              </span>
             </span>
           </Show>
         </span>

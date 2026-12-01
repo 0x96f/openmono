@@ -1,15 +1,18 @@
 import type { Translation } from "~/i18n"
 
 export default {
+  "meta.title": "La police mono open source",
   "meta.description":
-    "OpenMono est une famille monospace gratuite pour le code et les terminaux : {{weights}} graisses, {{widths}} largeurs, romain et italique, avec {{ligatures}} ligatures de code.",
+    "OpenMono est une police mono gratuite et open source : {{styles}} styles, {{weights}} graisses, {{widths}} largeurs, {{ligatures}} ligatures, plus OpenMono Nerd pour le terminal et OpenMono Kinky.",
+  "meta.imageAlt": "OpenMono en grand sur ses lignes de référence, avec « {{title}} » en dessous.",
   "skip": "Aller au contenu",
   "top.github": "OpenMono sur GitHub",
   "top.download": "Télécharger",
+  "top.size": "ZIP, {{zipSize}} Mo",
   "hero.about1":
-    "**OpenMono est la police mono open source, gratuite à 100% pour tous.** Elle s'adresse à tous ceux qui composent en mono, du terminal et de l'éditeur aux apps, au web et au graphisme. Une seule famille suffit, pour un prompt, un produit ou une affiche.",
+    "**OpenMono est la police mono open source, gratuite à 100% pour tous.** Elle s'adresse à tous ceux qui composent en mono, du terminal et de l'éditeur aux apps, au web et au graphisme.",
   "hero.about2":
-    "[Anomaly](https://anoma.ly) a créé OpenMono pour [OpenCode](https://opencode.ai), l'agent de code open source pour le terminal, le desktop, le téléphone et le web. Basée sur [Iosevka](https://github.com/be5invis/Iosevka), elle comprend {{styles}} styles, {{ligatures}} ligatures de code et une famille pour terminal où chaque caractère occupe une cellule.",
+    "[Anomaly](https://anoma.ly) a créé OpenMono pour [OpenCode](https://opencode.ai), l'agent de code open source pour le terminal, le desktop, le téléphone et le web. Elle est basée sur [Iosevka](https://github.com/be5invis/Iosevka).",
   "metric.capHeight": "hauteur de capitale",
   "metric.xHeight": "hauteur d'x",
   "metric.baseline": "ligne de base",
@@ -118,7 +121,7 @@ export default {
   "inUse.tabs": "Exemples",
   "inUse.type": "Saisir dans l'exemple {{name}}",
   "nerd.text": "OpenMono pour le terminal. {{icons}} icônes, une cellule chacune.",
-  "kinky.text": "OpenMono avec une touche décalée, des courbes, des queues et des boucles.",
+  "kinky.text": "OpenMono avec une touche décalée : des courbes, des queues et des boucles.",
   "screen.download": "télécharger",
   "screen.files.name": "Fichiers",
   "screen.files.label": "Une arborescence du dossier des polices, en ambre sur fond noir",
@@ -267,7 +270,7 @@ export default {
     "OpenMono pour les terminaux : {{icons}} icônes issues de {{iconSets}} jeux Nerd Fonts, chaque caractère sur une cellule, dans {{nerdStyles}} styles.",
   "faq.kinky.question": "Qu'est-ce qu'OpenMono Kinky ?",
   "faq.kinky.answer":
-    "OpenMono avec une touche décalée. Onze lettres prennent par défaut des courbes, des queues et des boucles. Les {{styles}} styles, les cellules et les ligatures restent identiques, et elle s'installe à côté d'OpenMono.",
+    "OpenMono avec une touche décalée : des courbes, des queues et des boucles. Onze lettres prennent par défaut des formes alternatives. Les {{styles}} styles, les cellules et les ligatures restent identiques, et elle s'installe à côté d'OpenMono.",
   "faq.where.question": "Quelle famille utiliser et où ?",
   "faq.where.answer":
     "OpenMono dans votre éditeur et OpenMono Nerd dans votre terminal. Le bouton Télécharger fournit les trois familles dans un même zip.",

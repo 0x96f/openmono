@@ -21,7 +21,9 @@
   --text-strong: var(--grey-11);
   --text: var(--grey-9);
   --text-weak: var(--grey-8);
-  --text-faint: var(--grey-7);
+  /* The faintest text: 4.5:1 on the page and on its code blocks (--bg-weak) in both themes. --grey-7, lighter, is
+     for marks that are not text. */
+  --text-faint: light-dark(#707070, #838383);
   --border: var(--grey-5);
   --border-strong: var(--grey-6);
   --text-inverted: light-dark(#ffffff, #0c0c0c);
@@ -79,9 +81,16 @@
   initial-value: #e0e0e0;
 }
 
+@property --page-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #3b5cf6;
+}
+
 :root {
   --page-bg: var(--bg);
   --page-line: var(--border);
+  --page-accent: var(--accent);
 }
 
 /* The page gives way to the Markdown view (lib/view.ts, components/page.tsx). A page whose reader had the view on
@@ -135,6 +144,33 @@ main > [data-slot="page"] {
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  /* A focused item, or a section reached by its link, is never under the fixed top bar. */
+  scroll-padding-top: 75px;
+}
+
+/* Controls that act on a press: no text selection on a long press, and no wait for a double tap. The blocks to copy
+   keep their text selectable. */
+:is(button, [role="button"], [role="tab"], .button, [data-component="view-controls"] a):not(.copy-code) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:is(button, [role="button"], [role="tab"], .button, [data-component="view-controls"] a) {
+  touch-action: manipulation;
+}
+
+/* While the theme changes (lib/theme.ts), nothing fades while the rest snaps: every colour changes at once. The
+   theme switch's icons keep their cross-fade. */
+:root[data-theme-switching] *:not([data-slot="icon"]),
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
+}
+
+/* A focused <main> (the skip link, the Markdown view turning on or off) needs no ring of its own. */
+main:focus {
+  outline: none;
 }
 
 body {
@@ -151,9 +187,10 @@ body {
   cursor: default;
 }
 
+/* The dark theme's accents are light: dark text on them. */
 ::selection {
   background: var(--accent);
-  color: #fff;
+  color: light-dark(#fff, #0c0c0c);
 }
 
 a {
@@ -207,7 +244,7 @@ code {
   align-items: center;
   gap: 2.5rem;
   height: 75px;
-  padding-inline: calc(var(--edge) + 1px) var(--edge);
+  padding-inline: calc(var(--edge) + 1px + env(safe-area-inset-left, 0px)) calc(var(--edge) + env(safe-area-inset-right, 0px));
   mix-blend-mode: difference;
   pointer-events: none;
 }
@@ -244,9 +281,14 @@ body {
   outline: none;
 }
 
+/* White, as the Download button's ring: blended by difference, it comes out as the opposite of what is under it. */
 .logo:focus-visible svg {
-  outline: 1px solid var(--accent);
+  outline: 1px solid #fff;
   outline-offset: 3px;
+}
+
+.github:focus-visible {
+  outline-color: #fff;
 }
 
 .actions {
@@ -268,22 +310,35 @@ body {
   color: #000;
   font: 500 var(--fs-small) / 1 var(--mono);
   cursor: pointer;
-  outline: 1px solid transparent;
   outline-offset: 2px;
+  /* The ring shows at once; the hover's tint comes at once and goes in 100ms. */
   transition:
-    background-color 150ms ease,
-    outline-color 150ms ease,
+    background-color 100ms ease,
     transform 160ms var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .button:hover {
     background: #d9d9d9;
+    transition-duration: 0ms, 160ms;
   }
 }
 
 .button:active {
   transform: scale(0.985);
+}
+
+/* The download's size, in the button's own ink, quieter (5:1 or more on the button in every state). */
+.button [data-slot="size"] {
+  opacity: 0.62;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+@media (max-width: 40rem) {
+  .button [data-slot="size"] {
+    display: none;
+  }
 }
 
 .button:focus-visible {
@@ -344,6 +399,11 @@ body {
     color: var(--text-strong);
   }
 
+  .logo:focus-visible svg,
+  .github:focus-visible {
+    outline-color: var(--accent);
+  }
+
   .button {
     background: var(--bg-strong);
     color: var(--text-inverted);
@@ -401,6 +461,10 @@ body {
   color: var(--text-strong);
 }
 
+:root:is([data-markdown], [data-markdown-boot]) :is(.logo:focus-visible svg, .github:focus-visible) {
+  outline-color: var(--accent);
+}
+
 :root:is([data-markdown], [data-markdown-boot]) .top .button {
   background: var(--bg-strong);
   color: var(--text-inverted);
@@ -436,7 +500,7 @@ body {
   height: 2.25rem;
   color: var(--text-weak);
   cursor: default;
-  transition: color 150ms ease;
+  transition: color 100ms ease;
 }
 
 /* The way back gives way last: on a window too narrow for the row, its label is cut short, never the bar widened. */
@@ -473,6 +537,7 @@ body {
   .view-crumbs a:hover,
   .view-copy:hover {
     color: var(--text-strong);
+    transition-duration: 0ms;
   }
 }
 
@@ -528,18 +593,24 @@ body {
   }
 }
 
-@media (max-width: 40rem) {
+/* On a phone, upright or on its side, the bar is 56px, under the notch. */
+@media (max-width: 40rem), (max-height: 30rem) {
+  html {
+    scroll-padding-top: calc(3.5rem + env(safe-area-inset-top, 0px));
+  }
 
   .top {
     gap: 1rem;
     height: calc(3.5rem + env(safe-area-inset-top, 0px));
     padding-top: env(safe-area-inset-top, 0px);
-    padding-inline: calc(var(--edge) + env(safe-area-inset-left, 0px)) calc(var(--edge) + env(safe-area-inset-right, 0px));
   }
 
   body {
     padding-top: calc(3.5rem + env(safe-area-inset-top, 0px));
   }
+}
+
+@media (max-width: 40rem) {
 
   .actions {
     gap: 0.25rem;
@@ -555,7 +626,19 @@ body {
 main {
   max-width: var(--page-max);
   margin-inline: auto;
-  padding-inline: var(--edge);
+  padding-inline: calc(var(--edge) + env(safe-area-inset-left, 0px)) calc(var(--edge) + env(safe-area-inset-right, 0px));
+}
+
+/* Touch screens: the bar's repository and download are 44px targets. */
+@media (pointer: coarse) {
+  .github,
+  .top .button {
+    height: 2.75rem;
+  }
+
+  .github {
+    width: 2.75rem;
+  }
 }
 
 section {
@@ -822,7 +905,7 @@ section {
 .hero.missing {
   display: flex;
   flex-direction: column;
-  min-height: calc(100dvh - 75px);
+  min-height: calc(100svh - 75px);
   padding-block: clamp(2.5rem, 6vw, 5rem) clamp(1.5rem, 5vw, 4rem);
 }
 
@@ -874,9 +957,16 @@ section {
   margin-inline: auto;
 }
 
-/* The box stays, in the text's colour. No ring round a focused box: its digit draws. */
+/* The box stays, in the text's colour. A focused box draws its digit, and a 1px ring in the accent round its cell
+   shows where focus is once the digit is drawn (the hit area, from above the cap line to the descender). */
 .missing .tofu {
   outline: none;
+}
+
+.missing .tofu:focus-visible [data-slot="hit"] {
+  stroke: var(--accent);
+  /* 2px: a 1px stroke on the cell's edge would straddle two pixels and blur. */
+  stroke-width: calc(var(--px, 2) * 2);
 }
 
 .missing [data-slot="box"] {
@@ -958,12 +1048,14 @@ section {
   }
 }
 
-@media (max-width: 40rem) {
-  /* The top bar is 56px on a phone, under the notch. */
+/* The top bar is 56px on a phone, under the notch. */
+@media (max-width: 40rem), (max-height: 30rem) {
   .hero.missing {
-    min-height: calc(100dvh - 3.5rem - env(safe-area-inset-top, 0px));
+    min-height: calc(100svh - 3.5rem - env(safe-area-inset-top, 0px));
   }
+}
 
+@media (max-width: 40rem) {
   /* The boxes are small here: smaller points, as the Letters panel draws a small letter's. */
   .missing .glyph-view [data-slot="on"] {
     stroke-width: 3.5;
@@ -1011,12 +1103,13 @@ section {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.15em;
-  transition: color 150ms ease;
+  transition: color 100ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .lead.about a:hover {
     color: var(--accent);
+    transition-duration: 0ms;
   }
 }
 
@@ -1055,6 +1148,22 @@ section {
   align-items: baseline;
 }
 
+/* Where the six don't fit on one line in every language (1012px in Turkish), two even rows of three, or three of
+   two, instead of a line with one left over. */
+@media (min-width: 40.0625rem) and (max-width: 66.25rem) {
+  .counts {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    column-gap: 2.25rem;
+  }
+}
+
+@media (min-width: 40.0625rem) and (max-width: 52rem) {
+  .counts {
+    grid-template-columns: repeat(2, max-content);
+  }
+}
+
 .counts dd {
   order: 1;
   margin: 0;
@@ -1081,17 +1190,20 @@ section {
   --accent: var(--accent-panel);
   --text-strong: var(--text-inverted);
   --text-weak: color-mix(in srgb, var(--text-inverted) 55%, var(--bg-strong));
-  --text-faint: color-mix(in srgb, var(--text-inverted) 40%, var(--bg-strong));
+  /* 4.5:1 on the panel, for its 11px notes. */
+  --text-faint: color-mix(in srgb, var(--text-inverted) 46%, var(--bg-strong));
   --panel-y: clamp(1.75rem, 4vw, 3.5rem);
   --panel-x: clamp(1.25rem, 4vw, 3.5rem);
   padding: var(--panel-y) var(--panel-x);
   background: var(--bg-strong);
   color: var(--text-strong);
+  /* Its grids size their cells from its width (.cells). */
+  container-type: inline-size;
 }
 
 .panel ::selection {
   background: var(--accent);
-  color: #fff;
+  color: #0c0c0c;
 }
 
 .rows {
@@ -1190,13 +1302,21 @@ section {
 }
 
 /* Cell grids (ligatures, letters, symbols, icons): one style. The grid runs to the inner edges of its panel, past
-   the panel's padding; its cells show the panel through, with 1px lines in the page's colour between them and none
-   around the outside (each cell's ring is clipped at the grid's edge). */
+   the panel's padding; its cells are the panel's colour, and the 1px gaps between them show the grid's own ground,
+   the page's colour: lines between the cells and none around the outside. Each cell's edges are snapped to whole
+   pixels, so every line is one whole pixel at any size. */
 
+/* Every column but the first and the last is a whole number of pixels, --cell: the grid's width (--grid-w, the
+   panel's whole width) less its gaps, shared by its --cols columns and rounded down. The first and last share what
+   rounding leaves, a pixel or a few, so every line between them lands one whole pixel wide. A grid of square cells
+   takes --cell for its rows too. */
 .cells {
+  --grid-w: calc(100cqi + 2 * var(--panel-x, 0px));
+  --cell: round(down, (var(--grid-w) - (var(--cols) - 1) * 1px) / var(--cols), 1px);
   display: grid;
   gap: 1px;
   overflow: hidden;
+  background: var(--bg);
 }
 
 .panel > .cells {
@@ -1214,39 +1334,49 @@ section {
 .cells > span {
   display: grid;
   place-items: center;
-  box-shadow: 0 0 0 1px var(--bg);
+  background: var(--bg-strong);
   white-space: pre;
-  transition: background-color 150ms ease;
+  transition: background-color 100ms ease;
 }
 
-/* Only the letter grid, where a click pins the letter. Nothing happens in the other grids, so nothing lights. */
+/* Only the letter grid, where a click pins the letter. Nothing happens in the other grids, so nothing lights. The
+   tint comes at once and goes in 100ms; it is lower while a letter is pinned, so the pinned cell stays the one that
+   stands out. */
 @media (hover: hover) and (pointer: fine) {
   .cells.letter-grid > span:hover {
     background: color-mix(in srgb, var(--text-inverted) 12%, var(--bg-strong));
+    transition-duration: 0ms;
+  }
+
+  .cells.letter-grid:has([aria-pressed="true"]) > span:hover {
+    background: color-mix(in srgb, var(--text-inverted) 6%, var(--bg-strong));
   }
 }
 
 /* Ligatures: all 55, large. */
 
 .ligatures {
-  grid-template-columns: repeat(11, minmax(0, 1fr));
+  --cols: 11;
+  grid-template-columns: minmax(0, 1fr) repeat(9, var(--cell)) minmax(0, 1fr);
   font-size: clamp(1.25rem, 0.4rem + 1.9vw, 2.25rem);
   line-height: 1.2;
 }
 
 .ligatures > span {
-  height: clamp(5rem, 3rem + 4vw, 7.5rem);
+  height: round(clamp(5rem, 3rem + 4vw, 7.5rem), 1px);
 }
 
 @media (max-width: 60rem) {
   .ligatures {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    --cols: 7;
+    grid-template-columns: minmax(0, 1fr) repeat(5, var(--cell)) minmax(0, 1fr);
   }
 }
 
 @media (max-width: 40rem) {
   .ligatures {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    --cols: 5;
+    grid-template-columns: minmax(0, 1fr) repeat(3, var(--cell)) minmax(0, 1fr);
     font-size: 1.125rem;
   }
 
@@ -1287,24 +1417,27 @@ section {
   color: inherit;
   font: inherit;
   text-align: start;
-  white-space: pre;
+  /* The block is a button, which the keyboard can't scroll: a long command wraps instead of running out of it. */
+  white-space: pre-wrap;
   cursor: pointer;
 }
 
 .copy-code.code {
+  overflow-x: visible;
   font-size: var(--fs-body);
   line-height: 1.65;
 }
 
 .copy-code code {
-  overflow-x: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .copy-code [data-slot="copy"] {
   color: var(--text-weak);
   font-size: var(--fs-small);
   opacity: 0;
-  transition: opacity 150ms ease;
+  transition: opacity 100ms ease;
 }
 
 .copy-code:focus-visible [data-slot="copy"],
@@ -1319,6 +1452,7 @@ section {
 @media (hover: hover) and (pointer: fine) {
   .copy-code:hover [data-slot="copy"] {
     opacity: 1;
+    transition-duration: 0ms;
   }
 
   .copy-code.code:hover {
@@ -1352,15 +1486,15 @@ section {
   }
 }
 
-/* On a touch screen "Copy" always shows, in a column beside the code. A longer word in another language ("Kopieren",
-   "Скопировано") would take that width from the code, so there it goes under the code, at the block's end. */
+/* On a touch screen "Copy" always shows, under the code at the block's end, so the code keeps the block's whole
+   width in every language. */
 @media (hover: none) {
-  :root:not(:lang(en)) .copy-code {
+  .copy-code {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 0.5rem;
   }
 
-  :root:not(:lang(en)) .copy-code [data-slot="copy"] {
+  .copy-code [data-slot="copy"] {
     justify-self: end;
   }
 }
@@ -1400,7 +1534,8 @@ section {
   color-scheme: light;
   --text-strong: var(--text-inverted);
   --text-weak: color-mix(in srgb, var(--text-inverted) 55%, var(--bg-strong));
-  --text-faint: color-mix(in srgb, var(--text-inverted) 32%, var(--bg-strong));
+  /* 3.8:1: the faint letter is large text (28px and up). */
+  --text-faint: color-mix(in srgb, var(--text-inverted) 40%, var(--bg-strong));
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: 2rem;
@@ -1431,6 +1566,8 @@ section {
 
 .alternates [data-slot="name"] {
   color: var(--text-strong);
+  /* Lines break between words; inside one only as a last resort (every name fits whole at 320px, below). */
+  overflow-wrap: break-word;
 }
 
 @media (max-width: 60rem) {
@@ -1469,6 +1606,8 @@ section {
 .letters-panel > .cells:is(:first-child, :last-child) {
   margin: 0;
   align-content: start;
+  /* Only as tall as its rows, so the grid's ground never shows below the last one. */
+  align-self: start;
 }
 
 .preview {
@@ -1490,10 +1629,25 @@ section {
   margin-bottom: 1rem;
 }
 
+/* The glyph is centred in the stage less the notes' column at its end (--room), so a note never lies over it. The
+   column holds the values alone ("−220", four cells), or the names too where the stage has room for them beside a
+   glyph at its full size (data-notes, openmono.tsx); its lines run on under the notes. */
+.preview .stage {
+  --room: calc(4 * 0.6 * 11px + 1.5rem);
+}
+
+.preview .stage[data-notes="names"] {
+  --room: calc(var(--note-cells) * 0.6 * 11px + 1.5rem);
+}
+
+.preview .stage:not([data-notes="names"]) .notes [data-slot="name"] {
+  display: none;
+}
+
 .preview svg {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  inset: 0 auto 0 0;
+  width: calc(100% - var(--room));
   height: 100%;
   overflow: visible;
 }
@@ -1586,13 +1740,25 @@ section {
 
 /* Ten columns at every width, so the 100 cells always end on a full row. */
 .letter-grid {
-  grid-template-columns: repeat(10, minmax(0, 1fr));
+  --cols: 10;
+  grid-template-columns: minmax(0, 1fr) repeat(8, var(--cell)) minmax(0, 1fr);
+  grid-auto-rows: var(--cell);
   font-size: 2rem;
   line-height: 1;
 }
 
+/* The grid is the panel's second half (the panel has no padding here); the whole panel under 60rem. */
+.letters-panel > .letter-grid {
+  --grid-w: 50cqi;
+}
+
+@media (max-width: 60rem) {
+  .letters-panel > .letter-grid {
+    --grid-w: 100cqi;
+  }
+}
+
 .letter-grid > span {
-  aspect-ratio: 1;
   outline-offset: -2px;
 }
 
@@ -1605,7 +1771,7 @@ section {
 }
 
 .cells.letter-grid > span[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--blue) 7%, transparent);
+  background: color-mix(in srgb, var(--blue) 7%, var(--bg-strong));
   color: var(--blue);
 }
 
@@ -1650,7 +1816,8 @@ section {
 
 /* 108 symbols: 18, 12 or 9 columns, so the last row is always full. The line on top parts the grid from the scripts. */
 .symbols {
-  grid-template-columns: repeat(18, minmax(0, 1fr));
+  --cols: 18;
+  grid-template-columns: minmax(0, 1fr) repeat(16, var(--cell)) minmax(0, 1fr);
   margin-top: clamp(3rem, 6vw, 5rem);
   border-top: 1px solid var(--bg);
   font-size: 1.75rem;
@@ -1663,13 +1830,15 @@ section {
 
 @media (max-width: 75rem) {
   .symbols {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+    --cols: 12;
+    grid-template-columns: minmax(0, 1fr) repeat(10, var(--cell)) minmax(0, 1fr);
   }
 }
 
 @media (max-width: 40rem) {
   .symbols {
-    grid-template-columns: repeat(9, minmax(0, 1fr));
+    --cols: 9;
+    grid-template-columns: minmax(0, 1fr) repeat(7, var(--cell)) minmax(0, 1fr);
     font-size: 1.375rem;
   }
 
@@ -1811,6 +1980,45 @@ section.try {
   outline-offset: 4px;
 }
 
+/* Touch screens: a 44px band to grab, the track in its middle. */
+@media (pointer: coarse) {
+  .dial input[type="range"] {
+    height: 2.75rem;
+    margin: -0.25rem 0 -0.5rem;
+  }
+}
+
+/* Windows High Contrast: the track, its filled part and the thumb in the system's colours. */
+@media (forced-colors: active) {
+  .dial input[type="range"] {
+    forced-color-adjust: none;
+  }
+
+  .dial input[type="range"]::-webkit-slider-runnable-track {
+    background: linear-gradient(Highlight, Highlight) 0 / var(--fill) 100% no-repeat, GrayText;
+  }
+
+  .dial input[type="range"]::-moz-range-track {
+    background: GrayText;
+  }
+
+  .dial input[type="range"]::-moz-range-progress {
+    background: Highlight;
+  }
+
+  .dial input[type="range"]::-webkit-slider-thumb {
+    background: CanvasText;
+  }
+
+  .dial input[type="range"]::-moz-range-thumb {
+    background: CanvasText;
+  }
+
+  .dial input[type="range"]:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
 .tester .sample {
   min-height: 1.2em;
   outline: none;
@@ -1855,7 +2063,8 @@ section.try {
 }
 
 .install [data-slot="faq-answer-inner"] {
-  padding-block: 0.375rem 1.5rem;
+  --pad-top: 0.375rem;
+  --pad-bottom: 1.5rem;
 }
 
 .install ol {
@@ -1952,48 +2161,46 @@ section.try {
   cursor: pointer;
 }
 
-/* The plus and the minus are the font's own, one over the other on the question's first line. One replaces the
-   other at once; only the answer moves. */
+/* The plus and the minus as on opencode.ai (services/site/src/component/site/site.css): two 12px bars on the
+   question's first line, the upright one shrinking into the middle to leave the minus. */
 .faq [data-slot="faq-question"]::before,
 .faq [data-slot="faq-question"]::after {
+  content: "";
   position: absolute;
   inset-inline-end: 0;
-  top: var(--padding-top);
-  width: 1ch;
-  color: var(--text-weak);
-  font: inherit;
-  line-height: inherit;
-  text-align: center;
-  transition: color 150ms ease;
-}
-
-.faq [data-slot="faq-question"]::before {
-  content: "+";
+  top: calc(var(--padding-top) + 0.5lh - 0.5px);
+  width: 12px;
+  height: 1px;
+  background: var(--text-weak);
+  transition: background-color 100ms ease;
 }
 
 .faq [data-slot="faq-question"]::after {
-  content: "\2212";
-  opacity: 0;
-}
-
-.faq [data-slot="faq-question"][data-expanded]::before {
-  opacity: 0;
+  rotate: 90deg;
+  transition:
+    scale 200ms var(--ease-out),
+    background-color 100ms ease;
 }
 
 .faq [data-slot="faq-question"][data-expanded]::after {
-  opacity: 1;
+  scale: 0 1;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .faq [data-slot="faq-question"]:hover::before,
   .faq [data-slot="faq-question"]:hover::after {
-    color: var(--text-strong);
+    background: var(--text-strong);
+    transition-duration: 0ms;
+  }
+
+  .faq [data-slot="faq-question"]:hover::after {
+    transition-duration: 200ms, 0ms;
   }
 }
 
 .faq [data-slot="faq-question"]:active::before,
 .faq [data-slot="faq-question"]:active::after {
-  color: var(--text-strong);
+  background: var(--text-strong);
 }
 
 /* The first question starts level with the title. */
@@ -2002,21 +2209,47 @@ section.try {
   min-height: 0;
 }
 
-/* Padding sits on the inner wrapper so the height animation can close to zero. */
+/* The answer opens and closes by its one row's height, from none of it to all of it, as a transition: a second click
+   while it moves turns it back from where it is. Padding sits on the inner wrapper, which the closed row clips, so
+   the row can close to zero. */
 .faq [data-slot="faq-answer"] {
+  display: grid;
+  grid-template-rows: 0fr;
   max-width: 44rem;
   overflow: hidden;
   color: var(--text);
-  animation: faq-close 180ms var(--ease-out);
+  opacity: 0;
+  transition:
+    grid-template-rows 200ms var(--ease-out),
+    opacity 200ms var(--ease-out);
 }
 
 .faq [data-slot="faq-answer"][data-expanded] {
-  animation: faq-open 220ms var(--ease-out);
+  grid-template-rows: 1fr;
+  opacity: 1;
 }
 
 .faq [data-slot="faq-answer-inner"] {
-  padding-block: 0 0.875rem;
+  --pad-top: 0px;
+  --pad-bottom: 0.875rem;
+  min-height: 0;
   padding-inline: 0 1.875rem;
+}
+
+/* The space above and below the answer is content, not padding: a row closed to 0fr can shrink an item to nothing
+   but its padding, which would make the height jump at the start of an open and the end of a close. */
+.faq [data-slot="faq-answer-inner"]::before,
+.faq [data-slot="faq-answer-inner"]::after {
+  content: "";
+  display: block;
+}
+
+.faq [data-slot="faq-answer-inner"]::before {
+  height: var(--pad-top);
+}
+
+.faq [data-slot="faq-answer-inner"]::after {
+  height: var(--pad-bottom);
 }
 
 .faq [data-slot="faq-answer"] code {
@@ -2046,36 +2279,16 @@ section.try {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.15em;
-  transition: color 150ms ease;
+  transition: color 100ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .faq [data-slot="faq-answer"] a:hover {
     color: var(--accent);
+    transition-duration: 0ms;
   }
 }
 
-@keyframes faq-open {
-  from {
-    height: 0;
-    opacity: 0;
-  }
-  to {
-    height: var(--faq-height);
-    opacity: 1;
-  }
-}
-
-@keyframes faq-close {
-  from {
-    height: var(--faq-height);
-    opacity: 1;
-  }
-  to {
-    height: 0;
-    opacity: 0;
-  }
-}
 
 /* Where two columns are too narrow, the rows take the three, to the page's edge. Above 70rem every question is one
    line in every language and an answer's line has 54 characters or more; under it a question would soon wrap. */
@@ -2097,7 +2310,7 @@ section.try {
    own: the two no longer read as the same level. */
 @media (max-width: 40rem) {
   .faq [data-slot="faq-answer-inner"] {
-    padding-bottom: 1.1875rem;
+    --pad-bottom: 1.1875rem;
   }
 
   .faq [data-slot="faq-question"] {
@@ -2110,9 +2323,17 @@ section.try {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .faq [data-slot="faq-answer"] {
-    animation: none !important;
+/* Touch screens: every row a 44px target, the first one too. */
+@media (pointer: coarse) {
+  .faq [data-slot="faq-question"],
+  .faq li:first-child [data-slot="faq-question"] {
+    min-height: 2.75rem;
+  }
+
+  /* The first row's padding above is what the 44px leaves over one line and the space below, so its first line,
+     and the plus on it, sit where they do on the other rows. */
+  .faq li:first-child [data-slot="faq-question"] {
+    --padding-top: max(0px, 2.75rem - 1lh - 0.625rem);
   }
 }
 
@@ -2224,7 +2445,7 @@ footer {
   flex-direction: column;
   max-width: var(--page-max);
   margin: 10rem auto 0;
-  padding: 0 var(--edge) 5rem;
+  padding: 0 calc(var(--edge) + env(safe-area-inset-right, 0px)) 5rem calc(var(--edge) + env(safe-area-inset-left, 0px));
   color: var(--text-weak);
   font-size: var(--fs-small);
   line-height: 1.2;
@@ -2235,7 +2456,10 @@ footer a {
   align-items: center;
   gap: 0.625rem;
   color: var(--text-weak);
-  transition: color 150ms ease;
+  /* A long name in another language ("Bezpieczeństwo") breaks, as a last resort, rather than widening its column;
+     at 320px it fits whole (below). */
+  overflow-wrap: anywhere;
+  transition: color 100ms ease;
 }
 
 footer a[aria-current="page"] {
@@ -2245,6 +2469,7 @@ footer a[aria-current="page"] {
 @media (hover: hover) and (pointer: fine) {
   footer a:hover {
     color: var(--text-strong);
+    transition-duration: 0ms;
   }
 }
 
@@ -2261,6 +2486,13 @@ footer [data-slot="external"] {
   transition:
     opacity 150ms ease,
     translate 200ms var(--ease-out);
+}
+
+/* A touch screen never shows it (no hover), so it takes no room there. */
+@media (hover: none) {
+  footer [data-slot="external"] {
+    display: none;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2316,7 +2548,8 @@ footer [data-slot="signature"] {
   left: 50%;
   width: 163px;
   height: 64px;
-  background: var(--grey-5);
+  /* A step fainter than a line, so the text over it keeps 4.5:1. */
+  background: var(--grey-4);
   mask: url("./assets/anomaly-signature.svg") center / contain no-repeat;
   translate: -50% -50%;
   pointer-events: none;
@@ -2336,6 +2569,9 @@ footer [data-slot="sentence"] {
 footer [data-slot="copyright"] a {
   display: inline;
   color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
 }
 
 footer [data-slot="sentence"] a {
@@ -2388,11 +2624,16 @@ footer [data-slot="sentence"] a {
     margin-bottom: 5rem;
   }
 
+}
+
+/* Touch screens: each link a 44px row. */
+@media (pointer: coarse) {
   footer [data-slot="columns"] ul {
     gap: 0;
   }
 
   footer [data-slot="columns"] a {
+    min-width: 2.75rem;
     min-height: 2.75rem;
   }
 }
@@ -2464,18 +2705,59 @@ footer [data-slot="sentence"] a {
   }
 }
 
-/* Always one row: it scrolls sideways where the tabs don't fit, out to the page's edges, with no scrollbar. */
+/* Always one row: it scrolls sideways where the tabs don't fit, out to the page's edges, with no scrollbar. Its
+   padding above and below leaves room for a tab's focus ring, which the scroller would clip. While it can scroll,
+   its ends fade out (a scroll-driven animation, where the browser has one): the end until the last tab is in view,
+   the start once it has scrolled. */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 .example-tabs {
   display: flex;
   flex-wrap: nowrap;
   gap: 1.75rem;
-  margin-bottom: 1.25rem;
+  margin-block: -0.25rem 1rem;
   margin-inline: calc(var(--edge) * -1);
+  padding-block: 0.25rem;
   padding-inline: var(--edge);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-padding-inline: var(--edge);
   scrollbar-width: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .example-tabs {
+    animation: tabs-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+@keyframes tabs-fade {
+  0% {
+    --fade-start: 0px;
+    --fade-end: 3rem;
+  }
+  8% {
+    --fade-start: 3rem;
+  }
+  92% {
+    --fade-end: 3rem;
+  }
+  100% {
+    --fade-start: 3rem;
+    --fade-end: 0px;
+  }
 }
 
 .example-tabs::-webkit-scrollbar {
@@ -2496,7 +2778,7 @@ footer [data-slot="sentence"] a {
   font-size: var(--fs-body);
   line-height: 20px;
   cursor: pointer;
-  transition: color 150ms ease;
+  transition: color 100ms ease;
 }
 
 .example-tabs [role="tab"][aria-selected="true"] {
@@ -2506,13 +2788,31 @@ footer [data-slot="sentence"] a {
 @media (hover: hover) and (pointer: fine) {
   .example-tabs [role="tab"]:hover {
     color: var(--text-strong);
+    transition-duration: 0ms;
+  }
+}
+
+/* Touch screens: 44px targets. */
+@media (pointer: coarse) {
+  .example-tabs [role="tab"] {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+/* Windows High Contrast has one text colour: the open tab is underlined. */
+@media (forced-colors: active) {
+  .example-tabs [role="tab"][aria-selected="true"] {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
 }
 
 .screen {
   --cell: clamp(4px, round(down, (100cqi + 2 * var(--bleed)) / (var(--cols) + 2 * var(--pad-cells)), 1px), 12px);
   position: relative;
-  /* The pane spans the container; the grid of cells sits at its start, at most 12px a cell. */
+  /* The pane spans the container; the grid of cells sits in its middle, at most 12px a cell. A cell is a whole
+     number of pixels, so the grid is a little narrower than the pane: the rest is shared between the two sides. */
   width: calc(100% + 2 * var(--bleed));
   height: calc((var(--rows) + 2) * 1lh);
   margin-inline: calc(var(--bleed) * -1);
@@ -2537,7 +2837,7 @@ footer [data-slot="sentence"] a {
 .screen pre {
   width: calc(var(--cols) * var(--cell));
   min-height: calc(var(--rows) * 1lh);
-  margin: 0;
+  margin: 0 auto;
   outline: none;
   caret-color: var(--s-cursor, var(--s-fg));
   font: inherit;
@@ -2651,9 +2951,14 @@ footer [data-slot="sentence"] a {
 .screen .t-inv-r { background: var(--s-r); }
 .screen .t-inv-p { background: var(--s-p); }
 
-/* The cursor blinks while the visitor types. */
+/* The cursor blinks while the visitor types, and stops while the screen is out of sight. Before that it stands
+   still, so the screen shows it takes typing. */
 .screen[data-focused] .t-cursor {
   animation: screen-cursor 1s steps(1) infinite;
+}
+
+.screen[data-away] .t-cursor {
+  animation-play-state: paused;
 }
 
 @keyframes screen-cursor {
@@ -2713,7 +3018,7 @@ footer [data-slot="sentence"] a {
 /* Opening a tab draws its lines in from the left, one after the other. */
 .screen[data-opened] .line {
   animation: screen-line 280ms var(--ease-out) backwards;
-  animation-delay: calc(var(--i) * 12ms);
+  animation-delay: min(var(--i) * 12ms, 120ms);
 }
 
 @keyframes screen-line {
@@ -2758,12 +3063,16 @@ footer [data-slot="sentence"] a {
   cursor: grabbing;
 }
 
+/* The ring lies on the page, round the dark screen: in the page's accent (--page-accent), not the screen's dark
+   scheme's. */
 .screen.motion:focus-visible {
-  outline: none;
+  outline: 1px solid var(--page-accent);
+  outline-offset: 2px;
 }
 
 .screen.motion .motion-grid {
   width: calc(var(--cols) * var(--cell));
+  margin-inline: auto;
   white-space: pre;
   font-variant-ligatures: none;
   font-feature-settings: "calt" 0;
@@ -2803,11 +3112,44 @@ footer [data-slot="sentence"] a {
   justify-content: space-between;
 }
 
+/* A touch screen has no keys to hint at: the drag's hint alone. */
+@media (pointer: coarse) {
+  .screen.motion [data-hint="key"] {
+    display: none;
+  }
+}
+
 /* ── End of In use ── */
 
+/* On a phone the counts are a list, one fact to a line. */
 @media (max-width: 40rem) {
   .counts {
+    flex-direction: column;
+    gap: 0.25rem;
     margin-top: 4.5rem;
+  }
+}
+
+/* The sections set in many styles, until they come near (openmono.tsx, `later`): in the regular style the page has
+   already loaded, so a first visit doesn't download every weight and width. Only with scripting: without it nothing
+   would ever load them, so they show their own styles from the start; and only on screen, so a print has them. */
+@media screen and (scripting: enabled) {
+  [data-fonts="later"] * {
+    font-weight: 400 !important;
+    font-stretch: 100% !important;
+  }
+
+  [data-fonts="later"] .panel {
+    font-family: var(--mono) !important;
+  }
+
+  /* Characters' samples and symbols, and Nerd's icons (private-use characters, which OpenMono's `rest` file would
+     otherwise be asked for), need a file of their own: until it has loaded they are laid out in the system's
+     monospace, which downloads nothing, and not shown, so no other font is ever seen. Their rows and cells have
+     fixed heights, so the change moves nothing. */
+  [data-fonts="later"] :is(.characters .row > p, .characters .symbols > span, .icons > span) {
+    font-family: ui-monospace, monospace !important;
+    color: transparent !important;
   }
 }
 
@@ -2822,7 +3164,7 @@ footer [data-slot="sentence"] a {
 
 @font-face {
   font-family: "OpenMono Kinky Sample";
-  src: url("/fonts/OpenMonoKinky/OpenMonoKinky-Regular-latin.woff2?v=90681e97") format("woff2");
+  src: url("/fonts/OpenMonoKinky/OpenMonoKinky-Regular-latin.woff2?v=7dbda618") format("woff2");
   font-display: swap;
 }
 
@@ -2851,8 +3193,14 @@ footer [data-slot="sentence"] a {
 /* The two grids line up: Nerd's icons are twelve to a row in square cells, nine rows, and Kinky's letters four to a
    row in square cells, three rows, so each Kinky cell is three icons wide and three tall. */
 .family-section .icons {
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  --cols: 12;
+  grid-template-columns: minmax(0, 1fr) repeat(10, var(--cell)) minmax(0, 1fr);
+  grid-auto-rows: var(--cell);
   container-type: inline-size;
+}
+
+.family-section .icons > span {
+  aspect-ratio: auto;
 }
 
 /* Sized from the cell (a twelfth of the grid), so the icons stay as large in their cells at every window width. */
@@ -2861,8 +3209,13 @@ footer [data-slot="sentence"] a {
 }
 
 /* Kinky's eleven letters, one to a cell with OpenMono's close beside it, faint; the twelfth cell is blank. */
+/* A Kinky cell is three of Nerd's whole-pixel icon cells and the two lines between them, so the two grids' lines
+   meet across the row. */
 .kinky-letters {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  --cols: 12;
+  --cell: calc(3 * round(down, (var(--grid-w) - 11px) / 12, 1px) + 2px);
+  grid-template-columns: minmax(0, 1fr) repeat(2, var(--cell)) minmax(0, 1fr);
+  grid-auto-rows: var(--cell);
   container-type: inline-size;
   line-height: 1;
 }
@@ -2873,7 +3226,6 @@ footer [data-slot="sentence"] a {
   align-items: center;
   justify-content: center;
   gap: 0.12em;
-  aspect-ratio: 1;
   font-size: calc(100cqi / 4 * 0.3);
 }
 
@@ -2894,3 +3246,99 @@ footer [data-slot="sentence"] a {
 }
 
 
+/* Print: the page without its controls (the bar, the tabs, the sliders, the language and the theme), the panels in
+   their own colours, and no panel broken across two pages. */
+@media print {
+  /* Dark text on white paper, whatever the theme on screen. */
+  :root,
+  :root[data-theme] {
+    color-scheme: light !important;
+  }
+
+  /* Every answer and every platform's steps, open. */
+  .faq [data-slot="faq-answer"] {
+    display: grid !important;
+    grid-template-rows: 1fr !important;
+    opacity: 1 !important;
+    content-visibility: visible !important;
+  }
+
+  .faq [data-slot="faq-question"]::after {
+    scale: 0 1;
+  }
+
+  .top,
+  .skip,
+  .example-tabs,
+  .dials,
+  footer [data-slot="language"],
+  footer [data-slot="controls"] {
+    display: none !important;
+  }
+
+  body {
+    padding-top: 0;
+  }
+
+  section {
+    padding-top: 3rem;
+  }
+
+  .panel,
+  .alternates > div,
+  .screen,
+  .code,
+  .terminal,
+  .cells {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .panel,
+  .alternates > div,
+  .screen,
+  .head,
+  .faq li {
+    break-inside: avoid;
+  }
+
+  /* A section's title stays with what follows it. */
+  .head,
+  .faq h2 {
+    break-after: avoid;
+  }
+
+  /* Nerd and Kinky one after the other: the side-by-side rows of a subgrid don't split across pages cleanly, and the
+     second title could land over the first grid. */
+  .family-row {
+    display: block;
+  }
+
+  .family-section {
+    display: block;
+  }
+
+  .family-section + .family-section {
+    padding-top: 3rem;
+  }
+
+  footer {
+    margin-top: 4rem;
+  }
+}
+
+/* The narrowest phones: the longest Alternates names ("Zweistöckiges", "Двоповерхова", 13 cells) and footer links
+   ("Bezpieczeństwo") fit whole, a little smaller and closer together. */
+@media (max-width: 22rem) {
+  .alternates > div {
+    padding-inline: 0.75rem;
+  }
+
+  .alternates [data-slot="name"] {
+    font-size: 13px;
+  }
+
+  footer [data-slot="columns"] {
+    column-gap: 1.25rem;
+  }
+}

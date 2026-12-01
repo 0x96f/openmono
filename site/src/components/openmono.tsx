@@ -52,7 +52,7 @@ export function OpenMono() {
         {fill(page.lead)}
       </Hero>
 
-      <section aria-labelledby="weights">
+      <section aria-labelledby="weights" data-fonts="later" ref={later(() => weights.map(([, value]) => `${value} 1em ${font()}`))}>
         <Head id="weights" title={t("weights.title")}>
           {t("weights.text")}
         </Head>
@@ -60,7 +60,11 @@ export function OpenMono() {
         <WeightRows texts={lines.map((line) => t(`weights.sample.${line}`))} short={lines.map((line) => t(`weights.short.${line}`))} />
       </section>
 
-      <section aria-labelledby="widths">
+      <section
+        aria-labelledby="widths"
+        data-fonts="later"
+        ref={later(() => widths.map(([, stretch]) => `${keyword[stretch] ?? "normal"} 1em ${font()}`))}
+      >
         <Head id="widths" title={t("widths.title")}>
           {t("widths.text")}
         </Head>
@@ -156,6 +160,20 @@ function Letters() {
     event.preventDefault()
     pin(glyph)
   }
+  // The notes take a column at the stage's end, beside the glyph, never over it: with their names where the stage
+  // has room for the longest one in the page's language (11px cells) and the glyph at its full size (its 900-unit
+  // drawing on the stage's 1250-unit height), the values alone where it has not (app.css, `.preview .stage`).
+  const noteCells = Math.max(...previewLines.map((line) => t(line.name).length + 1 + line.value.length))
+  let stage!: HTMLDivElement
+  onMount(() => {
+    const fit = () => {
+      const box = stage.getBoundingClientRect()
+      stage.dataset.notes = box.width - (noteCells * 0.6 * 11 + 24) >= (900 / 1250) * box.height ? "names" : "values"
+    }
+    const observer = new ResizeObserver(fit)
+    observer.observe(stage)
+    onCleanup(() => observer.disconnect())
+  })
   return (
     <section aria-labelledby="letters">
       <Head id="letters" title={t("letters.title")}>
@@ -164,7 +182,7 @@ function Letters() {
       <div class="panel letters-panel">
         <div class="preview">
           {/* One cell, 600 units wide, on the cap, x-height, baseline and descender lines, as in the hero. */}
-          <div class="stage" data-pinned={pinned() ? "" : undefined}>
+          <div ref={stage} class="stage" data-pinned={pinned() ? "" : undefined} style={{ "--note-cells": noteCells }}>
             <svg viewBox="-150 -900 900 1250" aria-hidden="true">
               <For each={previewLines}>{(line) => <line x1="-3000" x2="3600" y1={line.y} y2={line.y} />}</For>
               <text x="0" y="0" font-size="1000">
@@ -220,7 +238,7 @@ function Letters() {
 function Characters() {
   const { t } = useI18n()
   return (
-    <section aria-labelledby="characters">
+    <section aria-labelledby="characters" data-fonts="later" ref={later(() => [`1em ${font()}`])}>
       <Head id="characters" title={t("characters.title")}>
         {t("characters.text")}
       </Head>
@@ -230,7 +248,7 @@ function Characters() {
             {([name, sample, short]) => (
               <div class="row">
                 <span>{t(`script.${name.toLowerCase()}` as Id)}</span>
-                <p>
+                <p lang={scriptLang[name]}>
                   <span data-slot="long">{sample}</span>
                   {short && <span data-slot="short">{short}</span>}
                 </p>
@@ -259,7 +277,11 @@ function Characters() {
 function Families() {
   const { t } = useI18n()
   return (
-    <div class="family-row">
+    <div
+      class="family-row"
+      data-fonts="later"
+      ref={later(() => ['1em "OpenMono Nerd Sample"', '1em "OpenMono Kinky Sample"'])}
+    >
       <section class="family-section" aria-labelledby="nerd">
         <Head id="nerd" title="OpenMono Nerd">
           {t("nerd.text")}
@@ -325,14 +347,6 @@ function Tester() {
   // has loaded: otherwise the line falls back to another font for a moment, rewraps, and the page below it jumps.
   const [shown, setShown] = createSignal({ weight: 400, stretch: "100%" })
   let sample!: HTMLDivElement
-  // The font shorthand takes a width only as a keyword, not a percentage.
-  const keyword: Record<string, string> = {
-    "100%": "normal",
-    "87.5%": "semi-condensed",
-    "75%": "condensed",
-    "62.5%": "extra-condensed",
-    "50%": "ultra-condensed",
-  }
   const face = (value: number, stretch: string) => `${value} ${keyword[stretch] ?? "normal"} 1em "${sampleFamily()}"`
   const sampleFamily = () => getComputedStyle(sample).fontFamily.split(",")[0]!.trim().replace(/^["']|["']$/g, "")
   createEffect(() => {
@@ -353,17 +367,20 @@ function Tester() {
     for (const [, stretch] of widths) void document.fonts.load(face(weight(), stretch), text)
   }
   return (
-    <section class="try" aria-labelledby="try">
+    <section class="try" aria-labelledby="try" data-fonts="later" ref={later(() => [`900 1em ${font()}`])}>
       {/* The title on the left, the two settings on the right, on one line. */}
       <div class="try-head">
         <Head id="try" title={t("try.title")} />
         <div class="dials" onPointerEnter={warm} onFocusIn={warm}>
           <label class="dial">
             <span data-slot="name">{t("try.weight")}</span>
-            <span data-slot="value" style={{ "font-weight": weight() }}>
+            {/* The slider's name is the setting's alone; its value is read from aria-valuetext. */}
+            <span data-slot="value" aria-hidden="true" style={{ "font-weight": weight() }}>
               {weight()}
             </span>
-            <span data-slot="sub">{name()}</span>
+            <span data-slot="sub" aria-hidden="true">
+              {name()}
+            </span>
             <input
               type="range"
               name="weight"
@@ -378,10 +395,12 @@ function Tester() {
           </label>
           <label class="dial">
             <span data-slot="name">{t("try.width")}</span>
-            <span data-slot="value" style={{ "font-stretch": widths[width()]?.[1] }}>
+            <span data-slot="value" aria-hidden="true" style={{ "font-stretch": widths[width()]?.[1] }}>
               {widths[width()]?.[1]}
             </span>
-            <span data-slot="sub">{widths[width()]?.[0]}</span>
+            <span data-slot="sub" aria-hidden="true">
+              {widths[width()]?.[0]}
+            </span>
             <input
               type="range"
               name="width"
@@ -389,7 +408,7 @@ function Tester() {
               max="4"
               step="1"
               value={width()}
-              aria-valuetext={widths[width()]?.[0]}
+              aria-valuetext={`${widths[width()]?.[0]} ${widths[width()]?.[1]}`}
               style={{ "--fill": `${(width() / 4) * 100}%` }}
               onInput={(event) => setWidth(Number(event.currentTarget.value))}
             />
@@ -406,6 +425,8 @@ function Tester() {
           ref={sample}
           class="sample"
           contenteditable="plaintext-only"
+          role="textbox"
+          aria-multiline="true"
           spellcheck={false}
           aria-label={t("try.sample")}
           style={{ "font-weight": shown().weight, "font-stretch": shown().stretch }}
@@ -416,6 +437,56 @@ function Tester() {
       </div>
     </section>
   )
+}
+
+// The language each script's sample is in, so a screen reader reads it in that language's voice. Latin's mixes
+// several, and IPA is a transcription.
+const scriptLang: Record<string, string> = { Vietnamese: "vi", Greek: "el", Cyrillic: "ru", Armenian: "hy" }
+
+// The font shorthand takes a width only as a keyword, not a percentage.
+const keyword: Record<string, string> = {
+  "100%": "normal",
+  "87.5%": "semi-condensed",
+  "75%": "condensed",
+  "62.5%": "extra-condensed",
+  "50%": "ultra-condensed",
+}
+
+// The page's family, as the font shorthand names it.
+const font = () => getComputedStyle(document.documentElement).getPropertyValue("--font").trim()
+
+/**
+ * A section set in many styles (the weights, the widths, the tester, Nerd and Kinky), each its own font file. Until
+ * the section comes near, app.css sets it in the regular style, which the page has already loaded, so a first visit
+ * downloads only what it shows. Characters is set in one style, but its scripts and symbols are in a file of their
+ * own (`rest`): until it comes near, its samples are drawn in nothing and wait. Within half a screen of the window its styles load, and once they have (or
+ * failed), `data-fonts="ready"` sets it in them: the visitor sees the regular style at most, never a fallback font.
+ * The rows' sizes come from their cells, so the change moves nothing. Printing loads them all at once.
+ */
+function later(faces: () => string[]) {
+  return (element: HTMLElement) =>
+    onMount(() => {
+      let started = false
+      const load = () => {
+        if (started) return
+        started = true
+        observer.disconnect()
+        const text = element.textContent ?? ""
+        void Promise.allSettled(faces().map((face) => document.fonts.load(face, text))).then(() =>
+          element.setAttribute("data-fonts", "ready"),
+        )
+      }
+      const observer = new IntersectionObserver((entries) => entries.some((entry) => entry.isIntersecting) && load(), {
+        rootMargin: "50% 0px",
+      })
+      observer.observe(element)
+      // Printing sets every section in its own styles (app.css) and starts their loads at once.
+      window.addEventListener("beforeprint", load)
+      onCleanup(() => {
+        observer.disconnect()
+        window.removeEventListener("beforeprint", load)
+      })
+    })
 }
 
 const codePoint = (glyph: string) => `U+${glyph.codePointAt(0)?.toString(16).toUpperCase().padStart(4, "0")}`

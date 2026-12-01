@@ -1,4 +1,4 @@
-import { alternates, characters, kinky, ligatures, metrics, nerd, styles, weights, widths } from "~/content/facts"
+import { alternates, characters, kinky, ligatures, metrics, nerd, styles, weights, widths, zipMegabytes } from "~/content/facts"
 
 /**
  * The numbers the copy names. A number in the copy is never typed: `${n.styles} styles` writes "{{styles}} styles",
@@ -23,6 +23,8 @@ const facts = {
   capHeight: metrics.capHeight,
   xHeight: metrics.xHeight,
   italicAngle: Number.parseFloat(metrics.italicAngle),
+  // The Download button's zip, in megabytes.
+  zipSize: zipMegabytes,
 }
 
 export type NumberName = keyof typeof facts

@@ -1,15 +1,18 @@
 import type { Translation } from "~/i18n"
 
 export default {
+  "meta.title": "Açık kaynaklı eş aralıklı yazı tipi",
   "meta.description":
-    "OpenMono, kod ve terminaller için ücretsiz bir eş aralıklı yazı tipi ailesidir: {{weights}} ağırlık, {{widths}} genişlik, düz ve italik biçimler ile {{ligatures}} kod ligatürü.",
+    "OpenMono, ücretsiz ve açık kaynaklı bir eş aralıklı yazı tipidir: {{styles}} stil, {{weights}} ağırlık, {{widths}} genişlik, {{ligatures}} ligatür, terminal için OpenMono Nerd ve OpenMono Kinky.",
+  "meta.imageAlt": "Metrik çizgileri üzerinde büyük puntoyla OpenMono, altında “{{title}}”.",
   skip: "İçeriğe geç",
   "top.github": "GitHub'da OpenMono",
   "top.download": "İndir",
+  "top.size": "ZIP, {{zipSize}} MB",
   "hero.about1":
-    "**OpenMono, herkes için 100% ücretsiz, açık kaynaklı eş aralıklı yazı tipidir.** Terminal ve editörden uygulamalara, web'e ve grafiklere kadar eş aralıklı yazı kullanan herkes içindir. Tek bir aile; prompt, ürün veya afişte tüm kullanımları karşılar.",
+    "**OpenMono, herkes için 100% ücretsiz, açık kaynaklı eş aralıklı yazı tipidir.** Terminal ve editörden uygulamalara, web'e ve grafiklere kadar eş aralıklı yazı kullanan herkes içindir.",
   "hero.about2":
-    "[Anomaly](https://anoma.ly), OpenMono'yu terminal, masaüstü, telefon ve web için açık kaynaklı kodlama ajanı [OpenCode](https://opencode.ai) için geliştirdi. [Iosevka](https://github.com/be5invis/Iosevka) tabanlıdır; {{styles}} stil, {{ligatures}} kod ligatürü ve her karakterin bir hücre genişliğinde olduğu bir terminal ailesi içerir.",
+    "[Anomaly](https://anoma.ly), OpenMono'yu terminal, masaüstü, telefon ve web için açık kaynaklı kodlama ajanı [OpenCode](https://opencode.ai) için geliştirdi. [Iosevka](https://github.com/be5invis/Iosevka) tabanlıdır.",
   "metric.capHeight": "büyük harf yüksekliği",
   "metric.xHeight": "x yüksekliği",
   "metric.baseline": "taban çizgisi",
@@ -111,7 +114,7 @@ export default {
   "install.windows.open": "`ttf` klasörünü açın.",
   "install.windows.select": "Tüm dosyaları seçin.",
   "install.windows.install":
-    "Dosyalara sağ tıklayıp **Install** (veya **Install for all users**) seçeneğine tıklayın.",
+    "Dosyalara sağ tıklayıp **Yükle** (veya **Tüm kullanıcılar için yükle**) seçeneğine tıklayın.",
   "install.linux.copy": "Dosyaları yazı tipi klasörünüze kopyalayıp yazı tipi önbelleğini yenileyin.",
   "install.web.name": "Web",
   "install.web.copy": "`woff2` içindeki gerekli dosyaları sitenize kopyalayın.",
@@ -139,7 +142,7 @@ export default {
     "Terminaller için OpenMono: {{iconSets}} Nerd Fonts setinden {{icons}} simge, her karakter tek hücre genişliğinde ve {{nerdStyles}} stilde.",
   "faq.kinky.question": "OpenMono Kinky nedir?",
   "faq.kinky.answer":
-    "Biraz kıvrımlı OpenMono. On bir harfin varsayılan şekillerine kıvrım, kuyruk ve ilmek eklenir. {{styles}} stil, hücreler ve ligatürler aynıdır; OpenMono'nun yanında kurulur.",
+    "Biraz kıvrımlı OpenMono: kıvrımlar, kuyruklar ve ilmekler. On bir harf varsayılan olarak alternatif şekiller kullanır. {{styles}} stil, hücreler ve ligatürler aynıdır; OpenMono'nun yanında kurulur.",
   "faq.where.question": "Hangi aileyi nerede kullanmalıyım?",
   "faq.where.answer":
     "Editörünüzde OpenMono, terminalinizde OpenMono Nerd kullanın. İndir düğmesi üç aileyi tek bir zip içinde indirir.",

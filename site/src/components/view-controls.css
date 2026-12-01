@@ -28,8 +28,8 @@ footer li[data-slot="controls"] {
   color: var(--text-weak);
   cursor: default;
   transition:
-    color 150ms ease,
-    background-color 150ms ease;
+    color 100ms ease,
+    background-color 100ms ease;
 }
 
 /* The line between the two takes 1px of the second one's width; the matching padding keeps its 14px icon centred
@@ -42,6 +42,7 @@ footer li[data-slot="controls"] {
 @media (hover: hover) and (pointer: fine) {
   [data-component="view-controls"] :is(button, a):hover {
     color: var(--text-strong);
+    transition-duration: 0ms;
   }
 }
 
@@ -81,8 +82,9 @@ footer li[data-slot="controls"] {
   }
 }
 
-/* Phones: 44px targets, as opencode.ai's, on the column's 44px rows, with one empty row above. */
-@media (max-width: 40rem) {
+/* Phones and other touch screens: 44px targets, as opencode.ai's, on the column's 44px rows, with one empty row
+   above. */
+@media (max-width: 40rem), (pointer: coarse) {
   footer li[data-slot="controls"] {
     margin-top: 2.75rem;
   }

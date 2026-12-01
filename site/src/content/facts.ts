@@ -3,6 +3,17 @@
  * pages, and test/agents.test.ts checks every number in the copy against them.
  */
 
+/**
+ * The latest release of the fonts, which the Download button gets: its version, the day it was published (UTC) and
+ * the size of `OpenMonoAll.zip` in bytes. Update all three with each release (`gh release view --repo
+ * anomalyco/openmono --json tagName,publishedAt,assets`). The day also dates humans.txt and security.txt, so a
+ * build of the same release writes the same files.
+ */
+export const release = { version: "1.001", date: "2026-11-28", zipBytes: 112_999_476 }
+
+/** The zip's size in whole megabytes (1,000,000 bytes), as the page and the Markdown write it: 113. */
+export const zipMegabytes = Math.round(release.zipBytes / 1_000_000)
+
 /** The nine weights and their CSS `font-weight`. */
 export const weights = [
   ["Thin", 100],

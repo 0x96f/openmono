@@ -61,7 +61,7 @@ export type NavMenusOptions = {
 }
 
 type Kind = "logo" | "product"
-type Open = { kind: Kind; trigger: HTMLElement; menu: HTMLElement; frame: number }
+type Open = { kind: Kind; trigger: HTMLElement; menu: HTMLElement }
 
 const icons = {
   // A ruler: the brand guidelines.
@@ -237,10 +237,9 @@ export function installNavMenus(options: NavMenusOptions = {}) {
     const size = menu.getBoundingClientRect().width - 16
     menu.style.insetInlineStart = `${Math.max(16, Math.min(start, width - 16 - size)) - 8}px`
   }
+  // Placed when it opens, then again only when the page scrolls or the window changes size (the listeners below).
   const follow = () => {
-    if (!current) return
-    place()
-    current.frame = requestAnimationFrame(follow)
+    if (current) place()
   }
 
   const open = (trigger: HTMLElement, focus: boolean) => {
@@ -257,7 +256,7 @@ export function installNavMenus(options: NavMenusOptions = {}) {
     const kind = kindOf(trigger)
     const menu = build(kind, trigger)
     document.body.append(menu)
-    current = { kind, trigger, menu, frame: 0 }
+    current = { kind, trigger, menu }
     document.documentElement.dataset.navMenuOpen = kind
     expandables(trigger)
       .filter((element) => element.hasAttribute("aria-haspopup"))
@@ -289,7 +288,6 @@ export function installNavMenus(options: NavMenusOptions = {}) {
     if (!current) return
     const shut = current
     current = undefined
-    cancelAnimationFrame(shut.frame)
     delete document.documentElement.dataset.navMenuOpen
     expandables(shut.trigger)
       .filter((element) => element.hasAttribute("aria-haspopup"))
@@ -438,8 +436,15 @@ export function installNavMenus(options: NavMenusOptions = {}) {
     () => {
       if (window.innerWidth !== width) close(false, true)
       width = window.innerWidth
+      follow()
     },
     { signal: stop.signal },
+  )
+  // Any scroller but the menu's own list, which re-placing would scroll back to its top.
+  window.addEventListener(
+    "scroll",
+    (event) => current && !(event.target instanceof Node && current.menu.contains(event.target)) && place(),
+    { capture: true, passive: true, signal: stop.signal },
   )
 
   addProductToggles()

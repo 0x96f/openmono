@@ -1,4 +1,4 @@
-import { createSignal, For, onMount, Show } from "solid-js"
+import { createSignal, For, onCleanup, onMount, Show } from "solid-js"
 import { useI18n } from "~/components/i18n"
 import { markdownPath } from "~/lib/site"
 import { chooseTheme, savedTheme, themes, type Theme } from "~/lib/theme"
@@ -6,7 +6,7 @@ import { loadMarkdown, markdown, toggleMarkdown } from "~/lib/view"
 
 /**
  * The footer's two switches, after opencode.ai's "cycle" controls (its component/site/site-controls.tsx): the theme,
- * one button that goes from the system's to light to dark, and the view, a robot that shows the page as its
+ * one button that goes from the system's to the opposite theme, then the system's own, and the view, a robot that shows the page as its
  * Markdown and, in that view, a person that leads back. The view's switch is a real link to the page's Markdown, so
  * a middle click or "Open in new tab" opens the file. Without `markdown` there is only the theme: the page for an
  * address the site does not have has no Markdown.
@@ -16,8 +16,18 @@ export function ViewControls(props: { markdown?: boolean }) {
   // The server knows no choice, so the label starts as the system's and takes the saved one in the browser. The
   // icon on show follows <html data-theme> (view-controls.css), which is set before the first paint.
   const [theme, setTheme] = createSignal<Theme>("system")
-  onMount(() => setTheme(savedTheme()))
-  const next = () => themes[(themes.indexOf(theme()) + 1) % themes.length] ?? "system"
+  // From the system's theme the first press shows a change: the opposite of the system's, then the same, then back.
+  const [dark, setDark] = createSignal(false)
+  onMount(() => {
+    setTheme(savedTheme())
+    const query = matchMedia("(prefers-color-scheme: dark)")
+    setDark(query.matches)
+    const change = () => setDark(query.matches)
+    query.addEventListener("change", change)
+    onCleanup(() => query.removeEventListener("change", change))
+  })
+  const order = (): Theme[] => (dark() ? ["system", "light", "dark"] : ["system", "dark", "light"])
+  const next = () => order()[(order().indexOf(theme()) + 1) % themes.length] ?? "system"
   const prefetch = () => void loadMarkdown().catch(() => {})
   return (
     <div data-component="view-controls" role="group" aria-label={t("theme.label")}>

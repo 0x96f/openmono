@@ -4,9 +4,9 @@ import { Dynamic } from "solid-js/web"
 import { useI18n } from "~/components/i18n"
 import { Top } from "~/components/top"
 import { Footer } from "~/components/footer"
-import { families, type Family } from "~/lib/families"
+import type { Family } from "~/lib/families"
 import { Copy } from "~/design/copy"
-import { markdownPath } from "~/lib/site"
+import { markdownPath, pageTitle } from "~/lib/site"
 import { markdown, markdownShortcut, markdownView, restoreMarkdown } from "~/lib/view"
 
 /** A family's page: its head, the top bar, the sections and the footer. */
@@ -21,7 +21,7 @@ export function Page(props: { family: Family; children: JSX.Element }) {
   })
   return (
     <>
-      <Title>{families[props.family].title}</Title>
+      <Title>{pageTitle(t)}</Title>
       <Meta name="description" content={t("meta.description")} />
       <a class="skip" href="#content">
         {t("skip")}

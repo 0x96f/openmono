@@ -129,7 +129,8 @@ describe("the page for an address the site does not have", () => {
       const translation = locale === "en" ? {} : (await import(`../src/i18n/locales/${locale}.ts`)).default
       const t = translator(locale, translation)
       const text = (value: string) => value.replace(/&/g, "&amp;").replace(/'/g, "&#39;")
-      const loose = (value: string) => value.replace(/&#39;|&#x27;/g, "'")
+      // Solid's hydration markers around a text (<!--$-->…<!--/-->) are not part of it.
+      const loose = (value: string) => value.replace(/&#39;|&#x27;/g, "'").replace(/<!--\$-->|<!--\/-->/g, "")
       expect(html).toContain(`<html lang="${tag(locale)}"`)
       expect(html.match(/class="tofu"/g)).toHaveLength(3)
       expect(html.match(/data-slot="box"/g)).toHaveLength(3)

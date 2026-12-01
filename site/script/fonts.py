@@ -57,8 +57,15 @@ LATIN = [
     (0x25A0, 0x25CF),
     (0x26A0, 0x26A0),
     (0x2713, 0x2717),
+    # The prompt sign of the In use screens: the first screen draws it, so it must not fetch `rest`.
+    (0x276F, 0x276F),
     (LOGO, LOGO),
 ]
+# The Cyrillic letters of the Russian and Ukrainian pages, and the numero sign: in each style of OpenMono, a small
+# `cyrillic` file of their own, out of `rest`. Those pages preload Regular's and Medium's (the Download button), and
+# their sections in other styles fetch a few kilobytes for their text, not a `rest` file with every other script.
+CYRILLIC = [(0x0400, 0x045F), (0x0490, 0x0491), (0x2116, 0x2116)]
+
 # The private-use areas, without the logo: Nerd's icons.
 ICONS = [(0xE000, 0xF8FF), (0xF0000, LOGO - 1), (LOGO + 1, 0x10FFFF)]
 
@@ -118,7 +125,12 @@ def family_jobs(family, icons):
         ]
     )
     ttf = ROOT / "fonts" / FAMILIES[family]["dir"] / "ttf"
-    parts = [("latin", LATIN), ("rest", None)] + ([("icons", icons)] if family == "OpenMonoNerd" else [])
+    parts = (
+        [("latin", LATIN)]
+        + ([("cyrillic", CYRILLIC)] if family == "OpenMono" else [])
+        + [("rest", None)]
+        + ([("icons", icons)] if family == "OpenMonoNerd" else [])
+    )
     return [
         {
             "family": family,
@@ -160,7 +172,7 @@ def cut(job):
         if (
             inside(code, job["ranges"])
             if job["part"] != "rest"
-            else not inside(code, LATIN) and not inside(code, ICONS)
+            else not inside(code, LATIN) and not inside(code, ICONS) and not inside(code, outside_rest(job["family"]))
         )
     ]
     options = subset.Options()
@@ -195,7 +207,7 @@ def write_css(family, jobs):
         unicode_range = (
             ",".join(f"U+{a:04X}" if a == b else f"U+{a:04X}-{b:04X}" for a, b in ranges)
             if ranges
-            else rest_range()
+            else rest_range(job["family"])
         )
         rules.append(
             "@font-face{"
@@ -224,13 +236,22 @@ def write_versions(versions):
     )
     if rewritten != text:
         styles.write_text(rewritten)
-    # What the document names: each family's fonts.css and its Regular files.
-    named = {name: value for name, value in sorted(versions.items()) if name.endswith(".css") or "-Regular-" in name}
+    # What the document names: each family's fonts.css, its Regular files and Medium's Cyrillic file.
+    named = {
+        name: value
+        for name, value in sorted(versions.items())
+        if name.endswith(".css") or "-Regular-" in name or name.endswith("-Medium-cyrillic.woff2")
+    }
     (SITE / "src" / "lib" / "font-versions.json").write_text(json.dumps(named, indent=2) + "\n")
 
 
-def rest_range():
-    edges = sorted(LATIN + ICONS)
+def outside_rest(family):
+    """What a family's `rest` file leaves to a file of its own, beside `latin` and the icons."""
+    return CYRILLIC if family == "OpenMono" else []
+
+
+def rest_range(family):
+    edges = sorted(LATIN + ICONS + outside_rest(family))
     gaps, start = [], 0
     for a, b in edges:
         if a > start:

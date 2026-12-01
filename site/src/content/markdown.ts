@@ -17,11 +17,12 @@ import {
   symbols,
   weights,
   widths,
+  zipMegabytes,
 } from "~/content/facts"
 import { features, ghostty, install, iterm, ligaturesOff, terminals, webMore, zed, type Platform } from "~/content/install"
 import { pages } from "~/content/pages"
 import { markdown } from "~/content/rich"
-import { humans, security } from "~/content/text-files"
+import { humans, licenses, security } from "~/content/text-files"
 import { families } from "~/lib/families"
 import { english, label, LOCALES } from "~/lib/language"
 import { markdownPath, pageUrl, site } from "~/lib/site"
@@ -172,7 +173,7 @@ const kinkySection = () => [
 
 const download = () => [
   `## Download`,
-  `The site's Download button gets \`OpenMonoAll-<version>.zip\`, an asset of the latest release: ${site.release}. The zip has all three families.`,
+  `The site's Download button gets \`OpenMonoAll-<version>.zip\` (ZIP, ${zipMegabytes} MB), an asset of the latest release: ${site.release}. The zip has all three families.`,
   [
     `- \`OpenMonoAll-<version>.zip\` unzips to three folders: \`OpenMono-<version>\`, \`OpenMonoNerd-<version>\` and \`OpenMonoKinky-<version>\`.`,
     `- Each folder has \`ttf/\` (for the desktop), \`woff2/\` (for the web) and \`OFL.txt\`. The OpenMono Nerd folder also has \`NERD-FONTS.md\` and \`licenses/\`.`,
@@ -325,4 +326,5 @@ export const files = (): Record<string, string> => ({
   "sitemap.xml": sitemap(),
   "humans.txt": humans(),
   ".well-known/security.txt": security(),
+  "licenses.txt": licenses(),
 })

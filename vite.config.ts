@@ -1,3 +1,5 @@
+import { rmSync } from "node:fs"
+import path from "node:path"
 import { cloudflare } from "@cloudflare/vite-plugin"
 import { defineConfig, type Plugin } from "vite"
 
@@ -13,6 +15,11 @@ const assetsOnly = (): Plugin => ({
   load: (id) => (id === empty ? "" : undefined),
   generateBundle(_, bundle) {
     Object.keys(bundle).forEach((name) => delete bundle[name])
+  },
+  // The site's build manifest (site/.output/public/.vite) comes with the public files. No page reads it, so it is not
+  // served.
+  writeBundle(options) {
+    if (options.dir) rmSync(path.join(options.dir, ".vite"), { recursive: true, force: true })
   },
 })
 
