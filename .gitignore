@@ -18,3 +18,5 @@ node_modules/
 /site/dist/
 /site/script/__pycache__/
 /site/.venv/
+/script/.venv/
+/script/__pycache__/
