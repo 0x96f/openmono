@@ -10,6 +10,12 @@ The cut:
 - keeps everything else: the cells, the other three optional letters (`cv02` to `cv04`), fractions, `locl`, and the
   mark positioning (`mark`, `mkmk`). The build checks that every feature it did not mean to drop is still there.
 
+With `--latin-only`, the cut keeps only the Latin letters of the Western and Central European languages (see
+RARE_LATIN_BLOCKS), with every glyph that only the dropped letters could reach: it drops the letters of every other
+alphabet (Greek, Cyrillic, Armenian), the Vietnamese and the rare Latin letters, and the optional letters (`cv02` to
+`cv04`). Digits, punctuation, symbols, marks and icons stay, whatever their script, and so does the ohm sign `Ω`,
+which Unicode counts as a Greek letter (see SYMBOL_LETTERS).
+
 OpenMono (90 styles) is the default base; `--base nerd` builds the 4 styles of OpenMono Nerd instead. The cut gets
 its own family name, so it installs next to the released fonts: by default "Open Mono S" from OpenMono and
 "Open Mono S Nerd" from OpenMono Nerd (`--name` sets another).
@@ -26,11 +32,12 @@ import os
 import re
 import shutil
 import sys
+import unicodedata as stdlib_unicodedata
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
-from fontTools import subset
+from fontTools import subset, unicodedata
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
@@ -42,6 +49,8 @@ BASES = {"nerd": "OpenMonoNerd", "openmono": "OpenMono"}
 KINKY = "OpenMonoKinky"
 DEFAULT_NAMES = {"nerd": "Open Mono S Nerd", "openmono": "Open Mono S"}
 DESCRIPTION = "{family} is {base} with no ligatures and the tall-slashed zero of OpenMono Kinky. Built on Iosevka."
+LATIN_DESCRIPTION = ("{family} is {base} with no ligatures, the tall-slashed zero of OpenMono Kinky, no optional "
+                     "letters, and only the Latin letters of Western and Central European languages. Built on Iosevka.")
 
 # The slashed zero, as an optional letter, in OpenMono and OpenMono Nerd.
 ZERO_FEATURE = "cv01"
@@ -52,8 +61,19 @@ LIGATURE_FEATURES = {"calt", "dlig", "liga", "clig", "rlig", "hlig"}
 KEEP_CONTEXTUAL = {"ccmp", "locl", "frac"}
 # GSUB lookup types: 4 ligature, 5 context, 6 chained context, 8 reverse chained context.
 LIGATURE_LOOKUP_TYPES = {4, 5, 6, 8}
-# The only files a build writes, so the only ones an output folder may hold before a build replaces it.
-OUTPUT_FORMATS = {"ttf": ".ttf", "woff2": ".woff2"}
+# The scripts whose letters a --latin-only build keeps: Latin and the letters shared by every script.
+LATIN_SCRIPTS = {"Latn", "Zyyy", "Zinh"}
+# Letters of other scripts that are used as symbols, kept by --latin-only: the ohm sign.
+SYMBOL_LETTERS = {0x2126}
+# The blocks whose Latin letters --latin-only drops: Latin Extended-B, the IPA and phonetic letters, the modifier
+# letters, Latin Extended Additional (Vietnamese) and Latin Extended-C to G. Latin letters elsewhere stay: ASCII,
+# Latin-1, Latin Extended-A, and those used as symbols (superscripts, subscripts, `K`, `Å`, `ﬁ`).
+RARE_LATIN_BLOCKS = [(0x0180, 0x024F), (0x0250, 0x02AF), (0x02B0, 0x02FF), (0x1D00, 0x1DBF), (0x1E00, 0x1EFF),
+                     (0x2C60, 0x2C7F), (0xA720, 0xA7FF), (0xAB30, 0xAB6F), (0x10780, 0x107BF), (0x1DF00, 0x1DFFF)]
+# Latin letters of those blocks that --latin-only keeps: the comma-below Ș ș Ț ț of Romanian and the capital ẞ.
+WESTERN_LATIN = {0x0218, 0x0219, 0x021A, 0x021B, 0x1E9E}
+# The optional letters, dropped by --latin-only (cv01, the zero, is dropped by every build).
+OPTIONAL_LETTERS = re.compile(r"cv\d\d")
 
 
 class BuildError(Exception):
@@ -177,9 +197,25 @@ def feature_name_ids(font, tags):
     return ids
 
 
-def drop_features(font, drop):
-    """Subsets the font to the features of GSUB and GPOS that are not in drop. The subsetter applies one list of
-    features to both tables, so the list has the GPOS tags (mark positioning) as well as the GSUB ones."""
+def latin_only_characters(cmap):
+    """The characters of cmap but the letters of scripts other than Latin and the Latin letters of
+    RARE_LATIN_BLOCKS: digits, punctuation, symbols, marks, icons and the letters of SYMBOL_LETTERS and
+    WESTERN_LATIN stay, whatever their script."""
+    def dropped(cp):
+        if cp in SYMBOL_LETTERS or cp in WESTERN_LATIN or not stdlib_unicodedata.category(chr(cp)).startswith("L"):
+            return False
+        script = unicodedata.script(cp)
+        if script == "Latn":
+            return any(lo <= cp <= hi for lo, hi in RARE_LATIN_BLOCKS)
+        return script not in LATIN_SCRIPTS
+
+    return {cp for cp in cmap if not dropped(cp)}
+
+
+def drop_features(font, drop, unicodes, prune_ranges):
+    """Subsets the font to the given characters and to the features of GSUB and GPOS that are not in drop. The
+    subsetter applies one list of features to both tables, so the list has the GPOS tags (mark positioning) as well
+    as the GSUB ones. With prune_ranges, the OS/2 Unicode ranges and code pages are set from the characters left."""
     options = subset.Options()
     options.layout_features = sorted((set(features(font, "GSUB")) | set(features(font, "GPOS"))) - drop)
     options.layout_scripts = ["*"]
@@ -192,21 +228,22 @@ def drop_features(font, drop):
     options.glyph_names = True
     options.legacy_kern = True
     options.hinting = True
-    options.prune_unicode_ranges = False
-    options.prune_codepage_ranges = False
+    options.prune_unicode_ranges = prune_ranges
+    options.prune_codepage_ranges = prune_ranges
     options.drop_tables = []
     options.passthrough_tables = True
     subsetter = subset.Subsetter(options)
-    subsetter.populate(unicodes=font.getBestCmap().keys())
+    subsetter.populate(unicodes=unicodes)
     subsetter.subset(font)
 
 
-def rename(font, family, ps_family):
-    """Gives the font its new family and PostScript names, and a description of the cut in place of the base's."""
+def rename(font, family, ps_family, template):
+    """Gives the font its new family and PostScript names, and a description of the cut (from template) in place of
+    the base's."""
     name = font["name"]
     old_family = name.getDebugName(16) or name.getDebugName(1)
     old_ps = name.getDebugName(6).split("-")[0]
-    description = DESCRIPTION.format(family=family, base=old_family)
+    description = template.format(family=family, base=old_family)
     for record in name.names:
         text = record.toUnicode()
         if record.nameID in (1, 4, 16, 18, 21):
@@ -231,34 +268,37 @@ def outline(font, glyph_name):
 
 
 def build(job):
-    source, kinky, out_dir, family, ps_family, woff2 = job
+    source, kinky, out_dir, family, ps_family, woff2, latin_only = job
     try:
-        return build_style(source, kinky, out_dir, family, ps_family, woff2)
+        return build_style(source, kinky, out_dir, family, ps_family, woff2, latin_only)
     except BuildError as error:
         raise BuildError(f"{source.name}: {error}") from None
 
 
-def build_style(source, kinky, out_dir, family, ps_family, woff2):
+def build_style(source, kinky, out_dir, family, ps_family, woff2, latin_only):
     base = source.parent.parent.name
     style = style_of(source, base)
     font = TTFont(source)
     cmap_before = dict(font.getBestCmap())
     advances_before = {cp: font["hmtx"][g][0] for cp, g in cmap_before.items()}
+    keep = latin_only_characters(cmap_before) if latin_only else set(cmap_before)
 
     mapping = zero_mapping(font)
     bake_zero(font, mapping)
     drop = ligature_features(font) | {ZERO_FEATURE}
+    if latin_only:
+        drop |= {tag for tag in features(font) if OPTIONAL_LETTERS.fullmatch(tag)}
     kept_before = {table: set(features(font, table)) - drop for table in ("GSUB", "GPOS")}
     font_before = TTFont(source)
     unused_names = feature_name_ids(font, drop)
-    drop_features(font, drop)
+    drop_features(font, drop, keep, latin_only)
     font["name"].names = [r for r in font["name"].names if r.nameID not in unused_names]
-    rename(font, family, ps_family)
+    rename(font, family, ps_family, LATIN_DESCRIPTION if latin_only else DESCRIPTION)
 
-    # Checks: the same characters at the same widths, every feature kept but those dropped (with all the mark
+    # Checks: the same characters (but the letters --latin-only drops) at the same widths, every feature kept but those dropped (with all the mark
     # positioning), and the zero of OpenMono Kinky.
     cmap_after = font.getBestCmap()
-    if set(cmap_after) != set(cmap_before):
+    if set(cmap_after) != keep:
         raise BuildError("the build lost or added characters.")
     changed = [cp for cp, g in cmap_after.items() if font["hmtx"][g][0] != advances_before[cp]]
     if changed:
@@ -296,25 +336,18 @@ def build_style(source, kinky, out_dir, family, ps_family, woff2):
         font.flavor = "woff2"
         font.save(woff2_dir / f"{name}.woff2")
     checked = "matches Kinky's zero" if kinky is not None else "zero check skipped"
-    return f"{name}: dropped {len(drop)} features, {len(mapping)} zero glyphs slashed, {checked}"
+    letters = f", {len(cmap_before) - len(keep)} letters dropped" if latin_only else ""
+    return f"{name}: dropped {len(drop)} features, {len(mapping)} zero glyphs slashed{letters}, {checked}"
 
 
-def check_replaceable(out_dir, ps_family):
-    """Refuses an output folder that holds anything but fonts this family's builds write, since a build replaces
-    the whole folder."""
-    if not out_dir.exists():
-        return
-    if not out_dir.is_dir():
+def check_replaceable(out_dir):
+    """Refuses an output folder that is a file, or whose removal would take the repository or the home folder with
+    it. Any other folder is replaced whole by the build, whatever it holds."""
+    if out_dir.exists() and not out_dir.is_dir():
         raise SystemExit(f"{out_dir} is a file, not a folder.")
-    for entry in out_dir.iterdir():
-        suffix = OUTPUT_FORMATS.get(entry.name)
-        if suffix is None or not entry.is_dir():
-            raise SystemExit(f"{out_dir} holds {entry.name}, which is not from a build of {ps_family}. Refusing to "
-                             "replace the folder; empty it or pick another --out.")
-        for file in entry.iterdir():
-            if not (file.is_file() and file.name.startswith(f"{ps_family}-") and file.suffix == suffix):
-                raise SystemExit(f"{out_dir} holds {entry.name}/{file.name}, which is not from a build of "
-                                 f"{ps_family}. Refusing to replace the folder; empty it or pick another --out.")
+    for protected in (ROOT, Path.home().resolve()):
+        if out_dir == protected or out_dir in protected.parents:
+            raise SystemExit(f"{out_dir} is or holds {protected}, which a build would delete. Pick another --out.")
 
 
 def run(jobs, staging):
@@ -341,6 +374,10 @@ def main():
                                                  "dist/<family name without spaces>)")
     parser.add_argument("--no-woff2", action="store_true", help="write TTF files only")
     parser.add_argument("--style", action="append", help="build only this style, such as Regular (repeatable)")
+    parser.add_argument("--latin-only", action="store_true",
+                        help="keep only the Latin letters of Western and Central European languages: drop other "
+                             "alphabets (Greek, Cyrillic, Armenian), Vietnamese, rare Latin letters and the optional "
+                             "letters cv02 to cv04; digits, punctuation, symbols, marks and icons stay")
     parser.add_argument("--no-zero-check", action="store_true",
                         help="build without checking the zero against OpenMono Kinky")
     args = parser.parse_args()
@@ -361,7 +398,7 @@ def main():
     if not ps_family:
         raise SystemExit("The family name needs at least one letter or digit.")
     out_dir = (args.out or ROOT / "dist" / ps_family).resolve()
-    check_replaceable(out_dir, ps_family)
+    check_replaceable(out_dir)
 
     kinky_dir = FONTS / KINKY / "ttf"
     kinky = {style: None if args.no_zero_check else kinky_dir / f"{KINKY}-{style}.ttf" for style in styles}
@@ -373,9 +410,11 @@ def main():
     out_dir.parent.mkdir(parents=True, exist_ok=True)
     staging = out_dir.parent / f".{out_dir.name}.tmp-{os.getpid()}"
     staging.mkdir()
-    jobs = [(source, kinky[style], staging, family, ps_family, not args.no_woff2) for style, source in styles.items()]
+    jobs = [(source, kinky[style], staging, family, ps_family, not args.no_woff2, args.latin_only)
+            for style, source in styles.items()]
 
-    print(f"Building {len(jobs)} style{'' if len(jobs) == 1 else 's'} of {family} from {base} into {out_dir}")
+    latin = " (Latin only)" if args.latin_only else ""
+    print(f"Building {len(jobs)} style{'' if len(jobs) == 1 else 's'} of {family}{latin} from {base} into {out_dir}")
     try:
         run(jobs, staging)
     except BaseException as error:

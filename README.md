@@ -73,6 +73,7 @@ output folder. It builds the styles in parallel.
 | `--out <folder>` | The output folder. The default is `dist/<name without spaces>` |
 | `--style <style>` | Build only this style, such as `Regular` or `CondensedLightItalic`. Repeat it for more styles |
 | `--no-woff2` | Write TTF files only |
+| `--latin-only` | Keep only the Latin letters of Western and Central European languages. Drops other alphabets (Greek, Cyrillic, Armenian), Vietnamese, rare and phonetic Latin letters, and the optional letters `cv02` to `cv04`. Digits, punctuation, symbols, marks and icons stay, and so does the ohm sign `Ω`. The files are about a quarter of the size |
 | `--no-zero-check` | Build without checking the zero against OpenMono Kinky |
 
 For example, the regular and bold styles of the condensed width, as TTF
@@ -93,14 +94,29 @@ and the one-cell symbols of OpenMono Nerd. Install only one of the two
 builds under that name, because two families with the same name clash in
 the font list. Building one replaces the other in `dist/OpenMonoS`.
 
+To build with Western Latin letters only, and keep it next to the full build, pass
+`--latin-only` with its own name:
+
+```sh
+script/build-custom.sh --latin-only --name "Open Mono S Latin"
+```
+
+Without `--name`, it installs as `Open Mono S` and replaces the full build
+in `dist/OpenMonoS`. Text in Greek, Cyrillic or Armenian then shows in your
+system's fallback font, and so does text in Vietnamese or with rare Latin
+letters such as `ƒ`, `ǅ` or `ɐ`. Latin Extended-A stays, so Polish, Czech,
+Turkish, Hungarian, the Baltic languages and the rest of Central Europe
+work, and so does Romanian (`Ș`, `Ț`) and the capital `ẞ`.
+
 A style name is the part of the OpenMono file name after `OpenMono-`. The
 [original README](https://github.com/anomalyco/openmono#styles) has the
 table of all 90.
 
 Each build replaces its output folder, so the folder holds exactly the
 styles of the last build. If any style fails a check, the build stops and
-leaves the output folder as it was. The script refuses to replace a folder
-that holds files it did not write.
+leaves the output folder as it was. If the output folder exists, the
+build deletes it and everything in it, including files it did not write.
+It refuses only a folder that holds the repository or your home folder.
 
 ## Install
 
@@ -165,10 +181,17 @@ fontTools and Brotli. For each style, it:
    `cv01` form, the tall-slashed zero.
 2. Drops `cv01`, `calt`, `dlig` and Iosevka's per-language ligature sets,
    with every glyph that only they reach.
-3. Renames the family, and replaces the description with one that says
+3. With `--latin-only`, drops the letters of every script but Latin, the
+   Latin letters outside ASCII, Latin-1 and Latin Extended-A (Vietnamese,
+   rare and phonetic letters), and the optional letters `cv02` to `cv04`,
+   with every glyph that only they reach. It keeps the ohm sign, and clears
+   the code pages of the dropped languages so the system does not pick the
+   font for them.
+4. Renames the family, and replaces the description with one that says
    what changed.
-4. Checks the result before it writes any file:
-   - The font has the same characters, at the same widths.
+5. Checks the result before it writes any file:
+   - The font has the same characters, at the same widths. With
+     `--latin-only`, it has exactly the characters it means to keep.
    - No dropped feature is left, and every other feature is still there.
    - Every mark still attaches to its letter as before.
    - The zero matches the zero of the same style of OpenMono Kinky, from
