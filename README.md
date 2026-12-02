@@ -82,6 +82,17 @@ only:
 script/build-custom.sh --style Condensed --style CondensedBold --no-woff2
 ```
 
+To give the Nerd build the plain name, pass `--name`:
+
+```sh
+script/build-custom.sh --base nerd --name "Open Mono S"
+```
+
+It installs as `Open Mono S` and writes to `dist/OpenMonoS`, with the icons
+and the one-cell symbols of OpenMono Nerd. Install only one of the two
+builds under that name, because two families with the same name clash in
+the font list. Building one replaces the other in `dist/OpenMonoS`.
+
 A style name is the part of the OpenMono file name after `OpenMono-`. The
 [original README](https://github.com/anomalyco/openmono#styles) has the
 table of all 90.
